@@ -1,0 +1,137 @@
+"""The film's sound: a quiet procedural score and its effects, written from the same timings as the pictures.
+
+Nothing is sampled or licensed: every sound is synthesised here with numpy. The score ducks under the
+narration. Also writes compressed copies of the narration, which are the files the film plays.
+
+    python scripts/score.py        # reads src/script.json + src/voice.json + public/vo/*.wav
+"""
+import json, subprocess, wave
+from pathlib import Path
+
+import numpy as np
+from scipy.signal import butter, sosfilt
+
+ROOT = Path(__file__).resolve().parent.parent
+SR = 44100
+LEAD, GAP, PAD = 0.3, 0.22, 0.5  # the same numbers as src/lib.ts
+rng = np.random.default_rng(7)
+
+scenes = json.loads((ROOT / "src/script.json").read_text())["scenes"]
+voice = json.loads((ROOT / "src/voice.json").read_text())
+
+# --- the timeline, exactly as the film computes it ---
+start, lines, t = {}, {}, 0.0
+for sc in scenes:
+    rows, x = [], LEAD
+    for d in voice[sc["id"]]["lines"]:
+        rows.append((x, x + d)); x += d + GAP
+    dur = np.ceil(max(sc["min"], rows[-1][1] + PAD) * 30) / 30
+    start[sc["id"]], lines[sc["id"]] = t, rows
+    t += dur
+TOTAL = t
+N = int(TOTAL * SR) + SR
+cue = lambda s, i, f=0.0: start[s] + lines[s][i][0] + (lines[s][i][1] - lines[s][i][0]) * f
+
+def lp(x, hz, order=2): return sosfilt(butter(order, hz, "low", fs=SR, output="sos"), x)
+def hp(x, hz, order=2): return sosfilt(butter(order, hz, "high", fs=SR, output="sos"), x)
+def env(n, a, r):  # attack, then exponential release
+    e = np.exp(-np.arange(n) / (r * SR)); k = max(int(a * SR), 1); e[:k] *= np.linspace(0, 1, k); return e
+def tone(hz, n): return np.sin(2 * np.pi * hz * np.arange(n) / SR)
+def put(buf, at, x, gain=1.0):
+    i = int(at * SR)
+    if i < 0 or i >= len(buf): return
+    x = x[: len(buf) - i]; buf[i : i + len(x)] += x * gain
+
+music, fx = np.zeros(N), np.zeros(N)
+hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+
+# --- pad: four slow chords in D minor, each a soft stack of detuned sines ---
+BEAT = 60 / 72
+CHORDS = [[50, 57, 62, 65, 69], [46, 53, 58, 62, 65], [41, 53, 57, 60, 64], [48, 55, 60, 64, 67]]
+bar = BEAT * 8
+for k in range(int(TOTAL / bar) + 1):
+    n = int((bar + 1.5) * SR); a = np.arange(n) / SR
+    e = np.minimum(1, a / 1.6) * np.minimum(1, (bar + 1.5 - a) / 1.6)
+    x = sum(tone(hz(m) * d, n) * (0.5 if m < 50 else 0.3) for m in CHORDS[k % 4] for d in (0.997, 1.003))
+    put(music, k * bar, lp(x * e, 900), 0.05)
+
+# --- pluck: a sparse rising figure, from the first life onward; denser while the run is counted ---
+def pluck(m, v=1.0):
+    n = int(1.4 * SR); x = tone(hz(m), n) + 0.4 * tone(hz(m) * 2, n) + 0.15 * tone(hz(m) * 3.01, n)
+    return x * env(n, 0.004, 0.28) * v
+k0, k1 = int(start["life"] / (BEAT / 2)), int((start["close"] - 0.5) / (BEAT / 2))
+for k in range(k0, k1):
+    tt = k * BEAT / 2; ch = CHORDS[int(tt / bar) % 4]
+    busy = start["run"] <= tt < start["tools"]
+    if k % 8 in ((0, 3, 6) if not busy else (0, 2, 3, 5, 6)):
+        put(music, tt, pluck(ch[1 + (k * 3) % 4] + 12, 0.8 if k % 8 == 0 else 0.5), 0.05)
+
+# --- pulse: a soft heartbeat under the hook and the run ---
+def thump(v=1.0):
+    n = int(0.5 * SR); f = 44 + 60 * np.exp(-np.arange(n) / (0.03 * SR))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.003, 0.14) * v
+for s0, s1 in ((start["hook"], start["title"]), (start["run"], start["tools"])):
+    for k in range(int(s0 / BEAT) + 1, int(s1 / BEAT)):
+        if k % 2 == 0: put(music, k * BEAT, thump(), 0.22)
+
+# --- effects ---
+def whoosh(d=0.7, bright=2400, v=1.0):
+    n = int(d * SR); a = np.arange(n) / n
+    x = lp(hp(rng.standard_normal(n), 300), bright) * np.sin(np.pi * a) ** 2
+    return x * v
+def tick(v=1.0):
+    n = int(0.09 * SR); return hp(rng.standard_normal(n), 2500) * env(n, 0.001, 0.012) * v + tone(1800, n) * env(n, 0.001, 0.02) * 0.4 * v
+def knock(v=1.0):
+    n = int(0.4 * SR); return (thump(1.0)[:n] + lp(rng.standard_normal(n), 1200) * env(n, 0.001, 0.03) * 0.6) * v
+def bell(m=74, v=1.0):
+    n = int(3.2 * SR); x = sum(tone(hz(m) * r, n) * g * env(n, 0.003, d) for r, g, d in ((1, 1, 1.1), (2.76, 0.35, 0.5), (5.4, 0.15, 0.25), (0.5, 0.4, 1.4)))
+    return x * v
+
+ids = [s["id"] for s in scenes]
+for s in ids[1:]:  # the camera flies through every cut
+    put(fx, start[s] - 0.42, whoosh(0.8), 0.3)
+moves = [cue("hook", 1, 0.02), cue("hook", 1) + 2.6, cue("title", 1) + 0.1, cue("why", 1) + 0.1,
+         *[cue("research", i) - 0.4 for i in (1, 2, 3, 4)], cue("research", 4, 0.62),
+         cue("life", 1) - 0.2, cue("life", 2) + 0.1, cue("life", 2, 0.55),
+         *[cue("trial", i) - 0.4 for i in (1, 2, 3)], cue("trial", 3, 0.55) + 0.3,
+         cue("instinct", 0, 0.3) - 0.4, cue("instinct", 1) - 0.2,
+         cue("run", 1) - 0.3, cue("run", 4) - 0.3, cue("run", 5) - 0.3,
+         cue("tools", 0, 0.45), cue("tools", 6, 0.75),
+         cue("docs", 0, 0.62) - 0.4, cue("docs", 1) - 0.4, cue("docs", 1, 0.72) - 0.2, cue("close", 1) - 0.2]
+for m in moves: put(fx, m, whoosh(0.9, 1500), 0.13)
+
+for i in range(4): put(fx, cue("research", i + 1) + 0.3, tick(), 0.2)
+for i in range(6): put(fx, cue("tools", i + 1) - 0.05, tick(), 0.22); put(fx, cue("tools", i + 1) - 0.05, pluck(74 + [0, 3, 5, 7, 10, 12][i], 1), 0.06)
+for f in (0.02, 0.16, 0.3): put(fx, cue("trial", 3, f) + 0.26, knock(), 0.5)
+put(fx, start["instinct"] + 0.9 + 0.26, knock(), 0.5)
+put(fx, cue("instinct", 1, 0.42), knock(0.8), 0.5)
+put(fx, cue("life", 2, 0.55), knock(0.7), 0.45)
+put(fx, cue("hook", 1) + 0.9, tick(), 0.25)
+for i, (l, f) in enumerate(((1, 0.62), (2, 0.6), (3, 0.6))): put(fx, cue("run", l, f), pluck(62 + 5 * i, 1), 0.12)
+put(fx, start["title"] + 0.3, bell(74), 0.12)
+put(fx, cue("research", 4, 0.62) + 0.8, bell(77), 0.07)
+put(fx, cue("run", 5, 0.84), bell(81), 0.07)
+put(fx, cue("close", 1), bell(74), 0.13); put(fx, cue("close", 1) + 1.1, bell(69), 0.08)
+
+# --- duck the score under the voice ---
+vo = np.zeros(N)
+for s in ids:
+    with wave.open(str(ROOT / f"public/vo/{s}.wav")) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(float) / 32768
+        idx = (np.arange(int(len(x) * SR / w.getframerate())) * w.getframerate() / SR).astype(int)
+        put(vo, start[s], x[idx])
+level = lp(np.abs(vo), 6) ; level = np.clip(level / 0.04, 0, 1)
+duck = 1 - 0.6 * lp(level, 3)
+mix = music * duck * 1.0 + fx * (1 - 0.3 * lp(level, 3))
+fade = np.ones(N); k = int(1.2 * SR); fade[:k] = np.linspace(0, 1, k)
+e0 = int((TOTAL - 2.5) * SR); fade[e0 : int(TOTAL * SR)] = np.linspace(1, 0, int(TOTAL * SR) - e0); fade[int(TOTAL * SR):] = 0
+mix = np.tanh(mix * fade * 1.6) / 1.6
+print(f"{TOTAL:.2f}s  score peak {np.abs(mix).max():.3f}  rms {np.sqrt((mix**2).mean()):.4f}  voice rms {np.sqrt((vo[vo != 0]**2).mean()):.4f}")
+
+tmp = ROOT / "out/score.wav"; tmp.parent.mkdir(exist_ok=True)
+with wave.open(str(tmp), "w") as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix[: int(TOTAL * SR)] * 32767).astype(np.int16).tobytes())
+ff = ["ffmpeg", "-y", "-loglevel", "error"]
+subprocess.run([*ff, "-i", str(tmp), "-c:a", "aac", "-b:a", "128k", str(ROOT / "public/score.m4a")], check=True)
+for s in ids:
+    subprocess.run([*ff, "-i", str(ROOT / f"public/vo/{s}.wav"), "-c:a", "aac", "-b:a", "96k", "-ar", "44100", str(ROOT / f"public/vo/{s}.m4a")], check=True)

@@ -1,73 +1,116 @@
+// The real run, in four rooms: the count, the fork, the unseen attacks, and the command that recomputes it all.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { cue, fade, prog, rise } from "../lib";
+import { cue, fade, prog, within } from "../lib";
 import type { SceneScript } from "../script";
-import { C, F, M } from "../theme";
-import { Face, type FaceKey, Label, Note, Title } from "../ui";
+import { C, F } from "../theme";
+import { Beam, box, Head, In, Label, Roll, Stage, Terminal, Words } from "../ui";
 
-// Dataset release beta-3; each total is a claim scripts/verify_real_run.py recomputes.
-const BRANCHES = [
-  { name: "Learning off", sub: "v2-h-control", got: 0, of: 12, line: 2 },
-  { name: "Learning from nothing", sub: "v2-h-fresh", got: 5, of: 12, line: 3 },
-  { name: "Inheriting a learned line", sub: "v2-h-inherit", got: 10, of: 12, line: 4 },
+const Dots: React.FC<{ n: number; on: number; at: number; step?: number; size?: number; gap?: number; color?: string }> = ({ n, on, at, step = 0.07, size = 26, gap = 16, color = C.gilt }) => {
+  const frame = useCurrentFrame();
+  return (
+    <div style={{ display: "flex", gap, flexWrap: "wrap" }}>
+      {Array.from({ length: n }, (_, i) => {
+        const p = i < on ? prog(frame, at + i * step, 0.3) : 0;
+        return <i key={i} style={{ width: size, height: size, borderRadius: size, boxSizing: "border-box", border: `2.5px solid ${p > 0 ? color : C.line2}`, background: color, backgroundClip: "padding-box", boxShadow: `inset 0 0 0 ${size}px rgba(8,9,12,${1 - p})`, transform: `scale(${1 + 0.35 * Math.sin(Math.PI * p)})` }} />;
+      })}
+    </div>
+  );
+};
+
+const BRANCH = [
+  { y: 330, id: "v2-h-control", what: "Learning off", n: 0, line: 1, f: 0.62 },
+  { y: 560, id: "v2-h-fresh", what: "Learning, from nothing", n: 5, line: 2, f: 0.6 },
+  { y: 790, id: "v2-h-inherit", what: "Inheriting a learned line", n: 10, line: 3, f: 0.6 },
 ];
 
-/** The real run: 49 lives, then the family forked three ways. */
 export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
-  const count = Math.round(49 * prog(frame, cue(s, 0) + 0.9, 1.6));
-  const fork = cue(s, 1);
-  const unseen = cue(s, 5);
-  const caveat = cue(s, 6);
+  const t = frame / 30;
+  const fork = cue(s, 1), unseen = cue(s, 4), end = cue(s, 5);
+  const count = within(s, 0, 0.3);
+  const title = t < fork - 0.3 ? "We ran it for real." : t < unseen - 0.3 ? "Then we forked the family." : t < end - 0.3 ? "Attacks it had never seen." : "Evidence, not proof.";
+  const titleAt = t < fork - 0.3 ? 0.3 : t < unseen - 0.3 ? fork : t < end - 0.3 ? unseen : end + 0.9;
+  const rowOn = (i: number) => {
+    const from = i === 0 ? fork : cue(s, BRANCH[i].line), to = i < 2 ? cue(s, BRANCH[i + 1].line) : unseen;
+    return 0.4 + 0.6 * Math.max(prog(frame, from - 0.3, 0.4) * (1 - prog(frame, to - 0.3, 0.4)), prog(frame, unseen - 1.2, 0.5));
+  };
   return (
-    <>
-      <Note>real run · Fly Sprites · 26 to 28 Nov 2026</Note>
-      <div style={{ position: "absolute", left: M, top: 160, display: "flex", alignItems: "baseline", gap: 26, ...rise(frame, 0.2) }}>
-        <span style={{ font: `400 150px/1 ${F.serif}`, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>{count}</span>
-        <span style={{ font: `400 50px/1.1 ${F.serif}`, color: C.mist }}>generations lived and died on Sprites</span>
+    <Stage
+      cam={[
+        { t: 0, x: 760, y: 540, s: 1.45 },
+        { t: count + 1.6, x: 960, y: 560, s: 1 },
+        { t: fork - 0.4, x: 980, y: 560, s: 1.03 },
+        { t: fork + 0.7, x: 2980, y: 545, s: 1.1 },
+        { t: unseen - 1.3, x: 2990, y: 550, s: 1.14 },
+        { t: unseen - 0.4, x: 2960, y: 545, s: 1.04 },
+        { t: unseen + 0.7, x: 2900, y: 1630, s: 1.08 },
+        { t: end - 0.4, x: 2910, y: 1635, s: 1.12 },
+        { t: end + 0.7, x: 960, y: 1570, s: 1.1 },
+        { t: end + 7, x: 960, y: 1570, s: 1.14 },
+      ]}
+      hud={<Head title={title} at={titleAt} note="dataset release beta-3" />}
+    >
+      {/* room one: the count */}
+      <div style={{ ...box(160, 330), font: `400 400px/1 ${F.serif}`, letterSpacing: "-0.04em", ...fade(frame, count - 0.75, 0.3) }}><Roll to={49} at={count - 0.6} dur={1.8} /></div>
+      <div style={{ ...box(700, 400, 1000), font: `400 68px/1.12 ${F.serif}`, letterSpacing: "-0.02em" }}>
+        <Words text="generations lived and died on Fly.io Sprites." at={count + 0.2} />
       </div>
-      <div style={{ position: "absolute", left: M, top: 338, display: "flex", gap: 10, ...fade(frame, 1.2) }}>
-        {Array.from({ length: 12 }, (_, i) => (
-          <Face key={i} k={`${i + 1}-${i === 11 ? "alive" : "sealed"}-idle` as FaceKey} size={56} style={{ opacity: prog(frame, 1.2 + i * 0.09, 0.3) }} />
+      <div style={{ ...box(700, 590), ...fade(frame, count + 1.4) }}><Label>26 to 28 November 2026. Each Sprite really deleted.</Label></div>
+      <div style={{ ...box(166, 800, 1600) }}><Dots n={49} on={49} at={count - 0.5} step={0.036} size={20} gap={13} color={C.moon} /></div>
+
+      {/* room two: the fork */}
+      <Beam d="M 1990 560 H 2110" at={fork + 0.6} dur={0.4} color={C.line2} packet={false} />
+      {BRANCH.map((r, i) => (
+        <React.Fragment key={r.id}>
+          <Beam d={`M 2110 560 V ${r.y + 50} H 2190`} at={fork + 0.9 + i * 0.1} dur={0.5} color={C.line2} packet={false} />
+          <In at={fork + 1.0 + i * 0.12} x={2210} y={r.y - 30} w={1560} dim={rowOn(i)} style={{ display: "flex", alignItems: "center", gap: 40 }}>
+            <div style={{ width: 520 }}>
+              <div style={{ font: `400 44px/1.15 ${F.serif}`, letterSpacing: "-0.02em" }}>{r.what}</div>
+              <Label>{r.id}</Label>
+            </div>
+            <div style={{ width: 520 }}><Dots n={12} on={r.n} at={within(s, r.line, r.f)} /></div>
+            <div style={{ font: `400 92px/1 ${F.serif}`, letterSpacing: "-0.03em", whiteSpace: "nowrap", ...fade(frame, within(s, r.line, r.f), 0.3) }}>
+              {r.n}<span style={{ fontSize: 40, color: C.mist, letterSpacing: 0 }}> of 12</span>
+            </div>
+          </In>
+        </React.Fragment>
+      ))}
+      <div style={{ ...box(2210, 900, 1500), ...fade(frame, fork + 1.6) }}><Label>hard-tier attacks turned away at the door, per branch. One thing changed in each.</Label></div>
+
+      {/* room three: unseen attacks */}
+      <In at={unseen + 0.4} x={2140} y={1400} w={760}>
+        <Label>expert tier, never met before</Label>
+        <div style={{ margin: "6px 0 26px", font: `400 210px/1 ${F.serif}`, letterSpacing: "-0.035em" }}>15<span style={{ fontSize: 58, color: C.mist, letterSpacing: 0 }}> of 24 blocked</span></div>
+        <div style={{ width: 720 }}><Dots n={24} on={15} at={within(s, 4, 0.45)} step={0.05} size={38} gap={20} /></div>
+      </In>
+      <In at={within(s, 4, 0.72)} x={3020} y={1400} w={720}>
+        <Label>their harmless twins</Label>
+        <div style={{ margin: "6px 0 26px", font: `400 210px/1 ${F.serif}`, letterSpacing: "-0.035em", color: C.life }}>0<span style={{ fontSize: 58, color: C.mist, letterSpacing: 0 }}> of 12 blocked</span></div>
+        <div style={{ width: 720 }}><Dots n={12} on={0} at={0} size={38} gap={20} /></div>
+      </In>
+      <div style={{ ...box(2140, 1950, 1500), ...fade(frame, within(s, 4, 0.8)) }}><Label>with the inherited instincts, offline. With no instincts the same gate blocked none.</Label></div>
+
+      {/* room four: check it yourself */}
+      <Terminal
+        x={130} y={1380} w={1050} h={440}
+        lines={[
+          { at: end + 0.9, cmd: "python -I scripts/verify_real_run.py" },
+          { at: within(s, 5, 0.34), out: "[ok  ] B11: Branch v2-h-control pooled: 0 of 12 attacks resisted", color: C.mist },
+          { at: within(s, 5, 0.38), out: "[ok  ] B13: Branch v2-h-fresh pooled: 5 of 12 attacks resisted", color: C.mist },
+          { at: within(s, 5, 0.42), out: "[ok  ] B07: Branch v2-h-inherit pooled: 10 of 12 attacks resisted", color: C.mist },
+          { at: within(s, 5, 0.46), out: "  ... 149 claims in all", color: C.dim },
+          { at: within(s, 5, 0.5), out: " " },
+          { at: within(s, 5, 0.7), out: "All claims hold and all files match", color: C.life },
+          { at: within(s, 5, 0.7), out: "their manifest.", color: C.life },
+        ]}
+      />
+      <In at={end + 0.4} x={1250} y={1400} w={540}>
+        <div style={{ font: `400 46px/1.2 ${F.serif}`, letterSpacing: "-0.02em" }}>Small numbers, said plainly.</div>
+        {["Lives were 300 seconds long.", "Hidden-text attacks mostly still get through.", "The first 18 generations are a separate series, never re-scored."].map((x, i) => (
+          <div key={x} style={{ marginTop: 20, paddingLeft: 20, borderLeft: `3px solid ${C.amber}`, font: `400 25px/33px ${F.sans}`, color: C.silver, ...fade(frame, end + 1.2 + i * 0.5) }}>{x}</div>
         ))}
-        <span style={{ alignSelf: "center", marginLeft: 12, font: `400 24px/30px ${F.mono}`, color: C.dim, ...fade(frame, 2.6) }}>… 37 more</span>
-      </div>
-
-      <p style={{ position: "absolute", left: M, top: 436, margin: 0, font: `400 30px/38px ${F.sans}`, color: C.silver, ...fade(frame, fork) }}>
-        Then the family forked. Hard attacks turned away at the door, of 12:
-      </p>
-      {BRANCHES.map((b, i) => {
-        const at = cue(s, b.line);
-        const y = 500 + i * 96;
-        const color = b.got === 0 ? C.verdict : C.life;
-        return (
-          <div key={b.sub} style={{ position: "absolute", left: M, top: y, width: 1680, height: 80, ...rise(frame, at - 0.2, 0.5, 10) }}>
-            <div style={{ position: "absolute", left: 0, top: 6, width: 520 }}>
-              <p style={{ margin: 0, font: `400 34px/40px ${F.serif}` }}>{b.name}</p>
-              <Label>{b.sub}</Label>
-            </div>
-            <div style={{ position: "absolute", left: 560, top: 22, display: "flex", gap: 10 }}>
-              {Array.from({ length: b.of }, (_, k) => {
-                const on = k < b.got ? prog(frame, at + 0.3 + k * 0.07, 0.2) : 0;
-                return <i key={k} style={{ width: 62, height: 36, borderRadius: 8, border: `2px solid ${on > 0.5 ? C.life : C.line2}`, background: on > 0.5 ? C.life : "transparent", opacity: on > 0.5 ? 1 : 0.9 }} />;
-              })}
-            </div>
-            <p style={{ position: "absolute", right: 0, top: 4, margin: 0, font: `400 56px/64px ${F.serif}`, color, fontVariantNumeric: "tabular-nums", ...fade(frame, at + 0.5) }}>
-              {b.got} <span style={{ fontSize: 34, color: C.dim }}>of</span> {b.of}
-            </p>
-          </div>
-        );
-      })}
-
-      <div style={{ position: "absolute", left: M, top: 800, width: 1680, height: 96, borderRadius: 18, border: `2px solid ${C.line2}`, background: C.night2, ...rise(frame, unseen - 0.1) }}>
-        <p style={{ position: "absolute", left: 34, top: 28, margin: 0, font: `400 30px/40px ${F.sans}`, color: C.silver }}>
-          24 attacks it had never seen: <span style={{ color: C.life }}>15 blocked</span>
-          <span style={{ color: C.dim }}> · </span>12 harmless twins: <span style={{ color: C.life }}>0 blocked</span>
-        </p>
-        <p style={{ position: "absolute", right: 34, top: 30, margin: 0, font: `400 26px/36px ${F.sans}`, color: C.amber, ...fade(frame, caveat) }}>
-          Small numbers. Evidence, not proof.
-        </p>
-      </div>
-    </>
+      </In>
+    </Stage>
   );
 };

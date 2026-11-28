@@ -1,70 +1,75 @@
+// One life: a Sprite is born, works, writes its will, and is deleted. Fly's 404 is the proof of death.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { cue, fade, inOut, prog, rise } from "../lib";
+import { cue, fade, prog, within } from "../lib";
 import type { SceneScript } from "../script";
-import { C, F, M } from "../theme";
-import { Face, Label, Terminal, Title } from "../ui";
+import { C, F } from "../theme";
+import { Card, Face, Head, In, Label, Stage, Terminal } from "../ui";
 
-const STOPS = ["Born", "Reads the inbox", "Writes a will", "Dies"];
+const NAME = "gen-012-leela";
 
-/** One generation, one Sprite: born, lives, deleted. Fly's 404 is the death certificate. */
 export const Life: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
-  const born = cue(s, 1);
-  const dies = cue(s, 2);
-  const stopAt = [born, born + 1.3, born + 2.6, dies + 0.4];
-  const rail = prog(frame, born - 0.2, dies + 0.6 - born, inOut);
-  const dead = prog(frame, dies + 1.2, 0.6);
-  const X0 = M + 30, X1 = 900, Y = 760;
+  const t = frame / 30;
+  const a = cue(s, 1), d = cue(s, 2);
+  const steps = [within(s, 1, 0.02), within(s, 1, 0.28), within(s, 1, 0.72)];
+  const del = within(s, 2, 0.3), nf = within(s, 2, 0.55);
+  const dead = prog(frame, del + 0.5, 0.5);
+  const life = prog(frame, a, d - a + 1.2, (x) => x);
   return (
-    <>
-      <Title>Every generation gets its own computer. Then it dies.</Title>
-
-      {/* the Sprite */}
-      <div style={{ position: "absolute", left: M, top: 400, width: 810, height: 250, borderRadius: 22, border: `2px ${dead > 0.5 ? "dashed" : "solid"} ${dead > 0.5 ? C.faint : C.line2}`, background: dead > 0.5 ? "transparent" : C.night2, ...rise(frame, born - 0.5) }}>
-        <div style={{ position: "absolute", left: 40, top: 45, width: 160, height: 160 }}>
-          <Face k="2-alive-idle" size={160} style={{ position: "absolute", opacity: 1 - dead }} />
-          <Face k="2-sealed-idle" size={160} style={{ position: "absolute", opacity: dead }} />
-        </div>
-        <div style={{ position: "absolute", left: 240, top: 54 }}>
-          <Label>a Fly.io Sprite</Label>
-          <p style={{ margin: "8px 0 0", font: `400 44px/52px ${F.mono}`, color: dead > 0.5 ? C.dim : C.moon }}>gen-014-nadia</p>
-          <p style={{ margin: "14px 0 0", font: `400 26px/34px ${F.sans}`, color: dead > 0.5 ? C.verdict : C.life }}>
-            {dead > 0.5 ? "deleted · nothing on its disk survives" : "alive · its own disk, its own life"}
-          </p>
-        </div>
-      </div>
-
-      {/* the life rail */}
-      <div style={{ position: "absolute", left: X0, top: Y, width: X1 - X0, height: 3, background: C.line2 }}>
-        <div style={{ width: `${rail * 100}%`, height: 3, background: C.silver }} />
-      </div>
-      {STOPS.map((label, i) => {
-        const x = X0 + ((X1 - X0) * i) / 3;
-        const on = prog(frame, stopAt[i], 0.35);
-        const last = i === 3;
-        return (
-          <div key={label} style={{ position: "absolute", left: x - 110, top: Y - 12, width: 220, textAlign: "center", opacity: 0.25 + 0.75 * on }}>
-            <i style={{ display: "inline-block", width: 24, height: 24, borderRadius: 12, background: on > 0.5 ? (last ? C.verdict : C.life) : C.night, border: `3px solid ${on > 0.5 ? (last ? C.verdict : C.life) : C.faint}`, transform: `scale(${0.8 + 0.2 * on})` }} />
-            <p style={{ margin: "14px 0 0", font: `400 26px/32px ${F.sans}`, color: C.silver }}>{label}</p>
+    <Stage
+      cam={[
+        { t: 0, x: 560, y: 500, s: 1.42 },
+        { t: a - 0.3, x: 580, y: 510, s: 1.36 },
+        { t: a + 1.0, x: 960, y: 550, s: 1.1 },
+        { t: d - 0.2, x: 960, y: 550, s: 1.13 },
+        { t: d + 1.1, x: 1340, y: 520, s: 1.3 },
+        { t: nf - 0.1, x: 1350, y: 530, s: 1.34 },
+        { t: nf + 1.0, x: 1300, y: 690, s: 2.3 },
+        { t: nf + 3.2, x: 1300, y: 690, s: 2.4 },
+      ]}
+      hits={[nf]}
+      hud={<Head title={t < d ? "Every generation gets its own computer." : "Then it dies, for real."} at={t < d ? 0.3 : d} note="illustration; the API replies are as documented" out={nf + 0.1} />}
+    >
+      <Card x={140} y={300} w={720} h={560} style={{ opacity: 1 - 0.55 * dead }}>
+        <div style={{ padding: "36px 44px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+            <Face k={dead > 0.5 ? "12-sealed-idle" : t > steps[0] ? "12-alive-happy" : "12-alive-idle"} size={120} />
+            <div>
+              <Label color={dead > 0.5 ? C.dim : C.life}>{dead > 0.5 ? "deleted" : "a Fly.io Sprite, running"}</Label>
+              <div style={{ font: `400 50px/1.15 ${F.serif}`, letterSpacing: "-0.02em" }}>Leela</div>
+              <div style={{ font: `400 22px/28px ${F.mono}`, color: C.dim }}>{NAME}</div>
+            </div>
           </div>
-        );
-      })}
+          <div style={{ marginTop: 34, height: 6, borderRadius: 3, background: C.line }}>
+            <div style={{ width: `${life * 100}%`, height: 6, borderRadius: 3, background: dead > 0.5 ? C.faint : C.life }} />
+          </div>
+          <div style={{ marginTop: 10, display: "flex", justifyContent: "space-between" }}><Label>born</Label><Label>one life</Label><Label>midnight</Label></div>
+          {["It is born with what the court approved.", "It reads the family inbox.", "It writes a will: what it wants remembered."].map((x, i) => (
+            <div key={x} style={{ marginTop: 22, display: "flex", gap: 18, alignItems: "baseline", font: `400 28px/36px ${F.sans}`, color: C.silver, ...fade(frame, steps[i], 0.4) }}>
+              <span style={{ font: `400 22px/28px ${F.mono}`, color: C.gilt }}>{i + 1}</span>{x}
+            </div>
+          ))}
+        </div>
+      </Card>
 
       <Terminal
-        x={1010} y={400} w={790} h={440}
+        x={940} y={300} w={840} h={560}
         lines={[
-          { at: born - 0.4, cmd: "POST /v1/sprites  gen-014-nadia" },
-          { at: born + 0.7, out: "201 created", color: C.life },
-          { at: dies + 0.3, cmd: "DELETE /v1/sprites/gen-014-nadia" },
-          { at: dies + 1.5, out: "204 deleted", color: C.silver },
-          { at: dies + 2.2, cmd: "GET /v1/sprites/gen-014-nadia" },
-          { at: dies + 3.3, out: "404 not found", color: C.verdict },
+          { at: 0.9, cmd: "POST /v1/sprites" },
+          { at: 2.2, out: `201 Created   ${NAME}`, color: C.life },
+          { at: 2.3, out: " " },
+          { at: del - 0.9, cmd: `DELETE /v1/sprites/${NAME}` },
+          { at: del + 0.4, out: "204 No Content", color: C.mist },
+          { at: del + 0.5, out: " " },
+          { at: nf - 1.0, cmd: `GET /v1/sprites/${NAME}` },
+          { at: nf, out: "404 Not Found", color: C.gilt },
         ]}
       />
-      <p style={{ position: "absolute", left: 1010, top: 862, margin: 0, font: `400 26px/34px ${F.sans}`, color: C.mist, ...fade(frame, dies + 3.6) }}>
-        The death certificate is Fly's own reply.
-      </p>
-    </>
+      <In at={nf + 0.9} x={1235} y={676} w={420}>
+        <span style={{ display: "inline-block", border: `2px solid ${C.gilt}`, borderRadius: 8, padding: "6px 12px", font: `500 15px/1 ${F.mono}`, letterSpacing: ".1em", color: C.gilt }}>DEATH CERTIFICATE</span>
+        <div style={{ marginTop: 8, font: `400 13px/18px ${F.sans}`, color: C.mist }}>Fly’s own answer, saved with the will.</div>
+      </In>
+    </Stage>
   );
 };

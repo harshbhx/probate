@@ -4,18 +4,14 @@ import { SCRIPT, type SceneScript } from "./script";
 import voice from "./voice.json";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-export const out = Easing.bezier(0.2, 0.7, 0.2, 1);
+// enters decelerate into rest, exits accelerate away, moves that stay on screen are symmetric
+export const out = Easing.bezier(0.16, 1, 0.3, 1);
+export const exit = Easing.bezier(0.7, 0, 0.84, 0);
 export const inOut = Easing.bezier(0.65, 0, 0.35, 1);
 
 /** 0 to 1 between two moments (seconds), eased. */
 export const prog = (frame: number, from: number, dur: number, easing = out) =>
   interpolate(frame, [from * FPS, (from + dur) * FPS], [0, 1], { ...clamp, easing });
-
-/** Opacity and a small rise, the way everything enters. */
-export const rise = (frame: number, at: number, dur = 0.6, by = 18) => {
-  const p = prog(frame, at, dur);
-  return { opacity: p, transform: `translateY(${(1 - p) * by}px)` };
-};
 
 export const fade = (frame: number, at: number, dur = 0.5) => ({ opacity: prog(frame, at, dur, Easing.out(Easing.quad)) });
 
@@ -32,9 +28,9 @@ export const typed = (frame: number, text: string, at: number, cps = 34) =>
 // --- timing: every scene lasts as long as its narration, never less than its pictures need ---
 
 const WPS = 2.45; // words a second, used until the real voice files exist
-const PAD = 0.9; // air after the last word
-const LEAD = 0.25; // quiet before the first word
-const GAP = 0.28; // quiet between lines; scripts/voice-sarvam.mjs uses the same number
+const PAD = 0.5; // air after the last word
+const LEAD = 0.3; // quiet before the first word
+const GAP = 0.22; // quiet between lines; scripts/voice-sarvam.mjs uses the same number
 
 type Voice = Record<string, { lines: number[] } | undefined>;
 const real = (id: string) => (voice as Voice)[id]?.lines;
@@ -58,3 +54,24 @@ export const TOTAL = SCRIPT.reduce((n, s) => n + sceneFrames(s), 0);
 export const starts = SCRIPT.map((_, i) => SCRIPT.slice(0, i).reduce((n, s) => n + sceneFrames(s), 0));
 /** The second a narration line starts: scenes cue their pictures to the words. */
 export const cue = (s: SceneScript, line: number) => lineTimes(s)[Math.min(line, s.vo.length - 1)].from;
+
+// --- the camera: keyframes in seconds; x, y are the world point at the centre of the frame ---
+export type Key = { t: number; x: number; y: number; s: number };
+export const camAt = (frame: number, keys: Key[]): Key => {
+  const t = frame / FPS;
+  if (t <= keys[0].t) return keys[0];
+  for (let i = 1; i < keys.length; i++) {
+    const a = keys[i - 1], b = keys[i];
+    if (t <= b.t) {
+      const p = inOut((t - a.t) / Math.max(b.t - a.t, 1e-6));
+      // zoom is eased in log space so a pull-back feels even
+      return { t, x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p, s: Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * p) };
+    }
+  }
+  return keys[keys.length - 1];
+};
+/** A fraction of the way through a narration line (0 = its first word, 1 = its last). */
+export const within = (s: SceneScript, line: number, f: number) => {
+  const l = lineTimes(s)[line];
+  return l.from + (l.to - l.from) * f;
+};

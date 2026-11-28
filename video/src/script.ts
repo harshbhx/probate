@@ -6,12 +6,10 @@
 import data from "./script.json";
 
 export type SceneId =
-  | "open" | "problem" | "life" | "trial" | "instinct" | "run" | "verify" | "sprites" | "close";
+  | "hook" | "title" | "why" | "research" | "life" | "trial" | "instinct" | "run" | "tools" | "docs" | "close";
 
 export interface SceneScript {
   id: SceneId;
-  /** Shown in the frame's header. */
-  section: string;
   /** Narration, one caption per entry. */
   vo: string[];
   /** Seconds the pictures need even with no narration. */
