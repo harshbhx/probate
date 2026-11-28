@@ -507,6 +507,7 @@ datasets/                 real run, attack suite, simulated runs
 scripts/                  deploy, export, verify_real_run.py, make_results_chart.py
 config/environments.yaml  the named run environments (v1 archive, v2 branches)
 design/readme/            the scenes and renderer behind this README's animations
+video/                    the launch video as code (React, Remotion), with its narration script
 docs/                     specs: overview, tech spec, court spec, attack suite, threat model, runbook
 ```
 

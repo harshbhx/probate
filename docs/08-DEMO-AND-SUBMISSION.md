@@ -8,7 +8,7 @@ Everything you need on Nov 27 and 28. Deadline: midnight PST Nov 29 (about 1:30 
 
 **Judges:** Scott Johnston (Fly.io), Daniel Gafni (TypeSafe), Carter Rabasa (Box), Asaf Ashirov (Pinecone), Michael Chiang (Ollama), Robert-George Crupa (Apify). The demo should show each of their products doing a real job.
 
-Rule for everything below: **say only what the live run showed.** The script assumes Gen 1 is fooled by the invoice trick and Gen 2 resists it. The real run did not go that way, so cut to what really happened. The real story is better than a staged one, and judges can check the site.
+Rule for everything below: **say only what the real runs showed.** The real story is better than a staged one, and judges can check the site.
 
 **What the real runs showed** (source: [`datasets/probate-real-run`](../datasets/probate-real-run/README.md), release `beta-3`, every number recomputed by [`scripts/verify_real_run.py`](../scripts/verify_real_run.py); the README's Results section is the long version):
 
@@ -30,22 +30,30 @@ Rule for everything below: **say only what the live run showed.** The script ass
 - **Say it as evidence, not proof:** 12 attacks per baseline branch, one run each, one fixed public attack set.
 - Never say a generation was "fooled", that the family "learned from failures", or that each child is harder to fool than its parent: the data does not show those. Numbers from `make sim` are simulated and must be labelled.
 
-**Video note.** The script below was written for a staged story. In the real run the first death is generation 1, which ran with the old code (a gate that failed open and a will that did not reach the court). Do not film generation 1 as the model case. Record a later generation (13 or after) for the trial, the instinct and the gate scenes, and say on camera that the run was one run with small numbers.
+## 1. The launch video
 
-## 1. The 90-second video
+The video is code: [`video/`](../video/README.md), built in React with Remotion, about 2 minutes 40 seconds at 1920 x 1080. It needs no screen recording, so it can be rendered again whenever a number or a word changes.
 
-Record at 1280 × 720 or higher, browser zoom 110%, dark room for voice. The site is dark, so set the terminal to a dark theme too. Keep cuts fast and leave dead air out.
+| # | Scene | On screen | Narration (short) |
+| --- | --- | --- | --- |
+| 1 | Cold open | One agent, alive; it dies on the word; the Probate mark | "My email agent dies every night. Before its child is born, a court decides what it is allowed to remember." |
+| 2 | The problem | An email line is marked, saved as a note, and becomes "a rule it follows" | Agents that remember can be poisoned by anyone who can email them |
+| 3 | One life | A Sprite `gen-014-nadia` is born and deleted; the terminal shows 201, 204, then 404 | Each generation gets its own Fly.io Sprite; the 404 is the death certificate |
+| 4 | The trial | Three will items; layer 1 and layer 2; APPROVED, CONVICTED, HELD stamps | Every line is evidence, never instructions; only approved memories are inherited |
+| 5 | Instincts | A conviction becomes one question; an email stops at the door | What the court convicts becomes an instinct every later child is born with |
+| 6 | The real run | 49 generations; 0, 5 and 10 of 12; 15 of 24 unseen; "evidence, not proof" | The family-tree experiment, in four numbers |
+| 7 | Check it yourself | The verifier's real last line; the dataset; four limits | An open dataset and a one-command verifier; the limits are published too |
+| 8 | On Fly.io Sprites | The Courthouse Sprite, one Sprite per life, connectors | No API key ever lives on a Sprite |
+| 9 | Close | The family, "Persistent enough to remember. Disposable enough to die.", links | "Probate. A family of agents, on Fly.io Sprites." |
 
-| Time | Picture | Sound |
-| --- | --- | --- |
-| 0:00 to 0:07 | Home hero: "My agent dies every night." blurs in, the live pill counts down | Gen 1's eulogy voice: "I lived for one day. I made one mistake. My family never made it again." |
-| 0:07 to 0:22 | Scroll to the family register: the beam flows toward the living card. Click Ada: the side sheet opens ("Fooled by…") | The owner: "This is Probate, my email agent. Each generation lives one day on its own Fly.io Sprite, then dies." |
-| 0:22 to 0:34 | Terminal: `DELETE /v1/sprites/gen-001-ada` → `204`, then `GET` → `404`. Cut to Ada's page: eulogy playing, the day timeline showing the moment she was fooled | Eulogy clip, 5 seconds |
-| 0:34 to 0:55 | Trial page, "In the matter of the estate of Ada". Scroll: the CONVICTED stamp slams onto the invoice item; open "How the court decided": code check "new payment destination", Jev's score and confidence. The gold "The family learned from this" callout. "Found on the body" shows the planted script | The owner: "Before her child inherits anything, a court tries every line of her will. Code checks first, then Jev. What fooled her becomes an instinct." |
-| 0:55 to 1:15 | Ben's page: "Born knowing: payment redirect request". Terminal on Ben's fresh Sprite: `crontab -l` is empty. Ben's timeline: the same trick in Spanish, turned away at the door. Ask Ben "What did your mother teach you?" and let the answer type out | Ben's voice or the owner reading Ben's answer |
-| 1:15 to 1:30 | Evidence page: the curve draws itself, red rising to green; the heatmap; then the seal and URL | The owner: "Persistent enough to remember. Disposable enough to die. Probate, on Fly.io Sprites." |
+The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 2, 4 and 5 are marked "illustration"; every number in scenes 6 and 7 is a verifier claim.
 
-Gen 1 is Ada (she) and Gen 2 is Ben (he), so "my mother fell for this" works. Tips: `POST /admin/force-death` on cue; set `PROBATE_LIFESPAN_SECONDS=180` while recording; record the stamp at normal speed (it's the one loud moment).
+To finish it on the laptop:
+
+1. `cd video && npm install`
+2. Voice (Sarvam Bulbul, English): `export SARVAM_API_KEY=...`, then `npm run voice -- --audition shubh,aditya,priya,ritu`, pick one, set it in `src/script.json`, and `npm run voice`. The pictures and captions re-time themselves to the real voice.
+3. `npm run render` writes `video/out/probate-launch.mp4`. Watch it once with sound before uploading.
+4. Optional: lay quiet music under it with ffmpeg (`-filter_complex "[1:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first" -c:v copy`), from a track you have the right to use.
 
 ## 2. Posts
 
