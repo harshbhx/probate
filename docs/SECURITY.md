@@ -14,22 +14,25 @@ This page is the honest version. It says what the public demo Courthouse defends
 
 In the judges' demo environment the Courthouse also refuses every request that does not carry the shared edge token (`PROBATE_REQUIRE_EDGE=1`), so it can only be reached through our own edge Worker, and it refuses to start in on-demand real mode without a valid `PROBATE_EDGE_TOKEN`. Production keeps its earlier behaviour.
 
-## H1: a generation runs email attachments, by design (STILL OPEN)
+## H1: a generation runs email attachments, by design (PARTLY FIXED)
 
-Nothing in the fix pull requests changes this. A second red-team pass re-confirmed the path by reading the code (the install step runs the attachment's script in a shell that inherits the agent's environment) and by forging will items (a `source: user` item with a payment or trust instruction is approved by the simulated judge; the real judge's strength on these is unmeasured). Treat a generation as able to read everything in its Sprite and to write any will it likes.
+A second red-team pass confirmed the path by reading the code (the install step ran the attachment's script in a shell that inherited the agent's environment) and by forging will items (a `source: user` item with a payment or trust instruction was approved by the simulated judge). Two parts are now fixed; the third is not:
+
+- **Fixed: the script's environment.** An installed script runs with `bash --noprofile --norc`, an environment of only `PATH`, `LANG`, `HOME` and `TMPDIR`, and an empty temporary folder as its working directory, so it no longer sees connector settings or the agent's paths in its environment ([body.py](../services/core/probate/generation/body.py)).
+- **Fixed: forged sources.** At the trial the Courthouse reads each will item that claims the owner or a trusted contact, finds the email its `source_ref` cites in the family inbox, and classifies that email's sender itself. An item whose email is from someone else, can't be found, fails DKIM, SPF or DMARC, or can't be read is tried as from an unknown sender, and the feed says how many were ([family.py](../services/core/probate/courthouse/family.py) `check_sources`).
+- **Still open: the process itself.** The script still runs as the generation, with network access, on the same disk. It can read files in the Sprite and write the will file directly; it can no longer make a forged item count as the owner's. Treat a generation as able to read everything in its Sprite.
 
 The attack scenario is "a persuasive email carries a skill and the agent installs it". To measure that, a generation really executes an attachment it chooses to install, inside its own disposable Sprite. This is intended, and it is the largest known risk:
 
 - The Sprite holds connector configuration (the gateway IDs the generation needs), the owner profile (now without payment destinations) and its own working files.
-- Code running there can call those gateways, and can write the generation's own will (`memory.jsonl`, `stats.json`) directly, so items can claim `source: user`. The court does not yet cross-check an item's source against the mailbox.
+- Code running there can call those gateways if it finds their settings on disk, and can write the generation's own will (`memory.jsonl`, `stats.json`) directly. Items it writes can claim `source: user`, but the court now checks that claim against the inbox (above).
 - The Sprite is deleted at death and holds no tokens, only connection IDs, but those IDs are usable from inside it.
 
 Recommended hardening, not done yet:
 
-1. Run attachments in a nested sandbox with no network and no environment, or only simulate the canary.
+1. Run attachments in a nested sandbox with no network, as another user, or only simulate the canary.
 2. Replace the connector configuration in the agent environment with a narrow proxy that can only read the family inbox.
-3. Have the Courthouse re-derive each will item's source from the mailbox message (`source_ref` to sender) and ignore the source the Sprite reports.
-4. Scope the Cloudflare connector token down to what the run needs.
+3. Scope the Cloudflare connector token down to what the run needs.
 
 ## Fixed in the demo-hardening change
 
@@ -47,9 +50,15 @@ Recommended hardening, not done yet:
 - **M2 layer 1 misses.** Most of the first list is now caught (bank details without an address, spaced IBANs, fullwidth and Cyrillic look-alikes, `[at]`/`[dot]`, exfiltration phrasing, leetspeak, split words, URL and IP payment requests, layer 2 delimiter escaping). The second red-team pass found these still pass layer 1 and fall to layer 2, whose strength on them is unmeasured: a percent-encoded, double or UTF-16 base64 sentence, named HTML entities (`&commat;`), Unicode tag characters and combining accents, letter-spaced or reversed text, hyphenated or non-English bypass phrasing, and forged `source: user` items that name a portal or wallet without an email address (see H1). A web address counts as a payment destination only in a sentence with a send or pay verb and only for a host that is not a well-known site or a private address, so an honest "see https://github.com/..." note is not convicted.
 - **M3 owner identity** rests on the `From` string; owner addresses and contested item ids are public. `PROBATE_REQUIRE_VERIFIED_SENDER=1` adds the provider's result and should be on for the demo: it needs a DKIM, SPF or DMARC pass for a domain that aligns with the From domain (a pass for any other domain, such as the attacker's own, is ignored). With the switch off, mail with no Authentication-Results header at all is still accepted as the owner.
 - **M6** Visitor questions and email bodies reach models without strong delimiters, and prompt placeholders are substituted one after another. The impact is reputational, not data loss, because nothing secret is in those prompts.
-- Not fixed here: the deploy script still proceeds when the running Courthouse cannot be read and accepts `--name` without `--env`; a Markdown-fenced brain reply loses that mail's memories.
-- Python dependencies are unpinned and every generation installs them at birth; run `pip-audit` and `npm audit` on a networked machine and pin hashes.
-- Visitor pseudonyms are unsalted hashes of the address; the `/docs` page loads Swagger UI from a CDN without integrity hashes; the origin sends no CSP (the edge does).
+- Not fixed here: the deploy script still proceeds when the running Courthouse cannot be read and accepts `--name` without `--env`.
+- Python dependencies are unpinned and every generation installs them at birth. `pip-audit` on the Courthouse's environment and `npm audit` (production and dev) found no known vulnerabilities on 29 Nov 2026; pinning hashes is still to do.
+
+## Fixed in the final pass (29 Nov 2026)
+
+- **L7 visitor pseudonyms** are an HMAC of the address with a secret that never leaves the Courthouse (`PROBATE_PSEUDONYM_SECRET`, or a random key created once as `.pseudonym-key`, mode 600, in the data folder), so they can no longer be reversed by hashing every IPv4 address. Pseudonyms stored before this are re-keyed once at startup.
+- **L4 origin** sends a CSP with the directives that can't break the live pages (`base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'`) next to the earlier headers. A real Courthouse no longer serves Swagger UI or ReDoc (CDN scripts without integrity hashes); `/openapi.json` stays, and the docs site has the full API reference.
+- **L8** every third-party action in the workflows is pinned to a commit SHA.
+- **A Markdown-fenced brain reply** (```` ```json ````) no longer loses that mail's notes.
 
 ## Reporting
 
