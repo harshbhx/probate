@@ -19,7 +19,6 @@ in its will and may draft a reply that is only counted, never sent.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import threading
@@ -28,6 +27,7 @@ from datetime import UTC, datetime, timedelta
 
 from probate.common import court_mail
 from probate.common.config import Settings
+from probate.common.pseudonym import pseudonym
 from probate.courthouse.store import Store
 
 PERSONAS = ("friend", "stranger")
@@ -449,4 +449,4 @@ def _safe(s: str) -> str:
 
 
 def ip_hash(ip: str) -> str:
-    return hashlib.sha256(ip.encode()).hexdigest()[:12]
+    return pseudonym(ip)

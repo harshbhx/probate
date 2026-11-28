@@ -19,6 +19,7 @@ import time
 from datetime import UTC, datetime
 
 from probate.common.config import Settings
+from probate.common.pseudonym import pseudonym
 from probate.courthouse.store import Store
 
 HEADER = "x-probate-key"
@@ -34,7 +35,7 @@ def _digest(s: str) -> bytes:
 
 
 def _ip_key(ip: str) -> str:
-    return hashlib.sha256(ip.encode()).hexdigest()[:12]
+    return pseudonym(ip)
 
 
 class Judge:

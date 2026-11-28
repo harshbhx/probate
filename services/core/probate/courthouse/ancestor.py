@@ -10,6 +10,7 @@ import re
 
 from probate.common import prompts
 from probate.common.config import Settings
+from probate.common.pseudonym import pseudonym
 from probate.courthouse.store import Store
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -72,7 +73,7 @@ def ask(store: Store, w, cfg: Settings, gen: int, question: str, ip: str = "") -
         question,
         answer,
         path,
-        hashlib.sha256(ip.encode()).hexdigest()[:16],
+        pseudonym(ip, 16),
     )
     if cfg.ask_max_rows > 0:  # keep the newest rows only
         store.x(

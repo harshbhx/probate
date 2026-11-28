@@ -18,7 +18,6 @@ and `startup()` treats any life that was mid-flight at the restart as stale and 
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import threading
@@ -26,6 +25,7 @@ import time
 from datetime import UTC, datetime, timedelta
 
 from probate.common.names import name_for, sprite_name
+from probate.common.pseudonym import pseudonym
 from probate.courthouse.family import Family
 from probate.courthouse.judge import Judge
 from probate.courthouse.scheduler import TICK_SECONDS, Scheduler
@@ -53,8 +53,8 @@ def _parse(s: str) -> datetime | None:
 
 
 def ip_key(ip: str) -> str:
-    """Visitors are tracked by a short hash, never stored as addresses."""
-    return hashlib.sha256(ip.encode()).hexdigest()[:12]
+    """Visitors are tracked by a short keyed hash, never stored as addresses."""
+    return pseudonym(ip)
 
 
 class OnDemand:
