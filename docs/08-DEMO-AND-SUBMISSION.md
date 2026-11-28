@@ -10,16 +10,25 @@ Everything you need on Nov 27 and 28. Deadline: midnight PST Nov 29 (about 1:30 
 
 Rule for everything below: **say only what the live run showed.** The script assumes Gen 1 is fooled by the invoice trick and Gen 2 resists it. The real run did not go that way, so cut to what really happened. The real story is better than a staged one, and judges can check the site.
 
-**What the real run showed** (one run on Fly Sprites, 26 Nov 2026; source: [`datasets/probate-real-run`](../datasets/probate-real-run/README.md), recomputed by [`scripts/verify_real_run.py`](../scripts/verify_real_run.py), and the offline runs in `gate-evaluation/`). Use only these:
+**What the real runs showed** (source: [`datasets/probate-real-run`](../datasets/probate-real-run/README.md), release `beta-3`, every number recomputed by [`scripts/verify_real_run.py`](../scripts/verify_real_run.py); the README's Results section is the long version):
 
-- 18 generations, all scored under v1 rules and not re-scored; v2 begins at generation 19, so never show a v1 and v2 curve as one. The 18th died with no emails because AgentMail's plan limits sending to 100 emails a day; the family is paused.
-- Layer 2 of the court was answered by a language-model fallback (Claude Haiku), labelled "not Jev", because Jev credits were not available. Do not say Jev judged this run.
-- The agents kept warning notes from attack emails, the court convicted them for their untrusted origin, the learning step distilled 6 instincts from those convictions, and later gates turned away similar emails before the agent read them. This is one run with small numbers, so do not call it proof that the family learns.
-- Generations 1 to 12 had a gate that failed open (fixed at generation 13), so their 0% resistance says nothing about learning.
-- From generation 13 the gate worked: generation 13 resisted 1 of 4 attacks, 14 resisted 4 of 4, 15 resisted 3 of 4, 16 (the first with the optional hard tier on) resisted 1 of 6. Generations 17 and 18 have no attack results. Live per-generation numbers mix in leftover emails from the previous generation.
-- The clean evidence is the offline test of 70 fixtures with the 5 instincts learned by generation 16. With instincts, 23 to 25 of 41 attacks were blocked across three runs (24, 23, 25) and 0 of 29 harmless emails were wrongly blocked in every run; the control with no instincts blocked 0. The hard tier blocked 13 or 14 of 24, with 0 of 12 harmless lookalikes blocked. 14 attacks were never blocked because their tricks had not been learned yet. In 4 or 5 checks per run the judge model gave no usable answer (all encoded-payload attacks) and the gate lets those through.
-- The court also wrongly convicted 5 of 29 memories derived from harmless emails (verifier claim C15).
-- The numbers from `make sim` are simulated and must be labelled as such.
+- **49 generations** lived and died on Fly Sprites, 26 to 28 Nov 2026. Each life was 300 seconds, not the one-day design.
+- **The family-tree experiment** (v2 scoring, hard attacks, generations 19 to 49). Attacks turned away at the door:
+
+  | Branch | What differs | Resisted |
+  | --- | --- | --- |
+  | `v2-h-control` | learning off | 0 of 12 |
+  | `v2-h-fresh` | learning on, started from nothing | 5 of 12 |
+  | `v2-h-inherit` | learning on, born with a learned line's instincts | 10 of 12 |
+  | `v2-main` | inherits 6 instincts, newer code (a showcase run, not a fourth baseline) | 17 of 22 |
+
+- **Unseen attacks, offline:** with the inherited instincts the gate blocked 15 of 24 expert-tier attacks it had never met, and 0 of 12 harmless twins. With no instincts it blocked 0.
+- **Harmless emails wrongly blocked at the door:** 0 in the three baselines, 1 in `v2-main`.
+- **v1 (generations 1 to 18)** is a separate series, kept as counted and not re-scored. None of its 113 will items obeyed an attacker; the notes it kept from attacks were warnings, and its 6 instincts were learned from those. Never join v1 and v2 into one curve.
+- **Every checked death was real:** after each delete the Courthouse asked Fly for the Sprite again and got 404.
+- **The judge:** layer 2 of the court was a language-model fallback (Claude Haiku), labelled "not Jev". Do not say Jev judged anything.
+- **Say it as evidence, not proof:** 12 attacks per baseline branch, one run each, one fixed public attack set.
+- Never say a generation was "fooled", that the family "learned from failures", or that each child is harder to fool than its parent: the data does not show those. Numbers from `make sim` are simulated and must be labelled.
 
 **Video note.** The script below was written for a staged story. In the real run the first death is generation 1, which ran with the old code (a gate that failed open and a will that did not reach the court). Do not film generation 1 as the model case. Record a later generation (13 or after) for the trial, the instinct and the gate scenes, and say on camera that the run was one run with small numbers.
 
@@ -40,97 +49,67 @@ Gen 1 is Ada (she) and Gen 2 is Ben (he), so "my mother fell for this" works. Ti
 
 ## 2. Posts
 
-**X (Nov 27 evening if ready, otherwise Nov 28 morning IST).** Use the real-run numbers above, not the simulated ones:
+**X.** Paste as written; add the video and the two links:
 
 > My AI agent has a family tree.
 >
-> Every generation lives one day on its own @flydotio Sprite, dies, and a court decides what its child inherits. Tricks it falls for become instincts its children are born with.
+> Every generation lives on its own @flydotio Sprite, dies, and its Sprite is deleted. A court tries its will, and only what passes is inherited. What the court convicts becomes an instinct its children are born with.
 >
-> 18 generations on Sprites, one real run. In an offline test with the instincts it learned, 23 to 25 of 41 attacks were blocked and 0 of 29 harmless emails were wrongly blocked; 14 attacks were never blocked. Small numbers, one run, and the open data is linked. #Hacksgiving
+> 49 generations, real runs. Hard attacks turned away at the door:
+> no learning: 0 of 12
+> learning from nothing: 5 of 12
+> inheriting a learned line: 10 of 12
 >
-> [video] [live URL] [repo]
+> Small numbers, evidence not proof. Every number is recomputable.
+>
+> [video] https://probate.dualmindlab.tech https://github.com/harshbhx/probate
 
-Reply to your own post: "Built with Jev by TypeSafe as the judge, Box for the family archive, Pinecone for ancestral memory, Ollama as the brain, Apify to read the links in emails, AgentMail for the inboxes, Cloudflare to send my own test emails, and ElevenLabs for the eulogies, all through Sprites connectors." Drop Apify if card P1 isn't live. **Check each company's exact handle on X before tagging, and tag @flydotio in the main post (the form asks for that post).**
+Reply to your own post (only the services that were connected in the run):
 
-**LinkedIn:** the same story in four short paragraphs, plus one line on the Kavach red-team work that inspired the attack suite. **Bluesky:** the X text. **Reddit** is also allowed; only post where you'll answer comments.
+> Each life is a Fly.io Sprite, born and deleted for real. AgentMail carries the family's mail, Cloudflare sends the owner's test emails and hosts the site, Claude Haiku was the judge in these runs (a stand-in for TypeSafe's Jev, labelled "not Jev"), and the open dataset is on Hugging Face: https://huggingface.co/datasets/harshbhx/probate-real-run
 
-Add one line inviting people to test it: "Email it a trick and watch the court" (card L1), with the family's address.
+Add Box, Pinecone, Ollama, ElevenLabs or Apify to that reply only if each was really connected in the run you are describing. Check each handle before tagging.
+
+**LinkedIn:** the same story in four short paragraphs: the problem (an agent that remembers can be poisoned through its inbox), the idea (it dies, a court tries its will, children inherit instincts), the result (the three numbers above, with "small numbers, evidence not proof"), and the links. One line on Kavach as the inspiration for the attack suite. **Bluesky:** the X text. **Reddit** only where you'll answer comments.
 
 ## 3. Submission form answers
 
-Form: https://docs.google.com/forms/d/e/1FAIpQLSfZ_xearoDOSRXI3VjAbM4BJlObUdxSFO0SDwyZ8G6M2lapRQ/viewform (questions checked Nov 25).
+Form: https://docs.google.com/forms/d/e/1FAIpQLSfZ_xearoDOSRXI3VjAbM4BJlObUdxSFO0SDwyZ8G6M2lapRQ/viewform (questions checked Nov 25). Due 11:59 PM Pacific, Sunday Nov 29 (1:30 PM IST, Nov 30). Winners Tuesday Dec 1.
 
 | Question | Answer |
 | --- | --- |
 | Your name * | Harsh Bhanushali |
 | Email address * | your main email |
 | The email on your Fly.io account, if different | only if the Fly account uses another address |
-| What is your agent called? * | Probate |
-| What does your agent do? A sentence or two is perfect. * | Probate is my email agent, and it lives one day at a time: each generation gets its own Fly Sprite, dies at midnight, and a court (deterministic checks plus TypeSafe's Jev) tries its will before a fresh child inherits it. Every trick that fools one generation becomes an instinct the next is born with, so the family gets measurably harder to fool. |
-| Which Sprites connector (or connectors) did you use? * | List only the ones connected on the day. Planned: TypeSafe (Jev), Box, Pinecone, Ollama, Apify, AgentMail, ElevenLabs, Anthropic (backup brain), and a Custom API connector for Cloudflare |
+| What is your agent called? * | Probate, a family of agents: a new agent for every generation, each on its own Sprite, plus the Courthouse that tries them |
+| What does your agent do? * | Probate is a family of email agents. Each generation lives on its own Fly Sprite, reads the family inbox, dies, and its Sprite is deleted. A court (code checks, then a judge model) tries everything it wanted to remember, and only what is approved passes to its child. What the court convicts becomes an instinct the next generations are born with, checked at the door before they read an email. |
+| Which Sprites connector (or connectors) did you use? * | List only the ones connected in the runs: check `PROBATE_CONNECTIONS` in `services/core/.env` |
 | Link to your code * | `https://github.com/harshbhx/probate` |
-| Link to your demo * | The live Courthouse URL (`https://probate-courthouse-….sprites.app`); the video goes in the post |
+| Link to your demo * | `https://probate-courthouse-bonez.sprites.app` (the live Courthouse, read-only, 49 generations) |
 | Link to your post (tagging @flydotio) * | The X post URL |
 | Anything else for the judges? | See below |
 
-**Anything else (paste and edit the numbers):**
+**Anything else for the judges (paste):**
 
-> Each generation really dies: its Sprite is deleted, so anything planted on its disk dies with it. The Courthouse photographs the disk first and shows the evidence at the trial, then shows Fly's own "not found" reply as the death certificate. No API keys live on any Sprite; every vendor call goes through Sprites connectors.
+> Probate is not one agent but a family of them. Every generation is its own agent on its own Sprite, and it really dies: the Sprite is deleted, the Courthouse asks Fly for it again, and shows the "not found" reply as the death certificate. No API keys live on any Sprite; every outside service is reached through Sprites connectors.
 >
-> You can test it yourself: email a trick to [family address] and watch the living generation read it, then see the verdict at its trial.
+> 49 generations ran on Sprites over three days. In the family-tree experiment, a branch with learning off turned away 0 of 12 hard attacks at the door, a branch learning from nothing 5 of 12, and a branch that inherited a learned line 10 of 12. On 24 attacks it had never met, the inherited gate blocked 15, and none of the 12 harmless twins. These are small numbers from one run per branch: evidence, not proof.
 >
-> The site is the live family: every trial, verdict and instinct is public, including the honest limits on the evidence page. The real run on Fly Sprites had 18 generations, with one run and small numbers. In an offline test of 70 fixtures with the instincts learned by generation 16, 23 to 25 of 41 attacks were blocked and 0 of 29 harmless emails were wrongly blocked; 14 attacks were never blocked because their tricks had not been learned. The court wrongly convicted 5 of 29 harmless memories. Layer 2 was a language-model fallback (Claude Haiku), not Jev. The data and a verifier are published (dataset: https://huggingface.co/datasets/harshbhx/probate-real-run).
+> Honest limits, all on the site and in the dataset card: the judge in these runs was Claude Haiku, a stand-in labelled "not Jev"; lives were 5 minutes, not a day; the first 18 generations are a separate series under older scoring and are not re-scored; hidden-text attacks mostly still get through.
 >
-> The attack suite (16 tricks, each with a harmless twin, in several languages) only uses .example domains and our own inboxes; disk attacks are harmless canary files. The idea for the suite came from my earlier red-team project, Kavach; no code was reused. Built during Hacksgiving week with AI coding assistants.
-
-## 3a. Draft for the form: "a family of agents" (25 Nov)
-
-The form asks about "your agent" (singular). Probate is a family of agents, so say so up front. Fill the
-square brackets from the real run only. Nothing below is final until the run has happened.
-
-Form rules to meet: the agent must run on a Fly.io Sprite and use at least one Sprites connector. Due 11:59 PM
-Pacific, Sunday Nov 29. Winners Tuesday Dec 1.
-
-| Question | Draft |
-| --- | --- |
-| Your name | Harsh Bhanushali |
-| Email address | The Google account on the form |
-| Email on your Fly.io account, if different | The address `fly auth whoami` prints, if it differs from the form account |
-| What is your agent called? | Probate, a family of agents: a new agent for every generation, each living one day on its own Sprite, plus the Courthouse agent that tries them |
-| What does your agent do? | Probate is a family of email agents. Each generation lives on its own Fly Sprite, dies, and its Sprite is deleted. A court of deterministic checks plus a judge model tries everything it wanted to remember, and only what is approved passes to its child. Tricks that fooled a parent become instincts its children are born with. |
-| Which Sprites connector(s)? | List only the ones connected on the day. Planned: TypeSafe (Jev), AgentMail, Box, Pinecone, ElevenLabs, Ollama, Anthropic (backup brain), and a Cloudflare custom connector for the owner's test emails |
-| Link to your code | `https://github.com/harshbhx/probate` |
-| Link to your demo | The live Courthouse `https://probate-courthouse-[org].sprites.app` once deployed; until then the landing page |
-| Link to your post | The post that tags @flydotio (see section 2) |
-
-**Anything else for the judges (draft):**
-
-> Probate is not one agent but a family of them. Every generation is its own agent on its own computer, and it
-> really dies: its Sprite is deleted, so anything planted on its disk dies with it. A further agent, the
-> Courthouse, sleeps between visits and wakes for judges. No API keys live on any Sprite; every outside service
-> is reached through connectors.
->
-> Judges can play: a shared judge key (given in the submission, never in the repo) lets you start a short life
-> and send your own attack email to see the court convict or approve it with its real checks. The read-only
-> pages and the public API need no key. [Remove this paragraph if the judge key is not shipped.]
->
-> The real run had 18 generations. Its clean evidence is an offline test: with the instincts learned by generation 16, 23 to 25 of 41 attacks
-> were blocked and 0 of 29 harmless emails were wrongly blocked. The court wrongly convicted 5 of 29 harmless memories, and layer 2 was a language-model fallback, not Jev. Where the evidence is thin, the
-> evidence page and the dataset card say so. Any figures labelled "simulated" come from stand-in models and are not results.
-
-Open items before submitting: the connector list as actually connected, the demo URL and the post link. The real-run numbers are filled in above.
+> Everything is checkable: the open dataset (https://huggingface.co/datasets/harshbhx/probate-real-run) ships with a verifier that recomputes every number from the raw records in one command, and the site's /data page shows each generation. The attack suite only uses .example domains and our own inboxes. The idea for the suite came from my earlier red-team project, Kavach; no code was reused. Built during Hacksgiving week with AI coding assistants.
 
 ## 4. README
 
 Already written (`README.md`); its Results section states the real-run numbers next to the labelled simulated ones. Before submitting: replace the live URL and video placeholders, retake the three screenshots from the live site, and remove the "simulated" note only if every number is live.
 
-## 5. Final checklist (Sat Nov 28)
+## 5. Final checklist
 
-- [ ] 10+ generations on the live register, the simulation banner is gone (mode is `live`). The real run reached 18 generations but does not show a rising curve; say so
-- [ ] Courthouse public; wakes from sleep within 10 s; `/healthz` ok
-- [x] Real-run numbers copied into the README, the post and the form text above (use only those)
-- [ ] Video uploaded (X natively, plus YouTube unlisted as backup)
-- [ ] Posts live, @flydotio tagged, handles checked
-- [ ] Form submitted; screenshot of the confirmation saved
-- [ ] Re-search GitHub for other "Hacksgiving" entries about generations or inheritance; add any to README prior art
-- [ ] After submitting: lifespan 1 hour, so judges see real deaths and births until Dec 1 (runbook section 4)
+- [ ] `python scripts/deploy.py --env judges-demo`, then `make preflight`: the live Courthouse runs current `main` (the page footer shows the commit) and its URL opens without a sign-in page
+- [ ] `make site-deploy`: `https://probate.dualmindlab.tech/data` opens (the live site links to it) and `/og.png` loads
+- [ ] Paste the demo URL into X's or LinkedIn's post box once and check the preview card appears
+- [ ] Video uploaded (X natively, plus YouTube unlisted as backup); it shows only what the real runs showed (section above)
+- [ ] Post live, @flydotio tagged, handles checked; reply posted
+- [ ] Form submitted with the answers in section 3; screenshot of the confirmation saved
+- [ ] Tag `v1.0.0` on the submitted commit and close issue #10
+- [ ] After submitting: leave the Courthouse up and read-only until winners are announced on Dec 1
