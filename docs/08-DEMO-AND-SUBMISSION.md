@@ -32,28 +32,29 @@ Rule for everything below: **say only what the real runs showed.** The real stor
 
 ## 1. The launch video
 
-The video is code: [`video/`](../video/README.md), built in React with Remotion, about 2 minutes 40 seconds at 1920 x 1080. It needs no screen recording, so it can be rendered again whenever a number or a word changes.
+The video is code: [`video/`](../video/README.md), built in React with Remotion, three minutes at 1920 x 1080, with a Sarvam Bulbul English narration and a synthesised score. It needs no screen recording, so it can be rendered again whenever a number or a word changes.
 
 | # | Scene | On screen | Narration (short) |
 | --- | --- | --- | --- |
-| 1 | Cold open | One agent, alive; it dies on the word; the Probate mark | "My email agent dies every night. Before its child is born, a court decides what it is allowed to remember." |
-| 2 | The problem | An email line is marked, saved as a note, and becomes "a rule it follows" | Agents that remember can be poisoned by anyone who can email them |
-| 3 | One life | A Sprite `gen-014-nadia` is born and deleted; the terminal shows 201, 204, then 404 | Each generation gets its own Fly.io Sprite; the 404 is the death certificate |
-| 4 | The trial | Three will items; layer 1 and layer 2; APPROVED, CONVICTED, HELD stamps | Every line is evidence, never instructions; only approved memories are inherited |
-| 5 | Instincts | A conviction becomes one question; an email stops at the door | What the court convicts becomes an instinct every later child is born with |
-| 6 | The real run | 49 generations; 0, 5 and 10 of 12; 15 of 24 unseen; "evidence, not proof" | The family-tree experiment, in four numbers |
-| 7 | Check it yourself | The verifier's real last line; the dataset; four limits | An open dataset and a one-command verifier; the limits are published too |
-| 8 | On Fly.io Sprites | The Courthouse Sprite, one Sprite per life, connectors | No API key ever lives on a Sprite |
-| 9 | Close | The family, "Persistent enough to remember. Disposable enough to die.", links | "Probate. A family of agents, on Fly.io Sprites." |
+| 1 | Hook | An ordinary email; the camera pushes in on one line and follows it into the agent's memory | "This email looks harmless. But one line in it is written to live in an agent's memory, forever." |
+| 2 | Title | The mark and the name; eleven sealed faces, the court, tonight's child | "My email agent dies every night. Before its child is born, a court decides what it may remember." |
+| 3 | Why | Private data, mail from strangers, power to act; the overlap, plus memory | One poisoned note becomes a rule it follows for good |
+| 4 | The research | AgentPoison, MINJA, OWASP ASI06 and A-MemGuard, one card each | We read the research first; Probate turns the defence idea into a family |
+| 5 | One life | A Sprite `gen-012-leela` is born and deleted; the terminal shows 201, 204, then 404 | Each generation gets its own Fly.io Sprite; the 404 is the death certificate |
+| 6 | The trial | A will; layer 1 (code checks); layer 2 (the judge, built for Jev, a stand-in in the recorded runs); APPROVED, CONVICTED, CONTESTED | Every line is evidence, never an instruction; only approved memories are inherited |
+| 7 | Instincts | A conviction becomes one real question; five children born with it; an email stops at the door | What the court convicts becomes an instinct every later child is born with |
+| 8 | The real run | 49 generations; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; the verifier's real output; three limits | "Small numbers. Evidence, not proof." |
+| 9 | The judges' tools | Fly.io Sprites, Jev by TypeSafe, Box, Pinecone, Ollama, Apify, each lit as it is named, all behind Sprites connectors | Built with every judge's tool; no key on any machine |
+| 10 | Written down | The landing page, the data page and the docs, scrolling | A landing page, a data page for every generation, and full docs |
+| 11 | Close | "Persistent enough to remember. Disposable enough to die.", the mark, the links | "Probate. Built by Harsh Bhanushali, for Fly.io Hacksgiving." |
 
-The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 2, 4 and 5 are marked "illustration"; every number in scenes 6 and 7 is a verifier claim.
+The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 1, 5, 6 and 7 are marked "illustration" on screen; every number in scene 8 is a verifier claim. Scene 9 says the tools are wired in through Sprites connectors, and says on screen that Claude Haiku stood in as judge and brain in the recorded runs: do not reword it to say a tool was used in a run unless the run's records show it.
 
-To finish it on the laptop:
+To render it on the laptop:
 
 1. `cd video && npm install`
-2. Voice (Sarvam Bulbul, English): `export SARVAM_API_KEY=...`, then `npm run voice -- --audition shubh,aditya,priya,ritu`, pick one, set it in `src/script.json`, and `npm run voice`. The pictures and captions re-time themselves to the real voice.
-3. `npm run render` writes `video/out/probate-launch.mp4`. Watch it once with sound before uploading.
-4. Optional: lay quiet music under it with ffmpeg (`-filter_complex "[1:a]volume=0.12[m];[0:a][m]amix=inputs=2:duration=first" -c:v copy`), from a track you have the right to use.
+2. `npm run render` writes `video/out/probate-launch.mp4` (the narration and score are already in `video/public/`). Watch it once with sound before uploading.
+3. Only if the words change: `export SARVAM_API_KEY=...`, edit `src/script.json`, then `npm run voice` and `npm run score`. The camera, pictures, captions and sound re-time themselves to the new voice.
 
 ## 2. Posts
 
