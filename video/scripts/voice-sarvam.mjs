@@ -32,7 +32,7 @@ const voice = {
   language: script.voice.language,
   pace: Number(process.env.SARVAM_PACE ?? script.voice.pace),
 };
-const GAP = 0.28; // seconds of quiet between lines; lib.ts uses the same number
+const GAP = 0.22; // seconds of quiet between lines; lib.ts uses the same number
 const RATE = 24000;
 
 async function speak(text, speaker = voice.speaker) {
@@ -77,7 +77,7 @@ function pcm(wav) {
 function wav(parts, fmt) {
   const block = fmt.channels * (fmt.bits / 8);
   const quiet = Buffer.alloc(Math.round(GAP * fmt.rate) * block);
-  const lead = Buffer.alloc(Math.round(0.25 * fmt.rate) * block);
+  const lead = Buffer.alloc(Math.round(0.3 * fmt.rate) * block);
   const body = Buffer.concat([lead, ...parts.flatMap((p, i) => (i ? [quiet, p] : [p]))]);
   const head = Buffer.alloc(44);
   head.write("RIFF", 0); head.writeUInt32LE(36 + body.length, 4); head.write("WAVEfmt ", 8);

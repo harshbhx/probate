@@ -1,38 +1,42 @@
+// The line the project hangs on, then the name, where to find it, and who built it.
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { cue, fade, prog, rise } from "../lib";
+import { useCurrentFrame } from "remotion";
+import { cue, fade, prog } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Face, type FaceKey, Seal } from "../ui";
+import { box, Label, Seal, Stage, Words } from "../ui";
 
-/** The family on its line, the two sentences, the mark and where to find it. */
 export const Close: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
-  const name = cue(s, 1);
+  const b = cue(s, 1);
+  const up = prog(frame, b - 0.2, 0.9);
   return (
-    <AbsoluteFill style={{ alignItems: "center" }}>
-      <div style={{ position: "absolute", top: 150, display: "flex", gap: 22 }}>
-        {Array.from({ length: 9 }, (_, i) => {
-          const last = i === 8;
-          return <Face key={i} k={`${i + 1}-${last ? "alive" : "sealed"}-${last ? "happy" : "idle"}` as FaceKey} size={96} style={{ opacity: prog(frame, 0.2 + i * 0.12, 0.35) * (last ? 1 : 0.7) }} />;
-        })}
+    <Stage
+      cam={[
+        { t: 0, x: 960, y: 420, s: 1.28 },
+        { t: b - 0.3, x: 960, y: 430, s: 1.2 },
+        { t: b + 1.0, x: 960, y: 540, s: 1 },
+      ]}
+    >
+      <div style={{ ...box(0, 330 - up * 170, 1920), textAlign: "center", font: `400 92px/1.14 ${F.serif}`, letterSpacing: "-0.024em", opacity: 1 - 0.45 * up, transform: `scale(${1 - 0.3 * up})` }}>
+        <div><Words text="Persistent enough to remember." at={0.3} /></div>
+        <div style={{ color: C.gilt }}><Words text="Disposable enough to die." at={2.1} /></div>
       </div>
-      <h1 style={{ position: "absolute", top: 330, margin: 0, font: `400 92px/1.12 ${F.serif}`, letterSpacing: "-0.025em", textAlign: "center" }}>
-        <span style={{ display: "block", ...rise(frame, cue(s, 0)) }}>Persistent enough to remember.</span>
-        <span style={{ display: "block", color: C.mist, ...rise(frame, cue(s, 0) + 1.5) }}>Disposable enough to die.</span>
-      </h1>
-      <div style={{ position: "absolute", top: 610, display: "flex", alignItems: "center", gap: 26, ...rise(frame, name, 0.7, 12) }}>
-        <Seal size={96} at={name} />
-        <span style={{ font: `400 96px/1 ${F.serif}`, letterSpacing: "-0.03em" }}>Probate</span>
+
+      <div style={{ ...box(0, 432, 1920), display: "flex", alignItems: "center", justifyContent: "center", gap: 30 }}>
+        <Seal size={132} at={b - 0.1} />
+        <span style={{ font: `400 150px/1 ${F.serif}`, letterSpacing: "-0.03em" }}><Words text="Probate" at={b + 0.1} /></span>
       </div>
-      <p style={{ position: "absolute", top: 760, margin: 0, font: `400 32px/44px ${F.mono}`, color: C.silver, textAlign: "center", ...fade(frame, name + 1.2) }}>
-        probate.dualmindlab.tech
-        <span style={{ color: C.faint }}>  ·  </span>
-        github.com/harshbhx/probate
-      </p>
-      <p style={{ position: "absolute", top: 826, margin: 0, font: `400 26px/36px ${F.sans}`, color: C.dim, ...fade(frame, name + 1.8) }}>
-        A family of agents on Fly.io Sprites. Built for Hacksgiving 2026.
-      </p>
-    </AbsoluteFill>
+      <div style={{ ...box(0, 628, 1920), textAlign: "center", font: `400 54px/1.2 ${F.serif}`, letterSpacing: "-0.015em" }}>
+        <Words text="Built by Harsh Bhanushali" at={b + 1.1} />
+      </div>
+      <div style={{ ...box(0, 704, 1920), textAlign: "center", font: `400 30px/1.3 ${F.sans}`, color: C.mist, ...fade(frame, b + 2.4) }}>
+        for Fly.io Hacksgiving 2026
+      </div>
+      <div style={{ ...box(0, 840, 1920), display: "flex", justifyContent: "center", gap: 70, ...fade(frame, b + 3.0) }}>
+        <Label color={C.silver} style={{ fontSize: 26 }}>probate.dualmindlab.tech</Label>
+        <Label color={C.silver} style={{ fontSize: 26 }}>github.com/harshbhx/probate</Label>
+      </div>
+    </Stage>
   );
 };

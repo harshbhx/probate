@@ -10,6 +10,7 @@
     "draft": "remotion render Launch out/probate-draft.mp4 --scale=0.4 --crf=28",
     "render": "remotion render Launch out/probate-launch.mp4 --crf=18",
     "voice": "node scripts/voice-sarvam.mjs",
+    "score": "python3 scripts/score.py",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

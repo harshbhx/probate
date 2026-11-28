@@ -1,2 +1,4 @@
 node_modules/
 out/
+# the narration as Sarvam returns it; scripts/score.py writes the compressed copies the film plays
+public/vo/*.wav
