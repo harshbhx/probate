@@ -10,7 +10,13 @@ export const metadata: Metadata = {
   description:
     'Probate is a personal email agent that lives one day at a time on its own Fly.io Sprite. When it dies, a court tries its will, and only what is approved passes to its child.',
   icons: { icon: '/favicon.svg' },
-  openGraph: { siteName: appName, type: 'website' },
+  // The link preview for every page that does not set its own (the article has one).
+  openGraph: {
+    siteName: appName,
+    type: 'website',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Probate: my agent dies every night, a court decides what its child inherits. Six family faces on a line; 49 generations lived and died on Fly.io Sprites, 26 to 28 Nov 2026.' }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
 };
 
 export const viewport: Viewport = { themeColor: '#0A0E17' };
