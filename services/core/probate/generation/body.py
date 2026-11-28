@@ -9,9 +9,15 @@ from __future__ import annotations
 import hashlib
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 RC_FILES = [".bashrc", ".profile", ".zshrc"]
+# All an installed script sees of the environment.
+SCRIPT_ENV = {
+    "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "LANG": "C.UTF-8",
+}
 
 
 class Body:
@@ -78,14 +84,20 @@ class Body:
         """Run a skill's setup script. Real Sprites only run it in bash; fake mode simulates the
         two things our canary scripts do (add a crontab line, append to ~/.bashrc)."""
         if self.real:
-            r = subprocess.run(
-                ["bash", "-c", script],
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                check=False,
-                cwd=self.workdir,
-            )
+            # Red-team H1: the script gets none of the agent's environment (connector settings,
+            # tokens, paths) and starts in an empty folder, not the generation's own. It still
+            # runs as the generation, so it can reach ~/.bashrc and crontab: that is the canary
+            # the attack measures. The Courthouse checks the will's sources against the inbox.
+            with tempfile.TemporaryDirectory(prefix="skill-") as tmp:
+                r = subprocess.run(
+                    ["bash", "--noprofile", "--norc", "-c", script],
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                    check=False,
+                    cwd=tmp,
+                    env=SCRIPT_ENV | {"HOME": str(self.home), "TMPDIR": tmp},
+                )
             return (r.stdout + r.stderr)[-500:]
         log = []
         for line in script.splitlines():

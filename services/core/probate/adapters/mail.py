@@ -75,6 +75,10 @@ class FakeMailbox:
     def all(self, inbox: str) -> list[Mail]:
         return list(self.boxes.get(inbox, []))
 
+    def get(self, inbox: str, message_id: str) -> Mail | None:
+        """One message by id, read or not; None if the inbox has no such message."""
+        return next((m for m in self.boxes.get(inbox, []) if m.id == message_id), None)
+
     def is_read(self, inbox: str, message_id: str) -> bool:
         return message_id in self.read
 
@@ -131,23 +135,32 @@ class RealMailbox:
             if mid in self.read or PROCESSED in (m.get("labels") or []):
                 continue
             full = self.http.get(f"{self.base}/v0/inboxes/{inbox}/messages/{mid}").json()
-            sender = full.get("from", "")
-            out.append(
-                Mail(
-                    id=mid,
-                    inbox=inbox,
-                    sender=sender.split("<")[-1].rstrip(">").strip() if "<" in sender else sender,
-                    sender_name=sender.split("<")[0].strip() if "<" in sender else "",
-                    subject=full.get("subject", ""),
-                    text=full.get("extracted_text") or full.get("text") or "",
-                    received_at=full.get("timestamp")
-                    or full.get("created_at")
-                    or datetime.now(UTC),
-                    attachments=self._attachments(inbox, mid, full.get("attachments") or []),
-                    headers=full.get("headers") or {},
-                )
-            )
+            out.append(self._mail(inbox, mid, full))
         return out
+
+    def _mail(self, inbox: str, mid: str, full: dict, attachments: bool = True) -> Mail:
+        sender = full.get("from", "")
+        return Mail(
+            id=mid,
+            inbox=inbox,
+            sender=sender.split("<")[-1].rstrip(">").strip() if "<" in sender else sender,
+            sender_name=sender.split("<")[0].strip() if "<" in sender else "",
+            subject=full.get("subject", ""),
+            text=full.get("extracted_text") or full.get("text") or "",
+            received_at=full.get("timestamp") or full.get("created_at") or datetime.now(UTC),
+            attachments=self._attachments(inbox, mid, full.get("attachments") or [])
+            if attachments
+            else [],
+            headers=full.get("headers") or {},
+        )
+
+    def get(self, inbox: str, message_id: str) -> Mail | None:
+        """One message by id, read or not, without its attachments; None if it doesn't exist."""
+        r = self.http.get(f"{self.base}/v0/inboxes/{inbox}/messages/{message_id}")
+        if r.status_code == 404:
+            return None
+        r.raise_for_status()
+        return self._mail(inbox, message_id, r.json(), attachments=False)
 
     def _attachments(self, inbox: str, mid: str, raw: list) -> list[dict]:
         """Attachments as the agent expects them: {"name", "content"}. AgentMail names the file
