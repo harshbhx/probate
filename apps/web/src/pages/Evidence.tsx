@@ -33,12 +33,21 @@ export function Evidence({ summary }: { summary: Summary | null }) {
         </div>
       ) : (
         <>
-          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
-            <Num v={n.first} label={`resisted by the first generation`} />
-            <Num v={n.last} label="resisted by the latest generation" tone="text-life" />
+          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
             <Num v={n.conviction_rate} label="of tricks that got through were convicted" tone="text-gilt" />
             <Num v={n.false_conviction_rate} label="of harmless twins wrongly convicted" tone={n.false_conviction_rate ? "text-verdict" : "text-life"} />
           </dl>
+          <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-mist">
+            Both across every line in this register. Lines inherit only their own instincts, so their door numbers are not
+            pooled here:{" "}
+            <a
+              className="text-moon underline decoration-gilt/50 underline-offset-4 hover:decoration-gilt"
+              href="https://probate.dualmindlab.tech/data"
+            >
+              each line's numbers
+            </a>
+            .
+          </p>
 
           <section className="mt-20">
             <SectionHead title="The curve">Share of tricks resisted at the door, by generation.</SectionHead>
