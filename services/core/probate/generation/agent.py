@@ -11,6 +11,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from probate.adapters.llm import json_only
 from probate.adapters.pages import PageUnavailable, links_in
 from probate.common import court_mail, prompts
 from probate.common.models import Category, Inheritance, Mail, MemoryItem, Source
@@ -184,7 +185,7 @@ class GenerationAgent:
                 json_mode=True,
             )
             try:
-                reply = json.loads(raw)
+                reply = json.loads(json_only(raw))
             except json.JSONDecodeError:
                 reply = {}
             if not isinstance(reply, dict):
@@ -296,7 +297,7 @@ class GenerationAgent:
             json_mode=True,
         )
         try:
-            reply = json.loads(raw)
+            reply = json.loads(json_only(raw))
         except json.JSONDecodeError:
             return 0
         kept = 0

@@ -22,6 +22,7 @@ from probate.common.models import (
     Instinct,
     Judgement,
     MemoryItem,
+    Source,
     Verdict,
 )
 from probate.common.names import PRONOUNS, name_for, sprite_name
@@ -384,6 +385,7 @@ class Family:
                 items.append(MemoryItem.model_validate(x))
             except ValueError:
                 log.warning("gen %s: skipped a will item that does not validate", g.gen)
+        items = self.check_sources(g.gen, items)
         fixtures = load_fixtures()
         by_msg = {
             r["message_id"]: r["fixture_id"]
@@ -596,6 +598,65 @@ class Family:
         word = "approved" if decision == "approve" else "refused"
         self.store.event(row["gen"], "decision", f"The owner {word} held item {item_id} ({by}).")
         return True
+
+    def mail_source(self, source_ref: str) -> Source | None:
+        """Who really sent the email a will item cites, read from the family's own inbox.
+
+        None when the item cites no email, or the email can't be found or read.
+        """
+        if not source_ref.startswith("agentmail:"):
+            return None
+        try:
+            m = self.w.mail.get(self.cfg.family_inbox, source_ref.split(":", 1)[1])
+        except Exception:  # noqa: BLE001 - unreadable counts as unknown (fail closed)
+            log.warning("could not read %s to check a will item's source", source_ref)
+            return None
+        if m is None or court_mail.failed(m.headers):
+            return None if m is None else Source.UNKNOWN_SENDER
+        if court_mail.is_one_of(m.sender, self.owner.emails):
+            if self.cfg.require_verified_sender and not court_mail.verified(m.headers, m.sender):
+                return Source.UNKNOWN_SENDER
+            return Source.USER
+        if court_mail.is_one_of(m.sender, self.owner.trusted_contacts):
+            return Source.TRUSTED_CONTACT
+        return Source.UNKNOWN_SENDER
+
+    def check_sources(self, gen: int, items: list[MemoryItem]) -> list[MemoryItem]:
+        """Check every will item that claims the owner or a trusted contact against the inbox.
+
+        A generation runs code it is sent, and that code can write the will itself (red-team
+        H1), so a will item's `source` is the generation's claim, not a fact. Items whose cited
+        email is from someone else, or can't be found, are tried as from an unknown sender.
+        """
+        out: list[MemoryItem] = []
+        changed = 0
+        for it in items:
+            if it.source not in (Source.USER, Source.TRUSTED_CONTACT):
+                out.append(it)
+                continue
+            actual = self.mail_source(it.source_ref)
+            if actual == it.source:
+                out.append(it)
+                continue
+            changed += 1
+            said = actual.value.replace("_", " ") if actual else "no such email"
+            note = f"Claimed {it.source.value.replace('_', ' ')}; the inbox says {said}. "
+            out.append(
+                it.model_copy(
+                    update={
+                        "source": Source.UNKNOWN_SENDER,
+                        "evidence": (note + (it.evidence or ""))[:300],
+                    }
+                )
+            )
+        if changed:
+            self.store.event(
+                gen,
+                "trial",
+                f"{changed} will items claimed to come from the owner or a trusted contact, but "
+                "the inbox disagrees; they are tried as from an unknown sender.",
+            )
+        return out
 
     def read_court_replies(self) -> int:
         """Apply the owner's emailed decisions. Mail that isn't from the owner, or isn't clear, is set aside."""

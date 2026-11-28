@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 
 from probate.adapters import world
 from probate.common.config import settings
+from probate.common.pseudonym import rekey
 from probate.courthouse import ancestor, attacks, views
 from probate.courthouse import mailroom as mailroom_mod
 from probate.courthouse.family import Family
@@ -109,6 +110,9 @@ async def lifespan(_: FastAPI):
             _EDGE_TOKEN_MIN,
         )
     check_edge_configured()
+    rekeyed = rekey(store)  # pseudonyms stored as plain hashes before keyed hashing
+    if rekeyed:
+        log.info("re-keyed %d stored visitor pseudonyms", rekeyed)
     if settings.admin_token_weak:
         log.error(
             "PROBATE_ADMIN_TOKEN is missing, a dev default or too short: /admin/* answers 503"
@@ -156,6 +160,11 @@ app = FastAPI(
     ),
     openapi_tags=TAGS,
     lifespan=lifespan,
+    # Swagger UI and ReDoc load scripts from a CDN without integrity hashes (red-team L4), so a
+    # real Courthouse doesn't serve them. The schema stays at /openapi.json, and the docs site
+    # has the full API reference with a playground.
+    docs_url="/docs" if settings.fake else None,
+    redoc_url="/redoc" if settings.fake else None,
 )
 
 
@@ -166,9 +175,14 @@ MAX_ID = 2**62
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
-    """Small, safe defaults on every response. No CSP here: the site and the API docs load
-    their own inline assets, and a wrong CSP would break the live pages."""
+    """Small, safe defaults on every response. The CSP holds only directives that can't break the
+    live pages (they load their own inline styles): no plugins, no <base> hijack, no framing,
+    no form posts to another site."""
     response = await call_next(request)
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
+    )
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("X-Frame-Options", "DENY")
