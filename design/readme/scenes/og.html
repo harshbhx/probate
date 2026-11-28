@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8">{{BASE}}
+<style>
+.stage { position: relative; width: 600px; height: 315px; background: var(--night); }
+.mk { position: absolute; left: 36px; top: 34px; width: 52px; height: 52px; }
+.word { position: absolute; left: 100px; top: 30px; font: 400 58px/1 'Newsreader', serif; letter-spacing: -0.03em; color: var(--moon); }
+.tag { position: absolute; left: 38px; top: 112px; font: 400 25px/1.25 'Newsreader', serif; letter-spacing: -0.012em; color: var(--moon); }
+.tag span { display: block; color: var(--mist); }
+.fam { position: absolute; left: 38px; right: 38px; top: 214px; height: 1px; background: var(--line2); }
+.f { position: absolute; top: 192px; width: 44px; height: 44px; margin-left: -22px; }
+.f svg { width: 44px; height: 44px; }
+.by { position: absolute; left: 38px; right: 38px; bottom: 26px; font: 12px/17px 'Geist Mono', monospace; color: var(--dim); }
+.by b { font-weight: 400; color: var(--silver); }
+</style></head><body>
+<div class="stage">
+  <svg class="mk" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Probate seal">   <circle cx="32" cy="32" r="32" fill="#0A0E17"/>   <circle cx="32" cy="32" r="29" fill="none" stroke="#E2BE6A" stroke-width="2.5"/>   <circle cx="32" cy="32" r="24.5" fill="none" stroke="#E2BE6A" stroke-width="1" opacity="0.7"/>   <g fill="none" stroke="#E8ECF4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">     <path d="M32 18.5 V24 H22.5 V30"/>     <path d="M32 24 H41.5 V30"/>     <path d="M22.5 36 V43"/>     <path d="M41.5 36 V38.5"/>   </g>   <g fill="#E8ECF4">     <circle cx="32" cy="16" r="3.2"/>     <circle cx="22.5" cy="33" r="3.2"/>     <circle cx="41.5" cy="33" r="3.2"/>     <circle cx="22.5" cy="46" r="3.2"/>   </g>   <path d="M37.5 44.5 L45.5 40.5" stroke="#FF5D63" stroke-width="2.6" stroke-linecap="round"/> </svg> 
+  <div class="word">Probate</div>
+  <p class="tag">My agent dies every night.<span>A court decides what its child inherits.</span></p>
+  <div class="fam"></div>
+  <div class="f" style="left:80px">{{FACE:1-sealed-idle}}</div>
+  <div class="f" style="left:168px">{{FACE:2-sealed-idle}}</div>
+  <div class="f" style="left:256px">{{FACE:3-sealed-idle}}</div>
+  <div class="f" style="left:344px">{{FACE:4-sealed-idle}}</div>
+  <div class="f" style="left:432px">{{FACE:5-sealed-idle}}</div>
+  <div class="f" style="left:520px">{{FACE:6-alive-happy}}</div>
+  <p class="by"><b>49 generations lived and died on Fly.io Sprites</b>, 26 to 28 Nov 2026.<br>An email agent family, built for Hacksgiving 2026.</p>
+</div>
+</body></html>

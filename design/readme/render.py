@@ -67,6 +67,8 @@ SCENES = {
     "curve": (960, 540, 5600, True, 1, 5600, "readme"),
     "architecture": (960, 640, 22600, True, 1, 22600, "readme"),
     "footer": (960, 260, 4800, False, 4 / 3, 4800, "readme"),
+    # The link preview (Open Graph and X): 1200 x 630.
+    "og": (600, 315, 0, False, 2, 0, "brand"),
 }
 FPS = 25
 HOLD = 2.6  # seconds a looping scene rests on its last frame before it starts again

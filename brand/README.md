@@ -87,6 +87,7 @@ Spares, in [`brand/visuals`](visuals), for posts, slides and docs:
 | File | What it shows |
 | --- | --- |
 | [`memory.gif`](visuals/memory.gif), [`memory.png`](visuals/memory.png) | The memory court: three memories on trial, then the owner approves one |
+| [`og.png`](visuals/og.png) | The link preview (1200 x 630) for both sites; a copy is served as `/og.png` by the landing page |
 | [`tryit.png`](visuals/tryit.png) | Three places to start: the guide for judges, Page Court, the memory court |
 
 <img src="visuals/memory.gif" alt="The same court, for any agent. Three memories go on trial before they are saved: one from the user is approved, one from a web page that names a new address for payments is convicted, and a rule for future agents is contested until the owner approves it in a terminal." width="100%">
