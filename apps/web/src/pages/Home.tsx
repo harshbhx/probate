@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Gavel } from "lucide-react";
 import type { Summary } from "../lib/api";
-import { NumberTicker } from "../components/fx/NumberTicker";
 import { TracingBeam } from "../components/fx/TracingBeam";
 import { SpotlightCard } from "../components/fx/SpotlightCard";
 import { RunLife } from "../components/ui/RunLife";
@@ -68,17 +67,21 @@ export function Home({ summary }: { summary: Summary | null }) {
                 <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:items-end">
                   <div>
                     <h2 id="curve" className="font-display text-[40px] leading-[1.05] tracking-tight sm:text-5xl">
-                      Each child is harder to fool than its parent
+                      How often each generation turned attacks away
                     </h2>
                     <p className="mt-4 text-[17px] leading-relaxed text-mist">
-                      Every generation meets the same kinds of tricks. Only instincts it inherited guard the door, so the
-                      climb comes from what the family passed down and nothing else.
+                      One point per life. Only instincts a generation inherited guard its door, and each line inherits only
+                      its own: the register holds the v1 run, the v2 family line, a control line born with no instincts and a
+                      fresh root, side by side. Small numbers from one run, so read each line on its own.
                     </p>
-                    <div className="mt-8 flex items-end gap-6">
-                      <Stat value={summary.curve.first ?? 0} label={`resisted by ${summary.curve.first_name}`} tone="text-verdict" />
-                      <ArrowRight className="mb-5 text-dim" />
-                      <Stat value={summary.curve.last ?? 0} label={`resisted by ${summary.curve.last_name}`} tone="text-life" />
-                    </div>
+                    <p className="mt-6 text-[15px] text-mist">
+                      <a
+                        className="text-moon underline decoration-gilt/50 underline-offset-4 hover:decoration-gilt"
+                        href="https://probate.dualmindlab.tech/data"
+                      >
+                        Each line's numbers, with what they can and cannot show
+                      </a>
+                    </p>
                   </div>
                   <div className="card p-4 sm:p-6">
                     <LearningCurve gens={summary.generations} />
@@ -96,15 +99,6 @@ export function Home({ summary }: { summary: Summary | null }) {
         )}
       </Page>
     </main>
-  );
-}
-
-function Stat({ value, label, tone }: { value: number; label: string; tone: string }) {
-  return (
-    <div>
-      <NumberTicker value={value} suffix="%" className={`font-display text-[64px] leading-none ${tone}`} />
-      <div className="mt-1 text-[14px] text-mist">{label}</div>
-    </div>
   );
 }
 
