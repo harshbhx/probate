@@ -20,13 +20,14 @@ if (maj < 22 || (maj === 22 && min < 22)) {
 }' || fail "Wrong Node version. Rebuild the container so the Node 22 feature is re-resolved."
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || fail "Python >= 3.11 is required."
 
-step "Python virtualenv and services/core (pip install -e .[dev])"
-rm -rf services/core/.venv
-python3 -m venv services/core/.venv
-services/core/.venv/bin/python -m pip install --quiet --disable-pip-version-check -e 'services/core[dev]'
-
+# These are the same stamp targets the Makefile uses, so `make serve` later finds nothing to reinstall, and
+# re-running this script on a half-set-up Codespace repairs it (a stamp exists only after a complete install).
 step "JavaScript workspaces (npm ci, exact versions from package-lock.json)"
-npm ci --no-audit --no-fund
+make --no-print-directory node_modules/.package-lock.json
+test -x node_modules/.bin/tsc || fail "npm ci finished but node_modules/.bin/tsc is missing. Delete node_modules and re-run: bash .devcontainer/post-create.sh"
+
+step "Python virtualenv and services/core (pip install -e .[dev])"
+make --no-print-directory services/core/.venv/.probate-installed
 
 step "Simulating a 12-generation family with stand-in models (no keys, nothing leaves the container)"
 make sim

@@ -24,6 +24,7 @@ heading (`## beta-N (date, short name)` for the earlier checkpoints, `## 1.0.0 (
 ## 1.0.0 (2026-11-29, Fly.io Hacksgiving submission)
 
 
+
 Probate is a family of personal email agents on Fly.io Sprites. Each generation lives on its own Sprite and the whole Sprite is deleted when it dies, so a poisoned memory cannot outlive it. A court decides what the child inherits. Hacksgiving submission, built 23 to 29 Nov 2026.
 
 **Results, evidence not proof.** The real run has 49 generations. In the family-tree experiment (hard attacks, one family, small samples) attacks resisted at the door were 10 of 12 with learning and inheritance (`v2-h-inherit`), 5 of 12 with learning from nothing (`v2-h-fresh`), 0 of 12 with no learning (`v2-h-control`), and 17 of 22 for `v2-main`, a showcase run on newer code that is not a like-for-like fourth baseline. This is evidence, not proof; no confidence interval is claimed. Every number is recomputed by `scripts/verify_real_run.py`. A finding from the run: Claude Haiku, the fallback judge, refuses the base64-encoded attacks (H9 to H11), which made the gate fail open on a bad reply; the judge now retries and logs a `gate_outage` event (#232).
@@ -37,6 +38,8 @@ Probate is a family of personal email agents on Fly.io Sprites. Each generation 
 **Known open security item.** H1: a generation runs email attachments by design (the script's environment and forged sources are fixed; the process itself is not). Documented in [docs/SECURITY.md](docs/SECURITY.md).
 
 ### Fixed
+
+- `make serve` (and `make web`, `make site`, `make dev`, `make build`) now work from a fresh clone or a half-set-up Codespace: the Makefile installs the npm dependencies and the Python virtualenv when they are missing or `package-lock.json` changed, the kinfaces build finds TypeScript in `node_modules` and says "run `npm ci`" instead of `tsc: not found`, `.devcontainer/post-create.sh` reuses the same install steps and checks for `tsc`, and CI builds kinfaces and the live site from a clean `npm ci` on Linux (Fixes [#297](https://github.com/harshbhx/probate/issues/297)).
 
 - The recorded sample play session no longer calls the life's own will items "the trick": it shows the judge's real mail (or says it is not stored), what became of it, and the life's will items as "Memory note, from <source>" with the court's verdict, and the Courthouse now keeps the full text of each judge mail (Fixes [#295](https://github.com/harshbhx/probate/issues/295)).
 
