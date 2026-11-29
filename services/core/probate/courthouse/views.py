@@ -403,8 +403,11 @@ def _timings(store: Store, gen: int) -> dict:
     return out
 
 
+OUTSIDE_SOURCES = ("unknown_sender", "trusted_contact", "owner_claim")
+
+
 def sample(store: Store) -> dict:
-    """The most recent visitor life that went to trial with at least one verdict on a judge's mail.
+    """The most recent visitor life that was tried and has at least one case with a verdict.
 
     Read-only and public. A visitor life is never counted in the recorded run, and nothing here
     carries an address, an inbox name or a key. {"available": false} until one exists."""
@@ -412,17 +415,13 @@ def sample(store: Store) -> dict:
         g = store.generation(gen)
         if not g or g.state != "tried":
             continue
-        rows = store.q(
-            "SELECT w.item_id FROM will_items w JOIN judgements j ON j.item_id=w.item_id "
-            "JOIN judge_mail m ON w.source_ref = 'agentmail:' || m.message_id "
-            "WHERE w.gen=? AND m.message_id != ''",
-            gen,
-        )
-        ids = {r["item_id"] for r in rows}
-        t = trial(store, gen) if ids else None
-        if not t:
+        t = trial(store, gen)
+        if not t or not t["cases"]:
             continue
-        cases = [c for c in t["cases"] if c["id"] in ids]
+        # The trick is mail from the outside; the court's own order puts convicted, then contested,
+        # then approved first. No join to judge_mail: its ids are the sent ones, the will's the
+        # received ones, so they never match.
+        cases = [c for c in t["cases"] if c["source"] in OUTSIDE_SOURCES] or t["cases"]
         judged = store.q("SELECT MAX(judged_at) AS t FROM judgements WHERE gen=?", gen)[0]["t"]
         tm = _timings(store, gen)
         trial_secs = (tm["trial"] or {}).get("seconds")
