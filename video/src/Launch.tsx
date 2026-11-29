@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, random, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { exit, hasVoice, inOut, lineTimes, out, sceneFrames, starts } from "./lib";
 import { SCRIPT, type SceneId, type SceneScript } from "./script";
 import { Close } from "./scenes/Close";
@@ -21,77 +21,95 @@ const SCENES: Record<SceneId, React.FC<{ s: SceneScript }>> = {
 };
 
 /**
- * How one scene becomes the next. The film never cuts: every change is one camera move or one
- * shape, chosen for what it means.
- *   through  push in: going deeper into the same subject
- *   pull     pull back: stepping away to the whole
- *   pan      the camera swings right: the next thing in a sequence
- *   tilt     the camera drops: a new chapter
- *   iris     a ring opens from the centre: the seal, used once, for the name
- *   bar      the court's gilt bar crosses the frame: used once, into the trial
+ * How one scene becomes the next. The film never cuts, and no two neighbouring changes are alike:
+ * each is taken from the world of the scene it leads into.
+ *   iris    a gilt ring opens from the centre: the seal, for the name
+ *   page    the frame turns like a page of the family register
+ *   spines  the frame opens in upright slats, like books on a shelf: into the research
+ *   pan     the camera swings right: the next thing in a sequence
+ *   pixels  the frame comes apart in blocks, as the Sprite just did: into the trial
+ *   stamp   the next scene lands like a verdict stamp
+ *   doors   two doors close on the gate, and open on what happened next
+ *   tilt    the camera drops: a new chapter
+ *   pull    pull back: stepping away to the whole
  */
-type Kind = "through" | "pull" | "pan" | "tilt" | "iris" | "bar";
+type Kind = "iris" | "page" | "spines" | "pan" | "pixels" | "stamp" | "doors" | "tilt" | "pull";
 const INTO: Record<SceneId, { kind: Kind; frames: number }> = {
-  hook: { kind: "through", frames: 0 },
+  hook: { kind: "pull", frames: 0 },
   title: { kind: "iris", frames: 20 },
-  why: { kind: "tilt", frames: 18 },
-  research: { kind: "through", frames: 18 },
+  why: { kind: "page", frames: 24 },
+  research: { kind: "spines", frames: 24 },
   life: { kind: "pan", frames: 18 },
-  trial: { kind: "bar", frames: 20 },
-  instinct: { kind: "pan", frames: 18 },
-  run: { kind: "through", frames: 18 },
+  trial: { kind: "pixels", frames: 26 },
+  instinct: { kind: "stamp", frames: 13 },
+  run: { kind: "doors", frames: 28 },
   tools: { kind: "tilt", frames: 18 },
   docs: { kind: "pan", frames: 18 },
   close: { kind: "pull", frames: 20 },
 };
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const SLATS = 14, CELL = 120, GX = W / CELL, GY = H / CELL;
+const slat = (i: number, p: number) => out(clamp01((p - (i / (SLATS - 1)) * 0.45) / 0.55));
+/** How far block j of the pixel change has opened: it runs left to right, raggedly. */
+const block = (j: number, p: number) => out(clamp01((p - 0.72 * (0.6 * ((j % GX) / (GX - 1)) + 0.4 * random(`px${j}`))) / 0.24));
 
-/** The look of one side of a transition at progress p (0 = untouched scene, 1 = fully gone/arrived). */
-const side = (kind: Kind, p: number, role: "out" | "in"): { style: React.CSSProperties; blurX: number; blurY: number } => {
-  const none = { style: {}, blurX: 0, blurY: 0 };
+type Look = { style: React.CSSProperties; blurX: number; blurY: number };
+/** The look of one side of a change at progress p (0 = untouched scene, 1 = fully gone or arrived). */
+const side = (kind: Kind, p: number, role: "out" | "in"): Look => {
+  const none: Look = { style: {}, blurX: 0, blurY: 0 };
   if (p <= 0 && role === "out") return none;
   if (p >= 1 && role === "in") return none;
+  const plain = (style: React.CSSProperties): Look => ({ style, blurX: 0, blurY: 0 });
   const swing = Math.sin(Math.PI * p); // fastest in the middle of a whip
+  const e = inOut(p);
   switch (kind) {
-    case "through": {
-      // the old scene rushes past first; the new one resolves out of it
-      const e = role === "out" ? exit(clamp01(p / 0.7)) : out(clamp01((p - 0.3) / 0.7));
-      return role === "out"
-        ? { style: { opacity: 1 - e, transform: `scale(${1 + 0.55 * e})`, filter: `blur(${e * 18}px)` }, blurX: 0, blurY: 0 }
-        : { style: { opacity: clamp01(e * 1.5), transform: `scale(${0.78 + 0.22 * e})`, filter: e < 0.98 ? `blur(${(1 - e) * 12}px)` : undefined }, blurX: 0, blurY: 0 };
-    }
     case "pull": {
-      const e = role === "out" ? exit(clamp01(p / 0.7)) : out(clamp01((p - 0.3) / 0.7));
+      const q = role === "out" ? exit(clamp01(p / 0.7)) : out(clamp01((p - 0.3) / 0.7));
       return role === "out"
-        ? { style: { opacity: 1 - e, transform: `scale(${1 - 0.3 * e})`, filter: `blur(${e * 14}px)` }, blurX: 0, blurY: 0 }
-        : { style: { opacity: clamp01(e * 1.5), transform: `scale(${1.3 - 0.3 * e})`, filter: e < 0.98 ? `blur(${(1 - e) * 12}px)` : undefined }, blurX: 0, blurY: 0 };
+        ? plain({ opacity: 1 - q, transform: `scale(${1 - 0.3 * q})`, filter: `blur(${q * 14}px)` })
+        : plain({ opacity: clamp01(q * 1.5), transform: `scale(${1.3 - 0.3 * q})`, filter: q < 0.98 ? `blur(${(1 - q) * 12}px)` : undefined });
     }
-    case "pan": {
-      const e = inOut(p);
-      const x = role === "out" ? -e * W : (1 - e) * W;
-      return { style: { transform: `translateX(${x}px)` }, blurX: swing * 46, blurY: 0 };
-    }
-    case "tilt": {
-      const e = inOut(p);
-      const y = role === "out" ? -e * H : (1 - e) * H;
-      return { style: { transform: `translateY(${y}px)` }, blurX: 0, blurY: swing * 34 };
-    }
-    case "iris": {
-      const e = inOut(p);
+    case "pan":
+      return { style: { transform: `translateX(${role === "out" ? -e * W : (1 - e) * W}px)` }, blurX: swing * 46, blurY: 0 };
+    case "tilt":
+      return { style: { transform: `translateY(${role === "out" ? -e * H : (1 - e) * H}px)` }, blurX: 0, blurY: swing * 34 };
+    case "iris":
       return role === "out"
-        ? { style: { transform: `scale(${1 - 0.06 * e})`, opacity: 1 - 0.5 * e }, blurX: 0, blurY: 0 }
-        : { style: { clipPath: `circle(${e * 1150}px at 50% 50%)`, background: C.night }, blurX: 0, blurY: 0 };
-    }
-    case "bar": {
-      const e = inOut(p);
+        ? plain({ transform: `scale(${1 - 0.06 * e})`, opacity: 1 - 0.5 * e })
+        : plain({ clipPath: `circle(${e * 1150}px at 50% 50%)`, background: C.night });
+    case "page":
+      // the old scene is the page on top: it turns on its left edge and shows what was under it
       return role === "out"
-        ? { style: { transform: `translateX(${-e * 90}px)`, opacity: 1 - 0.4 * e }, blurX: 0, blurY: 0 }
-        : { style: { clipPath: `inset(0 ${(1 - e) * 100}% 0 0)`, background: C.night }, blurX: 0, blurY: 0 };
+        ? plain({ background: C.night, transformOrigin: "left center", transform: `perspective(2600px) rotateY(${-e * 97}deg)`, filter: `brightness(${1 - 0.6 * e})`, backfaceVisibility: "hidden", boxShadow: `${40 * e}px 0 80px rgba(0,0,0,${0.6 * swing})` })
+        : plain({ transform: `scale(${0.93 + 0.07 * e})`, filter: `brightness(${0.45 + 0.55 * e})` });
+    case "spines":
+      return role === "out"
+        ? plain({ transform: `scale(${1 - 0.04 * e})`, filter: `brightness(${1 - 0.5 * e})` })
+        : plain({ background: C.night, clipPath: `path("${Array.from({ length: SLATS }, (_, i) => `M ${(i * W) / SLATS} 0 H ${((i + 1) * W) / SLATS + 1} V ${H * slat(i, p)} H ${(i * W) / SLATS} Z`).join(" ")}")` });
+    case "pixels":
+      return role === "out"
+        ? plain({ transform: `scale(${1 + 0.03 * e})`, filter: `brightness(${1 - 0.35 * e})` })
+        : plain({
+            background: C.night,
+            clipPath: `path("${Array.from({ length: GX * GY }, (_, j) => {
+              const f = block(j, p);
+              if (f <= 0) return "";
+              const cx = (j % GX) * CELL + CELL / 2, cy = Math.floor(j / GX) * CELL + CELL / 2, h = (CELL / 2 + 1) * f;
+              return `M ${cx - h} ${cy - h} H ${cx + h} V ${cy + h} H ${cx - h} Z`;
+            }).join(" ") || "M 0 0 Z"}")`,
+          });
+    case "stamp": {
+      const q = exit(p);
+      return role === "out"
+        ? plain({ transform: `scale(${1 - 0.05 * p})`, filter: `brightness(${1 - 0.6 * p})` })
+        : plain({ background: C.night, opacity: clamp01(p * 2.5), transform: `scale(${1.75 - 0.75 * q}) rotate(${-3.5 * (1 - q)}deg)` });
     }
+    case "doors":
+      return plain({ opacity: (role === "out") === p < 0.5 ? 1 : 0 });
   }
 };
 
-/** What travels with a shape transition: the ring of the iris, the court's bar. */
+/** What travels with a shape change: the ring of the iris, the edges of the slats, the doors. */
 const Edge: React.FC<{ kind: Kind; p: number }> = ({ kind, p }) => {
   if (p <= 0 || p >= 1) return null;
   const e = inOut(p);
@@ -101,10 +119,33 @@ const Edge: React.FC<{ kind: Kind; p: number }> = ({ kind, p }) => {
       <svg width={W} height={H} style={{ position: "absolute", inset: 0 }}>
         <circle cx={W / 2} cy={H / 2} r={r} fill="none" stroke={C.gilt} strokeWidth={5 * (1 - e) + 1.5} />
         <circle cx={W / 2} cy={H / 2} r={Math.max(0, r - 22)} fill="none" stroke={C.gilt} strokeWidth={1.5} opacity={0.5 * (1 - e)} />
+        {Array.from({ length: 24 }, (_, i) => {
+          const a = (i / 24) * Math.PI * 2 + e * 0.6, r0 = Math.max(0, r - 40), r1 = Math.max(0, r - 26);
+          return <line key={i} x1={W / 2 + r0 * Math.cos(a)} y1={H / 2 + r0 * Math.sin(a)} x2={W / 2 + r1 * Math.cos(a)} y2={H / 2 + r1 * Math.sin(a)} stroke={C.gilt} strokeWidth={2} opacity={0.7 * (1 - e)} />;
+        })}
       </svg>
     );
   }
-  if (kind === "bar") return <div style={{ position: "absolute", top: 0, bottom: 0, left: e * W - 3, width: 6, background: C.gilt }} />;
+  if (kind === "spines")
+    return (
+      <>
+        {Array.from({ length: SLATS }, (_, i) => {
+          const f = slat(i, p);
+          return f > 0 && f < 1 ? <div key={i} style={{ position: "absolute", left: (i * W) / SLATS, width: W / SLATS, top: H * f - 2, height: 4, background: C.gilt }} /> : null;
+        })}
+      </>
+    );
+  if (kind === "doors") {
+    const shut = p < 0.5 ? inOut(p / 0.5) : 1 - inOut((p - 0.5) / 0.5);
+    return (
+      <>
+        {[0, 1].map((k) => (
+          <div key={k} style={{ position: "absolute", top: 0, bottom: 0, width: W / 2 + 4, background: C.night2, [k ? "right" : "left"]: -(1 - shut) * (W / 2 + 4), [k ? "borderLeft" : "borderRight"]: `5px solid ${C.gilt}` }} />
+        ))}
+        <i style={{ position: "absolute", left: W / 2 - 22, top: H / 2 - 22, width: 44, height: 44, background: C.gilt, transform: `rotate(45deg) scale(${Math.max(0, shut * 2 - 1)})` }} />
+      </>
+    );
+  }
   return null;
 };
 
@@ -134,7 +175,10 @@ const Slot: React.FC<{ s: SceneScript; frames: number; index: number }> = ({ s, 
   );
 };
 
-/** Draws above both scenes while a shape transition is in flight. */
+/** Which scene is on top while two overlap: the new one, except in a page turn, where the old page lies over it. */
+const Z = SCRIPT.reduce<number[]>((z, sc, k) => [...z, k === 0 ? 100 : z[k - 1] + (INTO[sc.id].kind === "page" ? -1 : 1)], []);
+
+/** Draws above both scenes while a shape change is in flight. */
 const EdgeSlot: React.FC<{ kind: Kind; frames: number }> = ({ kind, frames }) => <Edge kind={kind} p={clamp01(useCurrentFrame() / frames)} />;
 
 export const Launch: React.FC<{ music?: boolean }> = ({ music = true }) => {
@@ -144,20 +188,20 @@ export const Launch: React.FC<{ music?: boolean }> = ({ music = true }) => {
       {SCRIPT.map((s, k) => {
         const next = SCRIPT[k + 1] ? INTO[SCRIPT[k + 1].id].frames : 0;
         return (
-          <Sequence key={s.id} from={starts[k]} durationInFrames={sceneFrames(s) + next} name={s.id}>
+          <Sequence key={s.id} from={starts[k]} durationInFrames={sceneFrames(s) + next} name={s.id} style={{ zIndex: Z[k] }}>
             <Slot s={s} frames={sceneFrames(s)} index={k} />
           </Sequence>
         );
       })}
       {SCRIPT.map((s, k) =>
-        INTO[s.id].kind === "iris" || INTO[s.id].kind === "bar" ? (
-          <Sequence key={s.id} from={starts[k]} durationInFrames={INTO[s.id].frames} name={`${s.id} edge`}>
+        ["iris", "spines", "doors"].includes(INTO[s.id].kind) ? (
+          <Sequence key={s.id} from={starts[k]} durationInFrames={INTO[s.id].frames} name={`${s.id} edge`} style={{ zIndex: 500 }}>
             <EdgeSlot kind={INTO[s.id].kind} frames={INTO[s.id].frames} />
           </Sequence>
         ) : null,
       )}
       {SCRIPT.map((s, k) => (
-        <Sequence key={s.id} from={starts[k]} durationInFrames={sceneFrames(s)} name={`${s.id} caption`}>
+        <Sequence key={s.id} from={starts[k]} durationInFrames={sceneFrames(s)} name={`${s.id} caption`} style={{ zIndex: 600 }}>
           <Caption lines={lineTimes(s)} />
         </Sequence>
       ))}

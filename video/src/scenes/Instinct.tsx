@@ -30,7 +30,7 @@ export const Instinct: React.FC<{ s: SceneScript }> = ({ s }) => {
         { t: hit, x: 2700, y: 560, s: 1.32 },
         { t: hit + 2.2, x: 2720, y: 560, s: 1.4 },
       ]}
-      hits={[0.9 + 0.27, hit]}
+      hits={[0.43, 0.9 + 0.27, hit]}
       hud={<Head title={t < b - 0.2 ? "What the court convicts becomes an instinct." : "It guards the door."} at={t < b - 0.2 ? 0.3 : b} note="illustration; the question is real" />}
     >
       <Card at={0.3} x={140} y={330} w={660} h={300}>
