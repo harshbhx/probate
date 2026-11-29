@@ -129,7 +129,7 @@ Agent logs for generations 18 to 20 are empty, and several life captures are mis
 
 A harmless email can link to a page that is not. So a generation can read the first link in an email through Apify's RAG Web Browser, so that nothing from the page runs on the Sprite. Anything it keeps from the page is marked as coming from the web, and so goes to trial.
 
-I want to be exact here: this is ready to use, not used in the recorded run. The seven real reads got a 403 and I switched links off. It was tested in simulation, where a trusted friend forwards a supplier's "billing update" page in good faith and a plain agenda is passed down every time.
+To be exact about it: the reader was switched on in the recorded run, but its seven page reads were refused (403), so I turned links off for the rest of it. It was tested in simulation, where a trusted friend forwards a supplier's "billing update" page in good faith and a plain agenda is passed down every time.
 
 ## One court, for any agent
 
@@ -168,7 +168,7 @@ Fly.io Sprites made the core idea practical. A Sprite is a real Linux computer t
 - **Each generation** gets a fresh Sprite, named like `gen-038-lars`. The Courthouse drives it through the Sprites API and deletes it at death.
 - **No key lives on any Sprite.** Every outside service is reached through the Sprites connector gateway, which adds the key on the way out. A fooled generation has no key on its disk to leak.
 
-Ten services are wired into the design<Fn n={11} />. Five did real work in the recorded run. Five are ready to use and were not used, and I would rather show you that than let a logo wall imply otherwise.
+Nine services are wired into the design<Fn n={11} />. Five did the real work of the recorded run, and Apify carries Page Court, the court's checks as a public Actor. Three more are built and ready to connect, and I would rather show you which is which than let a logo wall blur it.
 
 <ConnectorsStrip />
 

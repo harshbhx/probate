@@ -32,7 +32,7 @@ Probate is a personal agent for the owner that lives one day per Fly.io Sprite. 
 | Faces | `packages/faces`: the family portrait model and component, shared by both sites |
 | Design tokens | `packages/tokens`: Night Court v3 colours, type scale and base rules (`theme.css`, `base.css`), imported by both sites. Change colours here, never in an app |
 | Sprites | REST via `httpx` in `probate/adapters/sprites.py` (shapes in `docs/09-API-REFERENCE.md`) |
-| Vendors | `typesafe-sdk` (Jev), `agentmail`, `pinecone`, `anthropic`, plain `httpx` for Ollama Cloud, Box and ElevenLabs, all through the connector gateway |
+| Vendors | `typesafe-sdk` (Jev), `agentmail`, `pinecone`, `anthropic`, plain `httpx` for Ollama Cloud, Box and Apify, all through the connector gateway |
 | Storage | SQLite on the Courthouse (`/home/sprite/data/probate.db`) for the UI; Box is the archive |
 | Fakes | `PROBATE_FAKE=1` swaps every vendor for a local stand-in; `make sim` runs 12 generations offline |
 | Tests | `pytest` (`make test`), `tsc` (`make lint`), Playwright screenshots and axe for UI |

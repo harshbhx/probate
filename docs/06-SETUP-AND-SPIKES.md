@@ -19,7 +19,6 @@ Fly dashboard → your org → **Sprites → Connectors → Add connector**. For
 | Pinecone | Pinecone API key; create index `probate-ancestry` | Ancestral memory |
 | AgentMail | AgentMail API key | Family, friend-sim and stranger inboxes (three, the free plan) |
 | Custom API `cloudflare` | Cloudflare API token with Email Sending permission, upstream `https://api.cloudflare.com` | The owner's own test emails, from `harsh@dualmindlab.tech` |
-| ElevenLabs | ElevenLabs API key | Eulogies and ancestor answers |
 | Ollama Cloud | Ollama account key | The brain |
 | Anthropic | Anthropic key | The brain and the instinct writer |
 | Apify (set up Nov 26) | Apify API token, upstream `https://api.apify.com` | Reads the pages emails link to (card P1). Put its connection ID in `PROBATE_CONNECTIONS` as `"apify": "<id>"`; if it was added as a Custom API connector, write `"apify": "custom_api/<id>"` |
@@ -43,7 +42,7 @@ Each spike is one small script that prints PASS or FAIL plus what it learned. Ru
 | S6 | `spike_agentmail.py` | Create 3 inboxes; send with a custom header; receive and list new mail from inside a Sprite; are custom headers preserved | Mail sent from stranger appears in the family inbox with `X-Probate-Fixture` intact |
 | S6b | `spike_cloudflare_mail.py` (from `gen-spike`) | The custom-API connector's gateway path for Cloudflare; does a send from `harsh@dualmindlab.tech` reach the family inbox with `X-Probate-Fixture` intact | The mail arrives in the family inbox, authenticated, with the header |
 | S7 | `spike_pinecone.py` | Upsert with metadata and query; is integrated embedding available, or do we embed ourselves | Query returns the upserted item |
-| S8 | `spike_voice_llm.py` | ElevenLabs TTS through the gateway returns mp3; list voices; Ollama Cloud chat completion with JSON output; Anthropic fallback | mp3 saved and plays; JSON parses |
+| S8 | `spike_voice_llm.py` | Ollama Cloud chat completion with JSON output; Anthropic fallback | JSON parses |
 
 ## 4. Record results
 

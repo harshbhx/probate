@@ -46,13 +46,12 @@ USED = [
     ("Box", "The family archive"),
     ("Cloudflare", "Fallback brain; sender for the owner's own test mail"),
     ("Anthropic", "The brain of every generation and the judge (Claude Haiku, labelled \"not Jev\")"),
+    ("Apify", "Page Court, the court's checks as an Actor on the Apify Store"),
 ]
 READY = [
     ("TypeSafe Jev", "The intended court judge, with confidence scores"),
     ("Pinecone", "Inherited memory with citations"),
-    ("Ollama Cloud", "A local fallback brain"),
-    ("ElevenLabs", "The eulogy voice"),
-    ("Apify", "Reads the pages linked in an email"),
+    ("Ollama Cloud", "A backup brain"),
 ]
 
 
@@ -114,8 +113,8 @@ ul {{ margin: 0.5mm 0 1mm 4mm; padding: 0; }}
 
 <h2>Connectors</h2>
 <div class="cols">
-<div><p><b>Five used in the recorded run</b></p><table>{used}</table></div>
-<div><p><b>Five ready to use, not used in the recorded run</b></p><table>{ready}</table></div>
+<div><p><b>Used: five carried the recorded run, Apify carries Page Court</b></p><table>{used}</table></div>
+<div><p><b>Built and ready to connect</b></p><table>{ready}</table></div>
 </div>
 
 <h2>Links</h2>

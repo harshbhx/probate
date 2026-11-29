@@ -159,7 +159,7 @@ def test_court_engine_label_is_honest():
     assert sim.court_engine == "Simulated judge"
 
 
-def test_world_uses_the_fallback_judge_and_a_silent_voice_without_elevenlabs():
+def test_world_uses_the_fallback_judge_and_a_silent_voice():
     cfg = _live(
         jev_provider="llm",
         connections={

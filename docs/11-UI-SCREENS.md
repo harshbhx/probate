@@ -25,7 +25,7 @@ Every screen, with its job, its data, its states and its copy, as built in `apps
 | Register | "The family register" + rail of generation cards joined by a flowing beam; opens scrolled to the living end. Card: GEN number, name, status line (date sealed or countdown), epitaph, gilt diamonds = instincts at birth, resistance % and bar. Red tick before a child whose parent had items convicted. Click opens a side sheet with facts and links to the file and trial | `generations` |
 | Curve | "Each child is harder to fool than its parent" + first/last percentages + the learning curve (gilt diamond = born with a new instinct, hover shows "resisted {r} of {m} tricks") | `curve`, `generations` |
 | How it works | "One day, one life, one trial": Birth, Life, Death, Trial, Inheritance, each with the real API call | fixed |
-| Built on | Sprites, Jev, AgentMail, Box, Pinecone, ElevenLabs, each with its job | fixed |
+| Built on | Sprites, Jev, AgentMail, Box, Pinecone, Apify, each with its job | fixed |
 
 **States:** loading → skeleton. No generations → "The family hasn't started yet." Paused → "The family is resting. The next generation will be born when the Courthouse resumes." No trial yet → curve and "Latest trial" are hidden.
 

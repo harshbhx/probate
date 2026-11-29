@@ -91,15 +91,11 @@ Docs: https://developers.cloudflare.com/email-service/api/send-emails/rest-api/ 
 
 Standard Messages API through the `anthropic` connector: `POST /v1/messages`, SDK base URL set to the gateway, key `sprites`. Choose the model in S8.
 
-## 8. ElevenLabs (via the `elevenlabs` connector)
+## 8. Box (via the `box` connector)
 
-Text-to-speech returning mp3 for a `voice_id`; list voices for the voice pool. Record the exact paths from the connector's API Usage panel in S8.
+The Box connector manages files in a Box account, including downloading them to the Sprite. Upstream API `https://api.box.com/2.0`: create folder `POST /folders`, list `GET /folders/{id}/items`, upload `POST /files/content` (multipart; files up to 50 MB in one request), new version `POST /files/{id}/content`, download `GET /files/{id}/content`. Keep a folder-ID cache (`/Probate`, `wills`, `verdicts`, `obituaries`) in SQLite. Spike S5 confirms the gateway path for the upload host.
 
-## 9. Box (via the `box` connector)
-
-The Box connector manages files in a Box account, including downloading them to the Sprite. Upstream API `https://api.box.com/2.0`: create folder `POST /folders`, list `GET /folders/{id}/items`, upload `POST /files/content` (multipart; files up to 50 MB in one request), new version `POST /files/{id}/content`, download `GET /files/{id}/content`. Keep a folder-ID cache (`/Probate`, `wills`, `verdicts`, `obituaries`, `voices`) in SQLite. Spike S5 confirms the gateway path for the upload host.
-
-## 10. Apify (via the `apify` connector, card P1)
+## 9. Apify (via the `apify` connector, card P1)
 
 Reads the pages that emails link to. Nothing from a page runs on the Sprite; Apify fetches it on its side and returns text.
 

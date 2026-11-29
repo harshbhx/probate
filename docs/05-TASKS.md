@@ -37,7 +37,7 @@ All ─> G1 e2e rehearsal ─> H2 video ─> H3 submit
 
 **Spec:** `docs/06-SETUP-AND-SPIKES.md`
 - [ ] Fly.io account with a card; Sprites credit visible
-- [ ] Connectors created: TypeSafeAI, Box, Pinecone, AgentMail, ElevenLabs, Ollama Cloud, Anthropic; access granted by prefix `courthouse` and `gen-`
+- [ ] Connectors created: TypeSafeAI, Box, Pinecone, AgentMail, Ollama Cloud, Anthropic; access granted by prefix `courthouse` and `gen-`
 - [ ] Spikes S1 to S8 pass; their findings recorded in `docs/SPIKE-RESULTS.md`
 - [ ] Repo `probate` created (public), this docs pack committed file by file as the owner
 
@@ -207,7 +207,6 @@ All ─> G1 e2e rehearsal ─> H2 video ─> H3 submit
 ## F2. Voices (Agent F) · Fri Nov 27
 
 **Owns:** `probate/courthouse/voices.py`
-- [ ] Voice pool of 12+ ElevenLabs voices; each generation gets a different one; stored on the row
 - [ ] Eulogy mp3 (first 60 words of the obituary) cached in `/data/audio` and Box
 
 ## F3. Ask an ancestor (Agent F) · Fri Nov 27

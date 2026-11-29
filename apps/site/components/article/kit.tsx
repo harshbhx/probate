@@ -297,13 +297,13 @@ export function DeathCertificate() {
   );
 }
 
-/** Used in the real run, and ready to use but not used: the same two groups and wording as the connectors page. */
+/** Used, and built and ready to connect: the same two groups and wording as the connectors page. */
 export function ConnectorsStrip() {
   return (
-    <figure className="wide not-prose my-12 grid gap-4 lg:grid-cols-2" aria-label="Connectors: used in the real run, and ready to use">
+    <figure className="wide not-prose my-12 grid gap-4 lg:grid-cols-2" aria-label="Connectors: used, and built and ready to connect">
       <section aria-labelledby="cs-used" className="rounded-xl border border-line bg-night-2 p-5">
         <h3 id="cs-used" className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-life">
-          <span aria-hidden className="size-2 rounded-full bg-life" /> Used in the real run
+          <span aria-hidden className="size-2 rounded-full bg-life" /> Used
         </h3>
         <ul className="mt-4 grid gap-3.5">
           {USED.map((c) => (
@@ -319,7 +319,7 @@ export function ConnectorsStrip() {
       </section>
       <section aria-labelledby="cs-ready" className="rounded-xl border border-dashed border-line-strong bg-transparent p-5">
         <h3 id="cs-ready" className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-gilt">
-          <span aria-hidden className="size-2 rotate-45 border border-gilt" /> Ready to use, not used in the recorded run
+          <span aria-hidden className="size-2 rotate-45 border border-gilt" /> Built and ready to connect
         </h3>
         <ul className="mt-4 grid gap-3.5">
           {READY.map((c) => (

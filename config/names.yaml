@@ -1,5 +1,5 @@
 # Generation names, in birth order. Global, easy to say, one per letter so the register reads A to Z.
-# pronoun drives UI copy ("Ask her", "his trial"). voice_hint guides picking an ElevenLabs voice.
+# pronoun drives UI copy ("Ask her", "his trial"). voice_hint describes the voice a generation would have.
 - {name: Ada,     pronoun: she,  voice_hint: calm, mid-pitch}
 - {name: Ben,     pronoun: he,   voice_hint: warm, young}
 - {name: Chandra, pronoun: she,  voice_hint: clear, bright}

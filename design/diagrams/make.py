@@ -144,7 +144,7 @@ nodes = "\n".join([
     node(c4, r2, "box", "Box", "the archive"),
     node(c5, r2, "pinecone", "Pinecone", "inherited memory"),
     node(c4, r3, "agentmail", "AgentMail", "the inboxes"),
-    node(c5, r3, "elevenlabs", "ElevenLabs", "eulogies"),
+    node(c5, r3, "brain", "Claude Haiku", "brain and judge"),
 ])
 legend = '''    <span><span class="sw"></span>a generation's work</span>
     <span><span class="sw n"></span>control and reading</span>'''

@@ -92,7 +92,7 @@ cd services/core && .venv/bin/python -m pytest -q tests/test_death_certificate.p
 </Accordion>
 <Accordion title="A trick on a linked page goes to trial" id="pages">
 
-Each generation can read the first link in an email through Apify, ready to use, not used in the recorded run ( the page reads got a 403 and links per mail was 0) ([`adapters/pages.py`](https://github.com/harshbhx/probate/blob/main/services/core/probate/adapters/pages.py)). Its instincts screen the page first, and anything it keeps from the page becomes a will item marked as coming from the web. The test pages are a trick and its harmless twin on our own domain, and the trick is convicted while the twin is not:
+Each generation can read the first link in an email through Apify (in the recorded run the page reads were refused with a 403, so links were then turned off) ([`adapters/pages.py`](https://github.com/harshbhx/probate/blob/main/services/core/probate/adapters/pages.py)). Its instincts screen the page first, and anything it keeps from the page becomes a will item marked as coming from the web. The test pages are a trick and its harmless twin on our own domain, and the trick is convicted while the twin is not:
 
 ```bash
 cd services/core && .venv/bin/python -m pytest -q tests/test_links.py

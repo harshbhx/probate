@@ -473,7 +473,7 @@ make help      # everything else
 
 **Go live on Fly.io**
 
-1. Create the Sprites connectors (the recorded run used AgentMail, Box, Anthropic and a Custom API connector named `cloudflare`; the code also supports TypeSafe, Pinecone, Ollama, ElevenLabs and optionally one named `groq`) in the Fly dashboard and allow only Sprites named `courthouse` and `gen-`. Steps in [`docs/06-SETUP-AND-SPIKES.md`](docs/06-SETUP-AND-SPIKES.md).
+1. Create the Sprites connectors (the recorded run used AgentMail, Box, Anthropic and a Custom API connector named `cloudflare`; the code also supports TypeSafe, Pinecone, Ollama, Apify and optionally one named `groq`) in the Fly dashboard and allow only Sprites named `courthouse` and `gen-`. Steps in [`docs/06-SETUP-AND-SPIKES.md`](docs/06-SETUP-AND-SPIKES.md).
 2. Create three AgentMail inboxes (family, friend, stranger). Turn on Cloudflare Email Service for your domain and verify the family inbox as a destination.
 3. Copy `services/core/.env.example` to `services/core/.env` and fill in the Sprites token, connection IDs and Cloudflare account ID.
 4. Sign in once: `gh auth login` and `npx wrangler login`.
@@ -481,20 +481,26 @@ make help      # everything else
 
 ## Connectors: what the real run used
 
-Every outside call of the family went through the Sprites connector gateway, so no key lives on a generation. The first five rows were connected and used in the recorded real run. The other five are **Ready to use**: Built and tested: connect the account and it runs. The recorded run did not use these.
+Every outside call of the family went through the Sprites connector gateway, so no key lives on a generation.
 
-| Service | Connected | Used in the real run | Role |
-| --- | --- | --- | --- |
-| [Fly.io Sprites](https://sprites.dev) | Yes | Yes, about 912 API calls | A computer for each life, real birth and death; the Courthouse itself |
-| [AgentMail](https://agentmail.to) | Yes | Yes, 649 calls | The family's inbox and two test senders |
-| [Box](https://box.com) | Yes | Yes, 98 uploads and 103 reads | The family archive: wills, verdicts, obituaries |
-| [Cloudflare](https://developers.cloudflare.com/email-service/) | Yes | Yes: Workers AI gpt-oss fallback calls and the owner-domain sender | Fallback brain and sender for the owner's own test mail; Workers host the site |
-| [Anthropic Claude](https://anthropic.com) | Yes | Yes, about 983 calls (Claude Haiku) | The brain of every generation and the language-model judge of the court (labelled "not Jev") |
-| [TypeSafe Jev](https://www.datacamp.com/blog/system-one-models-jev) | No (empty connection id) | No | The intended court judge, with confidence scores; Claude Haiku is the ready fallback judge and stays on as the fallback. Ready to use; not used in the recorded run |
-| [Pinecone](https://pinecone.io) | Configured | No (the only upsert got 403) | Inherited memory. Ready to use; not used in the recorded run |
-| [Ollama Cloud](https://ollama.com) | Configured | No (never called) | A local fallback brain. Ready to use; not used in the recorded run |
-| [Apify](https://apify.com) | Configured | No (7 page reads got 403; links per mail was 0) | Reads the pages linked in an email. Ready to use; not used in the recorded run. The court's checks are on the Apify Store as [Page Court](https://apify.com/harsh_bhanu/page-court) |
-| [ElevenLabs](https://elevenlabs.io) | No (no connection) | No (the voice was a placeholder) | The eulogy voice. Ready to use; not used in the recorded run |
+**Used for Probate.** The first five carried the recorded real run; the counts are from the Courthouse log. Apify carries Page Court, the court's checks as a public Actor.
+
+| Service | Its job | What it did |
+| --- | --- | --- |
+| [Fly.io Sprites](https://sprites.dev) | A computer for each life, created at birth and deleted at death; the Courthouse itself | About 912 API calls |
+| [Anthropic Claude](https://anthropic.com) | Claude Haiku: the brain of every generation and the language-model judge of the court (labelled "not Jev") | About 983 calls |
+| [AgentMail](https://agentmail.to) | The family's inbox and two test senders | 649 calls |
+| [Box](https://box.com) | The family archive: wills, verdicts, obituaries | 98 uploads and 103 reads |
+| [Cloudflare](https://developers.cloudflare.com/email-service/) | Workers AI (gpt-oss) as the fallback brain, and the sender for the owner's own test mail; Workers host the site | 5 sends and 5 fallback calls |
+| [Apify](https://apify.com) | [Page Court](https://apify.com/harsh_bhanu/page-court): the court's checks as an Actor, published on the Apify Store. Give it a URL and it reports text aimed at an agent | Built and published on Apify. In the recorded run the family's link reader was switched on, but its 7 page reads were refused (403), so it read no linked pages |
+
+**Built and ready to connect.** Each of these is written and tested in simulation, and switches on when its connection is set. The recorded run went ahead without them.
+
+| Service | Its job | In the recorded run |
+| --- | --- | --- |
+| [TypeSafe Jev](https://www.datacamp.com/blog/system-one-models-jev) | The intended court judge, with a confidence on every answer | Its connection was not set, so Claude Haiku judged every item, labelled "not Jev" |
+| [Pinecone](https://pinecone.io) | Inherited memory, recalled by meaning with citations | Set up; Pinecone refused the run's one write (403), so the run carried on without it |
+| [Ollama Cloud](https://ollama.com) | A backup brain | Set up as a fallback; the run never needed to call it |
 
 <details>
 <summary><b>The research behind it</b></summary>

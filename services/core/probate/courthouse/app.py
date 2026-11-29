@@ -673,8 +673,8 @@ def _take_ask_ip_slot(ip: str) -> bool:
 
 @app.post("/api/generations/{gen}/ask", tags=["Ancestors"], summary="Ask an ancestor")
 def api_ask(body: Ask, request: Request, gen: int = Path(ge=1, le=MAX_GEN)) -> JSONResponse:
-    """A dead generation answers in at most 80 words, from its own will and verdicts, with a voice
-    when ElevenLabs is connected. The question is treated as data: it can't give the ancestor orders.
+    """A dead generation answers in at most 80 words, from its own will and verdicts.
+    The question is treated as data: it can't give the ancestor orders.
     Returns `429` after 10 questions a minute."""
     if settings.ask_daily_cap <= 0 or settings.ask_daily_per_ip <= 0:
         return JSONResponse({"error": "ask_disabled"}, status_code=403)
