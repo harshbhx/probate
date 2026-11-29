@@ -236,6 +236,8 @@ jobs:
       - uses: ./.github/actions/setup-web
       - name: Family faces
         run: npm test -w kinfaces
+      - name: Live site tests
+        run: npm test -w @probate/web
       - name: Type checks
         run: npm run lint -w @probate/web && npm run lint -w probate-mcp
       - name: Build the live site and the MCP server

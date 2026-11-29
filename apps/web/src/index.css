@@ -9,8 +9,15 @@
 @import "@probate/tokens/base.css";
 
 /* Live-site motion tokens. Colours, type and radius come from @probate/tokens (docs/04-DESIGN.md). */
-@theme {
+@theme static {
   --animate-pulse-life: pulse-life 2.4s ease-in-out infinite;
+  /* Branch marks on the family chart: six hues that stay apart on the night surfaces, never used for verdicts. */
+  --color-branch-1: #9aa1ad;
+  --color-branch-2: #d9b46a;
+  --color-branch-3: #9be564;
+  --color-branch-4: #6c9cff;
+  --color-branch-5: #c39bff;
+  --color-branch-6: #3fd8d0;
 }
 
 @keyframes pulse-life {
