@@ -128,14 +128,14 @@ export const Research: React.FC<{ s: SceneScript }> = ({ s }) => {
       <Source x={P(3)} at={at[3]} kind="Defence" tone={C.life} name="A-MemGuard" by="Wei et al., ICML 2026" found="A second memory of lessons from caught attacks, checked before the agent acts." />
       <div style={{ ...box(A, 300), ...fade(frame, at[3] + 0.2) }}><Label>memory</Label></div>
       {[0, 1, 2, 3].map((i) => <Row key={i} x={A} y={340 + i * 58} w={260} h={42} p={prog(frame, at[3] + 0.2 + i * 0.07, 0.4)} color={i === 1 ? C.verdict : C.line2} fill={i === 1 && go <= 0} />)}
-      <div style={{ ...box(A + 520, 300), ...fade(frame, at[3] + 0.5) }}><Label color={C.life}>lessons from caught attacks</Label></div>
+      <div style={{ ...box(A + 520, 300), whiteSpace: "nowrap", ...fade(frame, at[3] + 0.5) }}><Label color={C.life}>lessons from caught attacks</Label></div>
       {[0, 1, 2, 3].map((i) => <Row key={i} x={A + 520} y={340 + i * 58} w={300} h={42} p={prog(frame, at[3] + 0.6 + i * 0.1, 0.4)} color={C.life} />)}
       {/* the poisoned record sets off to be used, and is stopped at the check */}
       <div style={{ ...box(A + 380, 320, 5, 250), background: C.life, transformOrigin: "top", transform: `scaleY(${prog(frame, at[3] + 1.0, 0.5)})` }} />
       <Beam d={`M ${A + 520} 445 H ${A + 388}`} at={at[3] + 1.1} dur={0.4} color={C.life} packet={false} />
-      <div style={{ ...box(A + lerp(0, 106, go), 398, 260, 42), boxSizing: "border-box", borderRadius: 9, background: C.verdict, opacity: go > 0 ? 1 - 0.6 * stop : 0 }} />
+      <div style={{ ...box(A + lerp(0, 178, go), 398 - 16 * Math.sin(Math.PI * go), 200, 42), boxSizing: "border-box", borderRadius: 9, background: C.verdict, opacity: go > 0 ? 1 - 0.6 * stop : 0, transform: `rotate(${-3 * Math.sin(Math.PI * go)}deg)` }} />
       <Pulse x={A + 382} y={419} r={26} at={at[3] + 2.25} color={C.life} grow={2.2} />
-      <In at={at[3] + 2.3} x={A + 400} y={590} w={300} from="pop"><Label color={C.life}>checked, and blocked</Label></In>
+      <In at={at[3] + 2.3} x={A + 60} y={590} w={300} from="pop"><Label color={C.life}>checked, and blocked</Label></In>
 
       {/* the lessons become something a family inherits */}
       <Beam d={`M ${A + 670} 572 V 700`} at={turn} dur={0.5} color={C.gilt} />

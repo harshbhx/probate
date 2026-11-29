@@ -90,7 +90,7 @@ def bell(m=74, v=1.0):
 ids = [s["id"] for s in scenes]
 # every scene change has its own sound, matched to the move in src/Launch.tsx
 INTO = {"title": "iris", "why": "page", "research": "spines", "life": "pan", "trial": "pixels", "instinct": "stamp",
-        "run": "doors", "tools": "tilt", "docs": "pan", "close": "pull"}
+        "run": "doors", "redteam": "shutter", "tools": "tilt", "built": "pan", "docs": "page", "close": "pull"}
 for s in ids[1:]:
     k, t0 = INTO[s], start[s]
     if k == "pull": put(fx, t0 - 0.2, whoosh(0.85, 2000), 0.3)
@@ -103,6 +103,9 @@ for s in ids[1:]:
     elif k == "pixels":
         n = int(0.9 * SR); put(fx, t0, hp(rng.standard_normal(n), 3000) * np.sin(np.pi * np.arange(n) / n) ** 2, 0.13)
     elif k == "stamp": put(fx, t0 + 0.4, knock(1.0), 0.6)
+    elif k == "shutter":
+        for i in range(9): put(fx, t0 + 0.05 + rng.random() * 0.35, tick(0.8), 0.12)
+        put(fx, t0, knock(0.7), 0.35); put(fx, t0 + 0.05, whoosh(0.7, 2800), 0.2)
     elif k == "doors": put(fx, t0, whoosh(0.5, 1200), 0.25); put(fx, t0 + 0.45, knock(0.9), 0.5); put(fx, t0 + 0.5, whoosh(0.5, 1800), 0.2)
 # the opening: a line is drawn, the frame opens, a row is picked and becomes the email
 put(fx, 0.0, whoosh(0.8, 2600), 0.2); put(fx, 0.9, tick(), 0.2); put(fx, 0.95, whoosh(0.8, 1700), 0.16)
@@ -113,15 +116,33 @@ moves = [cue("hook", 1, 0.02), cue("hook", 1) + 2.6, cue("title", 1) + 0.1, cue(
          cue("life", 1) - 0.2, cue("life", 2) + 0.1, cue("life", 2, 0.56), cue("life", 3) - 0.3, cue("life", 3, 0.56),
          *[cue("trial", i) - 0.4 for i in (1, 2, 3)], cue("trial", 3, 0.55) + 0.3,
          cue("instinct", 0, 0.3) - 0.4, cue("instinct", 1) - 0.2,
-         cue("run", 1) - 0.3, cue("run", 4) - 0.3, cue("run", 5) - 0.3,
-         cue("tools", 0, 0.42), cue("tools", 7, 0.55),
+         cue("run", 0, 0.72) - 0.3, cue("run", 1) - 0.3, cue("run", 4) - 0.3,
+         cue("redteam", 1) - 0.2, cue("redteam", 2) - 0.4, cue("redteam", 2, 0.36) - 0.4, cue("redteam", 3) - 0.4,
+         cue("tools", 0, 0.42), cue("tools", 2, 0.6),
+         cue("built", 1, 0.62) - 0.6, cue("built", 2) - 0.5, cue("built", 3) - 0.5,
          cue("docs", 0, 0.62) - 0.4, cue("docs", 1) - 0.4, cue("docs", 1, 0.72) - 0.2, cue("close", 1) - 0.2]
 for m in moves: put(fx, m, whoosh(0.9, 1500), 0.13)
 
 for i in range(4): put(fx, cue("research", i + 1) - 0.2, tick(), 0.2)
 put(fx, cue("research", 1) + 1.2, pluck(88, 1), 0.1); put(fx, cue("research", 2) + 1.35, pluck(88, 1), 0.1); put(fx, cue("research", 3) + 1.5, pluck(81, 1), 0.1); put(fx, cue("research", 4) + 2.25, knock(0.6), 0.35)
 for i in range(6): put(fx, cue("research", 4, 0.66) + 0.5 + i * 0.1, tick(0.6), 0.08)
-for i in range(7): put(fx, cue("tools", i + 1) - 0.05, tick(), 0.22); put(fx, cue("tools", i + 1) - 0.05, pluck(74 + [0, 2, 3, 5, 7, 10, 12][i], 1), 0.07)
+NAMED = [cue("tools", 1, f) for f in (0.22, 0.41, 0.52, 0.565, 0.7)] + [cue("tools", 2, 0.0), cue("tools", 2, 0.15)]
+for i, at in enumerate(NAMED): put(fx, at - 0.05, tick(), 0.22); put(fx, at - 0.05, pluck(74 + [0, 2, 3, 5, 7, 10, 12][i], 1), 0.07)
+# the red-team scene: cards arrive, fifteen are blocked, twelve twins pass, two judges fill, findings tick to fixed
+rv = cue("redteam", 1, 0.5)
+for i in range(24): put(fx, cue("redteam", 1) + 0.1 + i * 0.03, tick(0.35), 0.05)
+for i in range(24): put(fx, rv + i * 0.045, (knock(0.25) if i in (2, 5, 7, 11, 13, 16, 18, 21, 23) else tick(0.7)), 0.12)
+for i in range(12): put(fx, cue("redteam", 1, 0.82) + 0.3 + i * 0.05, pluck(86, 0.6), 0.04)
+put(fx, cue("redteam", 2) + 0.6, whoosh(1.2, 1500), 0.1)
+au = cue("redteam", 2, 0.36)
+for i in range(0, 30, 2): put(fx, au + 1.6 + i * 0.05, pluck(81 + (i % 5), 0.5), 0.04)
+put(fx, cue("redteam", 3) + 0.6, whoosh(1.6, 3600), 0.08); put(fx, cue("redteam", 3) + 2.0, knock(0.6), 0.35)
+# the built scene: twelve faces in a line, the parent and child ringed, packages lit, the collection's rows
+for i in range(12): put(fx, start["built"] + 0.4 + i * 0.17, pluck(69 + [0, 2, 4, 5, 7, 9][i % 6] + (12 if i > 5 else 0), 0.5), 0.05)
+put(fx, cue("built", 1, 0.62), bell(81), 0.07)
+for f in (0.02, 0.3, 0.66, 0.9): put(fx, cue("built", 2, f), tick(), 0.18)
+for f in (0.42, 0.62, 0.68, 0.8, 0.86): put(fx, cue("built", 3, f), tick(0.7), 0.14)
+put(fx, cue("built", 3, 0.9), bell(86), 0.06)
 put(fx, cue("tools", 0, 0.5) + 1.0, bell(74), 0.06)  # the ring of connectors closes
 # the trial: items slide between layers, the scanner sweeps, a tag lands, the judge's meters fill
 for i in (1, 2, 3): put(fx, cue("trial", i) + (0.3 if i == 1 else 0.2 if i == 2 else -0.3), whoosh(0.9, 1100), 0.12)
@@ -146,13 +167,14 @@ put(fx, cue("life", 0, 0.72), pluck(81, 1), 0.12); put(fx, cue("life", 1, 0.72),
 put(fx, cue("life", 2, 0.56) + 0.95, knock(0.9), 0.5)
 for i in range(0, 49, 2): put(fx, cue("life", 3, 0.78) + i * 0.022, tick(0.4), 0.05)
 # run: 149 claims tick over
-for i in range(0, 149, 5): put(fx, cue("run", 5, 0.3) + i * 0.016, tick(0.4), 0.05)
+for i in range(0, 149, 5): put(fx, cue("run", 4, 0.3) + i * 0.016, tick(0.4), 0.05)
+put(fx, cue("run", 0, 0.72), knock(0.4), 0.2)  # generation 42: the empty place
 put(fx, cue("life", 2, 0.56), tick(), 0.25)
 put(fx, cue("hook", 1) + 0.9, tick(), 0.25)
 for i, (l, f) in enumerate(((1, 0.62), (2, 0.6), (3, 0.6))): put(fx, cue("run", l, f), pluck(62 + 5 * i, 1), 0.12)
 put(fx, start["title"] + 1.25, bell(74), 0.13)
 put(fx, cue("research", 4, 0.66) + 0.8, bell(77), 0.07)
-put(fx, cue("run", 5, 0.3) + 2.6, bell(81), 0.08)
+put(fx, cue("run", 4, 0.3) + 2.6, bell(81), 0.08)
 put(fx, cue("close", 1) + 0.95, bell(74), 0.14); put(fx, cue("close", 1) + 1.9, bell(69), 0.08)
 
 # --- duck the score under the voice ---
