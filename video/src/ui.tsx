@@ -318,8 +318,8 @@ export const Card: React.FC<{ x: number; y: number; w: number; h?: number; at?: 
   const stroke = (style?.borderColor as string | undefined) ?? C.line2;
   return (
     <>
-      <div style={{ ...base, borderColor: "transparent", opacity: f, transform: `translateY(${(1 - f) * 14}px)` }}>{children}</div>
-      <svg style={{ position: "absolute", left: x, top: y, overflow: "visible", pointerEvents: "none" }} width={w} height={h}>
+      <div style={{ ...base, borderColor: "transparent", opacity: f * Number(style?.opacity ?? 1), transform: `translateY(${(1 - f) * 14}px)` }}>{children}</div>
+      <svg style={{ position: "absolute", left: x, top: y, overflow: "visible", pointerEvents: "none", opacity: Number(style?.opacity ?? 1) }} width={w} height={h}>
         <rect x={1} y={1} width={w - 2} height={h - 2} rx={19} fill="none" stroke={stroke} strokeWidth={2} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
       </svg>
     </>
