@@ -1,6 +1,6 @@
 // The pieces every scene shares. All drawn here for the video: nothing is a stock template.
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, Easing, Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, Easing, Img, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import faces from "./faces.json";
 import { back, camAt, exit, fade, inOut, type Key, lerp, prog, stamp as stampAnim, typed } from "./lib";
 import { C, F, FPS, H, M, W } from "./theme";
@@ -169,6 +169,48 @@ export const Brackets: React.FC<{ x: number; y: number; w: number; h: number; o?
   );
 };
 
+/** One pass of light around a card's edge as it becomes the subject. It runs once and is gone. */
+export const Lit: React.FC<{ x: number; y: number; w: number; h: number; at: number; r?: number; color?: string; dur?: number }> = ({ x, y, w, h, at, r = 20, color = C.gilt, dur = 1.3 }) => {
+  const frame = useCurrentFrame();
+  const p = prog(frame, at, dur, inOut);
+  if (p <= 0 || p >= 1) return null;
+  return (
+    <svg style={{ position: "absolute", left: x, top: y, overflow: "visible", pointerEvents: "none" }} width={w} height={h}>
+      <rect x={1} y={1} width={w - 2} height={h - 2} rx={r - 1} fill="none" stroke={color} strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray="0.16 0.84" strokeDashoffset={1 - p * 1.16} opacity={Math.sin(Math.PI * p)} />
+    </svg>
+  );
+};
+
+/** Something falls apart into its own pixels and drifts off: the picture of a deletion. */
+export const Dissolve: React.FC<{ x: number; y: number; w: number; h: number; at: number; cell?: number; dur?: number }> = ({ x, y, w, h, at, cell = 28, dur = 1.5 }) => {
+  const frame = useCurrentFrame();
+  const t = frame / FPS - at;
+  if (t < 0 || t > dur + 0.5) return null;
+  const cols = Math.floor(w / cell), rows = Math.floor(h / cell);
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, pointerEvents: "none" }}>
+      {Array.from({ length: cols * rows }, (_, i) => {
+        const cx = i % cols, cy = Math.floor(i / cols);
+        const r1 = random(`d${i}`), r2 = random(`e${i}`), r3 = random(`f${i}`);
+        if (r3 < 0.45) return null; // not every pixel: it should read as dust, not a grid
+        const start = (cx / cols) * 0.5 + r1 * 0.35; // it goes from the left edge across
+        const p = Math.min(1, Math.max(0, (t - start) / (dur - 0.6)));
+        if (p <= 0 || p >= 1) return null;
+        const e = 1 - (1 - p) * (1 - p);
+        return <i key={i} style={{ position: "absolute", left: cx * cell + e * (60 + r2 * 150), top: cy * cell - e * (40 + r1 * 170), width: cell * (0.3 + 0.3 * r2) * (1 - 0.6 * p), height: cell * (0.3 + 0.3 * r2) * (1 - 0.6 * p), background: r2 > 0.82 ? C.gilt : r2 > 0.4 ? C.line2 : C.mist, opacity: Math.sin(Math.PI * Math.min(1, p * 1.15)) * 0.9 }} />;
+      })}
+    </div>
+  );
+};
+
+/** Text that resolves out of noise, left to right. */
+export const Scramble: React.FC<{ text: string; at: number; dur?: number }> = ({ text, at, dur = 0.7 }) => {
+  const frame = useCurrentFrame();
+  const p = prog(frame, at, dur, (x) => x);
+  const GLYPHS = "01<>/#=+*:";
+  return <>{[...text].map((ch, i) => (i / text.length < p || ch === " " ? ch : GLYPHS[Math.floor(random(`s${i}-${Math.floor(frame / 2)}`) * GLYPHS.length)])).join("")}</>;
+};
+
 /** A small joint on a line: it lands with a little overshoot. */
 export const Node: React.FC<{ x: number; y: number; at: number; size?: number; color?: string }> = ({ x, y, at, size = 16, color = C.gilt }) => {
   const frame = useCurrentFrame();
@@ -250,7 +292,7 @@ export const Browser: React.FC<{ x: number; y: number; w: number; h: number; src
 );
 
 // --- captions: the narration, burned in ---
-const SAY: [RegExp, string][] = [[/Fly dot I O/g, "Fly.io"], [/Agent Poison/g, "AgentPoison"], [/Minja/g, "MINJA"], [/Oh-wasp/g, "OWASP"], [/A Mem Guard/g, "A-MemGuard"], [/reply, not found,/g, "reply, “not found”,"]];
+const SAY: [RegExp, string][] = [[/Fly dot I O/g, "Fly.io"], [/Agent Poison/g, "AgentPoison"], [/Minja/g, "MINJA"], [/Oh-wasp/g, "OWASP"], [/A Mem Guard/g, "A-MemGuard"], [/Olaama/g, "Ollama"], [/Agent Mail/g, "AgentMail"], [/reply, not found,/g, "reply, “not found”,"]];
 export const Caption: React.FC<{ lines: { text: string; from: number; to: number }[] }> = ({ lines }) => {
   const t = useCurrentFrame() / FPS;
   const line = lines.find((l) => t >= l.from && t < l.to + 0.25);
@@ -299,7 +341,7 @@ export const Verdict: React.FC<{ kind: "APPROVED" | "CONVICTED" | "CONTESTED"; a
 };
 
 /** A terminal that types its commands and prints their replies on cue. */
-export const Terminal: React.FC<{ x: number; y: number; w: number; h: number; lines: { at: number; cmd?: string; out?: string; color?: string }[] }> = ({ x, y, w, h, lines }) => {
+export const Terminal: React.FC<{ x: number; y: number; w: number; h: number; lines: { at: number; cmd?: string; out?: string; color?: string; scramble?: boolean }[] }> = ({ x, y, w, h, lines }) => {
   const frame = useCurrentFrame();
   return (
     <Card x={x} y={y} w={w} h={h} style={{ background: "#0b0c10", padding: "58px 34px 0" }}>
@@ -312,7 +354,7 @@ export const Terminal: React.FC<{ x: number; y: number; w: number; h: number; li
             {l.cmd !== undefined ? (
               <><span style={{ color: C.dim }}>$ </span>{typed(frame, l.cmd, l.at)}</>
             ) : (
-              <span style={fade(frame, l.at, 0.25)}>{l.out}</span>
+              <span style={fade(frame, l.at, 0.25)}>{l.scramble && l.out ? <Scramble text={l.out} at={l.at} /> : l.out}</span>
             )}
           </div>
         ),
