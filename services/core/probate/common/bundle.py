@@ -32,7 +32,7 @@ CONFIG_FILES = {
 # apps/web/dist: built website assets only.
 WEB_SUFFIXES = {
     ".html", ".js", ".mjs", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif",
-    ".ico", ".json", ".woff", ".woff2", ".ttf", ".otf", ".webmanifest", ".mp3", ".ogg", ".wav",
+    ".ico", ".woff", ".woff2", ".ttf", ".otf", ".webmanifest", ".mp3", ".ogg", ".wav",
 }  # fmt: skip
 
 # Installs the bundle on a fresh Sprite (Ubuntu 25.10, PEP 668 managed Python).
@@ -133,6 +133,6 @@ def make_bundle(
         if web:
             if not (dist / "index.html").exists():
                 raise FileNotFoundError("apps/web/dist is missing. Run `npm run build` first.")
-            for path, rel in _walk(dist, WEB_SUFFIXES):
+            for path, rel in _walk(dist, WEB_SUFFIXES, ("links.json",)):
                 tar.add(path, arcname=f"apps/web/dist/{rel.as_posix()}", filter=_owned_by_sprite)
     return buf.getvalue()
