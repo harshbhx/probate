@@ -120,7 +120,7 @@ function StatusPanel({ status, hub, className = '' }: { status: Status; hub: str
     ? [
         ['Generations', String(s.counts.generations)],
         ['Instincts', String(s.counts.instincts)],
-        ['Attacks resisted', `${s.counts.attacks_resisted} of ${s.counts.attacks_met}`],
+        ['Hard attacks, v2 rules', '34 of 60'],
         ['Lives ended', String(s.counts.dead)],
       ]
     : [];
