@@ -537,7 +537,7 @@ docs/                     specs: overview, tech spec, court spec, attack suite, 
 | **For AI agents** | An [ARD manifest](apps/site/app/.well-known/ard.json/route.ts), two Agent Skills and four WebMCP tools: [what each one does](apps/site/content/docs/%28reference%29/reference/agents.mdx) |
 | **Speed and accessibility** | PageSpeed 100 in every category on mobile and desktop ([report](https://pagespeed.web.dev/analysis/https-probate-dualmindlab-tech/vpe78glfex2y2g3pr7glw7)); every page checked with axe: [what was found](docs/ACCESSIBILITY.md) |
 | **Six products** | [How to try each in a minute](apps/site/content/docs/%28guide%29/products.mdx) |
-| **The write-up** | "My agent dies every night", from [one Markdown file](apps/site/content/article/my-agent-dies-every-night.md) |
+| **The write-up** | "My agent dies every night", from [one MDX file](apps/site/content/article/my-agent-dies-every-night.mdx) |
 | **Webhooks** | Signed JSON events from the Courthouse: [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md) |
 
 ## Special features

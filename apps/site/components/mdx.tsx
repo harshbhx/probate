@@ -11,6 +11,7 @@ import { Verdict } from './verdict';
 import { Face, FamilyStrip } from './family';
 import { Diagram } from './diagram';
 import * as Kit from './docs-kit';
+import * as ArticleKit from './article/kit';
 import { BranchBars, InstinctTimeline, OfflineGateChart, ResistanceChart } from './data/charts';
 import { SeeItLive } from './data/see-it-live';
 import { CourtBeams } from './landing/court-beams';
@@ -46,6 +47,7 @@ export function getMDXComponents(components?: MDXComponents) {
     PageVerdicts,
     MemoryTerminal,
     ...Kit,
+    ...ArticleKit,
     ...components,
   } satisfies MDXComponents;
 }
