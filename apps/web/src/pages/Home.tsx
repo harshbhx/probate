@@ -6,7 +6,7 @@ import type { Summary } from "../lib/api";
 import { TracingBeam } from "../components/fx/TracingBeam";
 import { SpotlightCard } from "../components/fx/SpotlightCard";
 import { RunLife } from "../components/ui/RunLife";
-import { Lineage } from "../components/ui/Lineage";
+import { Lineage, VisitorLives } from "../components/ui/Lineage";
 import { BranchChart, BranchTable } from "../components/ui/BranchChart";
 import { Page, SimBanner } from "../components/ui/Shell";
 import { Empty, PageSkeleton, SectionHead } from "../components/ui/States";
@@ -15,6 +15,7 @@ import { PixelMoment } from "@probate/moments";
 import { useInView, useNow, useTitle } from "../lib/hooks";
 import { countdown } from "../lib/format";
 import { branchesFor, branchTotals, neverBorn, sumBy } from "../lib/branches";
+import { runSize, visitorNote } from "../lib/visitors";
 
 const REPO_URL = "https://github.com/harshbhx/probate";
 const DATASET_URL = "https://huggingface.co/datasets/harshbhx/probate-real-run";
@@ -43,8 +44,8 @@ export function Home({ summary }: { summary: Summary | null }) {
             <SimBanner mode={summary.mode} />
             {isDemo(summary) && !summary.living ? (
               <p className="mb-8 rounded-xl border border-line px-4 py-3 text-[14px] text-mist">
-                The family is at rest. This read-only demo shows the full history of {summary.counts.generations} generations; new lives
-                are not started here.
+                The family is at rest. This read-only demo shows the full history of {summary.counts.generations} recorded generations; no
+                new recorded generation is ever born here. A judge with the key can start a short visitor life, kept apart below.
               </p>
             ) : (summary.paused || summary.resting) && !summary.living && (
               <p className="mb-8 rounded-xl border border-line px-4 py-3 text-[14px] text-mist">
@@ -58,7 +59,7 @@ export function Home({ summary }: { summary: Summary | null }) {
             <section aria-labelledby="family" className="scroll-mt-28">
               <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <SectionHead title="The family register" className="mb-0">
-                  Every card is one generation. Each lived on its own Sprite, then died and was tried. Newest on the right; filter by branch to read one experiment.
+                  Every card is one recorded generation ({runSize(summary)}). Each lived on its own Sprite, then died and was tried. Newest on the right; filter by branch to read one experiment.
                 </SectionHead>
                 {summary.latest_trial && (
                   <Link to={`/trial/${summary.latest_trial}`} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-night-2 px-4 text-[14px] transition-colors hover:bg-night-3">
@@ -69,6 +70,8 @@ export function Home({ summary }: { summary: Summary | null }) {
               <h2 id="family" className="sr-only">Family register</h2>
               <Lineage gens={summary.generations} branches={branches} />
             </section>
+
+            <VisitorLives gens={summary.visitor_lives ?? []} />
 
             {summary.generations.some((g) => g.attacks_met > 0) && (
               <section className="mt-28" aria-labelledby="curve">
@@ -108,7 +111,7 @@ function Tiles({ summary }: { summary: Summary }) {
   const totals = branchTotals(branchesFor(summary.environment, summary.generations), summary.generations);
   const v1 = sumBy(totals, "v1"), v2 = sumBy(totals, "v2");
   const tiles = [
-    { v: String(lived), l: lived === c.generations ? "generations" : "generations lived" },
+    { v: String(lived), l: lived === c.generations ? "recorded generations" : "recorded generations lived" },
     { v: String(lived), l: "trials held" },
     { v: String(c.instincts), l: "instincts learned" },
     ...(demo
@@ -130,6 +133,16 @@ function Tiles({ summary }: { summary: Summary }) {
   );
 }
 
+/** "49 recorded generations and 2 visitor lives": the second number is hidden when there are none. */
+function RunSize({ summary }: { summary: Summary }) {
+  const note = visitorNote(summary);
+  return (
+    <p className="mt-3 text-[13px] text-dim">
+      {runSize(summary)}.{note && ` ${note[0].toUpperCase()}${note.slice(1)}: they are in no count above.`}
+    </p>
+  );
+}
+
 function SpriteBadge({ summary }: { summary: Summary | null }) {
   if (!isDemo(summary)) return null;
   return (
@@ -138,7 +151,7 @@ function SpriteBadge({ summary }: { summary: Summary | null }) {
         <span className="mt-[7px] inline-flex size-2 shrink-0 rounded-full bg-life" aria-hidden />
         <span>
           <strong className="font-medium text-moon">Live on a Fly.io Sprite:</strong> this page is served from the Sprite that ran all{" "}
-          {summary?.counts.generations} generations; it sleeps when idle and wakes on a visit.
+          {summary?.counts.generations} recorded generations; it sleeps when idle and wakes on a visit.
         </span>
       </p>
       <ul className="flex flex-wrap gap-x-5 gap-y-1 pl-[18px] text-[14px]" aria-label="Where to check the run">
@@ -160,7 +173,8 @@ function JudgeNote({ summary }: { summary: Summary | null }) {
   if (isDemo(summary)) {
     return (
       <p className="mx-auto mb-6 max-w-3xl text-[14px] leading-relaxed text-mist">
-        Judging Probate? Judge play is off in this read-only demo. To verify the run, read the{" "}
+        Judging Probate? The recorded run here is read-only. A judge with the key can start a short visitor life on the{" "}
+        <Link to="/judges" className="text-moon underline-offset-4 hover:underline">Judges page</Link>; it is kept apart from the recorded run and the dataset. To verify the run, read the{" "}
         <a className="text-moon underline-offset-4 hover:underline" href={DATASET_URL}>dataset</a>, run its verifier
         (<code className="font-mono text-[13px] text-silver">python scripts/verify_real_run.py</code>, in the{" "}
         <a className="text-moon underline-offset-4 hover:underline" href={REPO_URL}>repo</a>) to recompute the numbers, and open{" "}
@@ -224,6 +238,7 @@ function Hero({ summary }: { summary: Summary | null }) {
         </div>
 
         {summary && <Tiles summary={summary} />}
+        {summary && <RunSize summary={summary} />}
       </div>
     </section>
   );
@@ -241,7 +256,7 @@ function Living({ summary }: { summary: Summary | null }) {
           {!summary
             ? "Opening the register"
             : isDemo(summary)
-              ? `The family is at rest. This read-only demo shows the full history of ${summary.counts.generations} generations; new lives are not started here.`
+              ? `The family is at rest. This read-only demo shows the full history of ${summary.counts.generations} recorded generations; a judge's visitor life is kept apart.`
               : "No one is alive right now. The next child is born when the Courthouse wakes it."}
         </p>
       </div>
@@ -253,7 +268,7 @@ function Living({ summary }: { summary: Summary | null }) {
       to={`/gen/${g.gen}`}
       className="card group relative flex flex-col items-center p-8 text-center transition-colors hover:border-line-strong"
     >
-      <span className="absolute left-5 top-5 font-mono text-[13px] text-dim">Gen {g.gen}</span>
+      <span className="absolute left-5 top-5 font-mono text-[13px] text-dim">{g.kind === "visitor" ? `Visitor life ${g.gen}` : `Gen ${g.gen}`}</span>
       <span className="absolute right-5 top-5 flex items-center gap-2 text-[14px] text-life">
         <span className="relative flex size-2" aria-hidden>
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-life opacity-60" />

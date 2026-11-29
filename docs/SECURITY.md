@@ -63,6 +63,15 @@ Recommended hardening, not done yet:
 - **L8** every third-party action in the workflows is pinned to a commit SHA.
 - **A Markdown-fenced brain reply** (```` ```json ````) no longer loses that mail's notes.
 
+## Visitor lives (judge play on the read-only demo)
+
+A life a judge or visitor starts on an on-demand Courthouse is a **visitor life**. It is stored like any generation (no schema change) and marked with the settings key `visitor_gen:<n>` = `1`, written in the same transaction as its row. What that means:
+
+- **Counts and data.** It is in no headline count, chart, per-branch table, register default, evidence number, dataset export (`scripts/export_real_run.py` drops it) or verifier claim. `/api/summary` carries it only in `visitor_lives`, and every card has `kind: "visitor"` or `"recorded"`.
+- **Inheritance (the safest minimal behaviour).** It is born as a child of the last recorded generation and inherits that line's approved memories and instincts, like any child. Its trial judges and shows its will, but **learns no instinct** and adds nothing to ancestral memory, so the shared genome and the recorded children's inheritance can never change because of play. It does not use up a chosen `next_parent`, and a visitor life is never the parent of another life.
+- **Paused family.** `paused` stops the family clock and the public; a visitor with a valid judge key may still start one life (one at a time, a second start gets 200 `started: false`). In on-demand mode nothing is ever born by the clock. To stop all play, `POST /admin/judge/disable`.
+- **Lifespan.** An on-demand life lasts `PROBATE_DEMO_LIFESPAN_SECONDS` (120 in `judges-demo`); `PROBATE_LIFESPAN_SECONDS` in `.env` is ignored in that mode, and the environment's settings are written after the `.env` so they win.
+
 ## Reporting
 
 See [SECURITY.md](../SECURITY.md). Do not include real secrets in a report.

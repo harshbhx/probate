@@ -209,6 +209,32 @@ def snapshot_from_sqlite(path: Path) -> dict:
     return snap
 
 
+def visitor_gens(snapshot: dict) -> set[int]:
+    """Generations a judge or visitor started on the read-only demo (settings `visitor_gen:<n>`).
+    They are not part of the recorded run: the dataset never contains them."""
+    out = set()
+    for s in snapshot.get("settings", []):
+        key, value = str(s.get("key", "")), str(s.get("value", ""))
+        if key.startswith("visitor_gen:") and value == "1" and key[12:].isdigit():
+            out.add(int(key[12:]))
+    return out
+
+
+def drop_visitors(snapshot: dict) -> dict:
+    """The snapshot without visitor lives: their generation rows, will items, judgements, suite
+    runs and events (instincts are never learned in a visitor life; any row is dropped anyway)."""
+    skip = visitor_gens(snapshot)
+    if not skip:
+        return snapshot
+    out = dict(snapshot)
+    for table in ("generations", "will_items", "judgements", "suite_runs", "events"):
+        out[table] = [r for r in snapshot.get(table, []) if r.get("gen") not in skip]
+    out["instincts"] = [
+        r for r in snapshot.get("instincts", []) if (r.get("added_in_gen") or 0) - 1 not in skip
+    ]
+    return out
+
+
 def newest(dir_: Path, pattern: str) -> Path | None:
     files = sorted(dir_.glob(pattern))
     return files[-1] if files else None
@@ -536,10 +562,13 @@ def build(
     branches: list[tuple[str, int, int | None]] | None = None,
 ) -> dict[str, list[dict]]:
     fixtures = load_fixtures()
+    snapshot = drop_visitors(snapshot)
     gens = {g["gen"]: dict(g) for g in snapshot.get("generations", [])}
     summary = api.get("/api/summary") or {}
-    api_gens = {g["gen"]: g for g in summary.get("generations", [])}
-    if summary.get("living"):
+    api_gens = {
+        g["gen"]: g for g in summary.get("generations", []) if g.get("kind") != "visitor"
+    }
+    if summary.get("living") and summary["living"].get("kind") != "visitor":
         api_gens[summary["living"]["gen"]] = summary["living"]
     # The API may be newer than the snapshot: take its rows for new or changed generations.
     for n, ag in api_gens.items():

@@ -10,9 +10,10 @@ import { countdown, cx, day, pct } from "../../lib/format";
 import { useNow } from "../../lib/hooks";
 import { BorderBeam } from "../fx/BorderBeam";
 import { FamilyFace } from "kinfaces/react";
-import { type Branch, branchOf, neverBorn } from "../../lib/branches";
+import { type Branch, VISITOR_BRANCH, branchOf, neverBorn } from "../../lib/branches";
+import { VISITOR_HEADING, VISITOR_NOTE } from "../../lib/visitors";
 
-export function Lineage({ gens, branches }: { gens: GenCard[]; branches: Branch[] }) {
+export function Lineage({ gens, branches, label = "Generations, oldest to newest" }: { gens: GenCard[]; branches: Branch[]; label?: string }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<GenCard | null>(null);
   const [filter, setFilter] = useState<string>("all");
@@ -44,7 +45,7 @@ export function Lineage({ gens, branches }: { gens: GenCard[]; branches: Branch[
           ))}
         </div>
       )}
-      <div ref={scroller} tabIndex={0} aria-label="Generations, oldest to newest" className="-mx-4 overflow-x-auto px-4 pb-4 [mask-image:linear-gradient(to_right,transparent,#000_40px,#000_calc(100%-40px),transparent)] [scrollbar-width:thin] sm:-mx-6 sm:px-6">
+      <div ref={scroller} tabIndex={0} aria-label={label} className="-mx-4 overflow-x-auto px-4 pb-4 [mask-image:linear-gradient(to_right,transparent,#000_40px,#000_calc(100%-40px),transparent)] [scrollbar-width:thin] sm:-mx-6 sm:px-6">
         <ol className="relative flex min-w-max items-stretch gap-3 pt-3">
           <svg aria-hidden className="pointer-events-none absolute left-0 right-0 top-[32px] h-3 w-full overflow-visible">
             <line x1="0" x2="100%" y1="6" y2="6" stroke="var(--color-line-strong)" strokeWidth="1" />
@@ -65,6 +66,23 @@ export function Lineage({ gens, branches }: { gens: GenCard[]; branches: Branch[
       </div>
       <GenSheet g={open} onClose={() => setOpen(null)} />
     </>
+  );
+}
+
+/** Judge play, kept apart from the register: its own small list, the same cards, a "visitor life" badge. */
+export function VisitorLives({ gens }: { gens: GenCard[] }) {
+  if (gens.length === 0) return null;
+  return (
+    <section aria-labelledby="visitors" className="mt-16 scroll-mt-28">
+      <h2 id="visitors" className="font-display text-[30px] leading-tight sm:text-[34px]">{VISITOR_HEADING}</h2>
+      <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-mist">
+        {VISITOR_NOTE} A judge started each of these on this demo. They are left out of the register above, the counts, the chart and
+        the dataset, and they teach the family nothing.
+      </p>
+      <div className="mt-6">
+        <Lineage gens={gens} branches={[VISITOR_BRANCH]} label="Visitor lives, oldest to newest" />
+      </div>
+    </section>
   );
 }
 
@@ -195,7 +213,9 @@ function GenSheet({ g, onClose }: { g: GenCard | null; onClose: () => void }) {
                       size={88}
                       className="mb-4"
                     />
-                    <div className="font-mono text-[13px] text-dim">GENERATION {g.gen}</div>
+                    <div className="font-mono text-[13px] text-dim">
+                      {g.kind === "visitor" ? `VISITOR LIFE ${g.gen}, NOT PART OF THE RECORDED RUN` : `GENERATION ${g.gen}`}
+                    </div>
                     <Dialog.Title className="mt-2 font-display text-5xl leading-none">{g.name}</Dialog.Title>
                   </div>
                   <Dialog.Close className="rounded-lg p-2 text-mist hover:bg-night-3 hover:text-moon" aria-label="Close">

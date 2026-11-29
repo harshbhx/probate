@@ -30,6 +30,12 @@ export const JUDGES_DEMO: Branch[] = [
   { id: "v2-main", label: "v2-main", short: "main", from: 38, to: 49, rules: "v2", learning: true, startedFrom: "gen 25, on newer code", color: C(6) },
 ];
 
+/** The one "branch" visitor lives sit in. It is a label for the card, never a part of the recorded run. */
+export const VISITOR_BRANCH: Branch = {
+  id: "visitor", label: "visitor life", short: "visitor", from: 1, to: Number.MAX_SAFE_INTEGER, rules: "v2", learning: false,
+  startedFrom: "the last recorded generation", color: "var(--color-dim)",
+};
+
 /** Generations whose trial ran into an outage of the judge model. */
 export const OUTAGE_GENS: ReadonlySet<number> = new Set([24, 36, 37]);
 

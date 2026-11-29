@@ -19,7 +19,7 @@ export function LivePill({ gen, compact = false }: { gen: GenCard; compact?: boo
         <span className="relative inline-flex size-2 rounded-full bg-life" />
       </span>
       <span className="text-moon">
-        {compact ? gen.name : `Gen ${gen.gen} ${gen.name} is alive`}
+        {compact ? gen.name : `${gen.kind === "visitor" ? "Visitor life" : `Gen ${gen.gen}`} ${gen.name} is alive`}
       </span>
       {left > 0 && (
         <span className={cx("font-mono text-life tabular", compact && "hidden sm:inline")}>

@@ -161,7 +161,12 @@ class OnDemand:
         left = (ended + timedelta(seconds=self.cfg.demo_cooldown_seconds) - now).total_seconds()
         return max(0, int(left + 0.999))
 
-    def state(self, now: datetime | None = None, judge: Judge | None = None) -> str:
+    def state(
+        self, now: datetime | None = None, judge: Judge | None = None, key_holder: bool = False
+    ) -> str:
+        """`judge` is passed only for a valid judge key; `key_holder=True` asks "what would a key
+        holder see" without a key in hand (the public play status). A paused family blocks
+        visitors without a key; a judge's life may start while paused (the clock stays off)."""
         now = now or _now()
         phase = self._get("phase")
         if phase == "waking":
@@ -171,7 +176,7 @@ class OnDemand:
             if g and g.state in ("dead", "dying") or (g and g.dies_at and now >= g.dies_at):
                 return "on_trial"
             return "living"
-        if self._paused():
+        if self._paused() and judge is None and not key_holder:
             return "paused"
         if self.budget_block(now, judge):
             return "budget_exhausted"
@@ -179,11 +184,13 @@ class OnDemand:
             return "cooling_down"
         return "idle"
 
-    def status(self, now: datetime | None = None, judge: Judge | None = None) -> dict:
+    def status(
+        self, now: datetime | None = None, judge: Judge | None = None, key_holder: bool = False
+    ) -> dict:
         now = now or _now()
         if not self.cfg.on_demand:
             return {"on_demand": False, "state": "continuous", "can_start": False}
-        st = self.state(now, judge)
+        st = self.state(now, judge, key_holder)
         out: dict = {
             "on_demand": True,
             "state": st,
@@ -283,6 +290,8 @@ class OnDemand:
             self._set("error", "")
             self._set("fail_reason", "")
             self._set("started_at", now.isoformat())
+            # A life a judge started runs on while the family is paused; a public one is stopped.
+            self._set("by_judge", "1" if judge is not None else "")
             if self.autorun:
                 self.thread = threading.Thread(target=self._run, name="demo-life", daemon=True)
                 self.thread.start()
@@ -306,12 +315,12 @@ class OnDemand:
         gen = self.family.next_number()
         sprite = sprite_name(gen, name_for(gen)[0])
         try:
-            g = self.family.birth(now, inherit_slack=self.cfg.demo_birth_allowance)
+            g = self.family.birth(now, inherit_slack=self.cfg.demo_birth_allowance, visitor=True)
             # Creating the Sprite takes time; the life itself starts when it is ready.
             born = now if explicit else _now()
             g.born_at = born
             g.dies_at = born + timedelta(seconds=self.cfg.lifespan_seconds)
-            self.store.save_generation(g)
+            self.store.save_generation(g, visitor=True)
             self._set("gen", str(g.gen))
             self._set("phase", "running")
             runner.send_all(
@@ -352,7 +361,7 @@ class OnDemand:
             if g is None or g.state in FINAL:
                 self._finish(None, gen or None, now)
                 return False
-            if self._paused():
+            if self._paused() and not self._get("by_judge"):
                 self._cut_short(g, "Stopped by the Courthouse operator.", now)
                 self._finish("This life was stopped by the Courthouse operator.", gen, now)
                 return False
