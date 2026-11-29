@@ -218,7 +218,7 @@ Learning off applies to the whole Courthouse while it is set, so never leave it 
 | Saved databases | `<series>-<time>.db`, time in UTC as `YYYYMMDDTHHMMSSZ` | `v2-h-control-20261129T214500Z.db` |
 | Settings and code | `PROBATE_ENV_NAME` is the environment; `PROBATE_DISTILL`, `PROBATE_HARD_OFFSET` (the branch's first generation minus 1) and `PROBATE_V1_LAST_GEN` (18 on `production-v2` and `judges-demo`) are set per branch; `code_commit` is the git commit | |
 
-**The beta rule.** We are in beta. Do not use release numbers such as 1.0 or 2.0 anywhere (tags, package versions, the changelog, the site, the dataset) before the final submission. Tags and revisions are `beta-1`, `beta-2`, and so on. Only the final submission is `v1.0.0`. The `v1` and `v2` labels are **scoring-rule names inside the data** (`scoring_rules`), not releases: v1 is the 26 Nov run as it was counted, v2 is the rules from generation 19.
+**The beta rule (history).** Before the final submission nothing used release numbers such as 1.0 or 2.0 (tags, package versions, the changelog, the site, the dataset): tags and revisions were `beta-1`, `beta-2`, and so on. The final submission is `v1.0.0`. The `v1` and `v2` labels are **scoring-rule names inside the data** (`scoring_rules`), not releases: v1 is the 26 Nov run as it was counted, v2 is the rules from generation 19.
 
 ## 4. Demo day (Sat Nov 28)
 

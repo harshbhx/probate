@@ -241,7 +241,7 @@ def build() -> dict:
             "name": manifest["dataset"],
             "exportedAt": manifest["exported_at"],
             "hf": "https://huggingface.co/datasets/harshbhx/probate-real-run",
-            "publishedRelease": "beta-2",
+            "publishedRelease": "beta-3",
             "pendingRelease": "beta-3",
             "claimsChecked": len(claims["claims"]),
         },

@@ -261,10 +261,8 @@ export default function DataPage() {
           <div className="rounded-xl border border-line bg-night-2 p-5">
             <h3 className="text-[15px] font-medium text-moon">The dataset</h3>
             <p className="mt-2 text-[14.5px] leading-relaxed text-silver">
-              <strong className="font-medium text-moon">{data.dataset.publishedRelease}</strong> is published on Hugging Face.{' '}
-              <strong className="font-medium text-amber">{data.dataset.pendingRelease} is pending upload</strong>: it adds v2-main (generations 38 to 49).
-              This page is built from the {data.dataset.pendingRelease} files in the repository, so until it is uploaded, the repository is where
-              every number here can be checked.
+              <strong className="font-medium text-moon">{data.dataset.publishedRelease}</strong> is published on Hugging Face (it adds v2-main,
+              generations 38 to 49). Every number here is also checkable from the files in the repository.
             </p>
             <ul className="mt-4 flex flex-col gap-2 text-[14.5px]">
               <li>
