@@ -32,7 +32,7 @@ CONFIG_FILES = {
 # apps/web/dist: built website assets only.
 WEB_SUFFIXES = {
     ".html", ".js", ".mjs", ".css", ".svg", ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif",
-    ".ico", ".woff", ".woff2", ".ttf", ".otf", ".webmanifest", ".mp3", ".ogg", ".wav",
+    ".ico", ".json", ".woff", ".woff2", ".ttf", ".otf", ".webmanifest", ".mp3", ".ogg", ".wav",
 }  # fmt: skip
 
 # Installs the bundle on a fresh Sprite (Ubuntu 25.10, PEP 668 managed Python).
