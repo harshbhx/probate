@@ -78,21 +78,23 @@ datasets.
 
 ## Beta naming
 
-Probate is in beta until the final submission. The rules:
+Probate was in beta until the final submission, which is `v1.0.0` (29 Nov 2026). The naming rules:
 
 - **Checkpoints are `beta-N`.** Git tags, Hugging Face dataset revisions (tags) and GitHub releases
-  that mark the project as a whole are named `beta-1`, `beta-2` and so on. Nothing is called `1.0`,
-  `2.0` or `v1.0.0` before the final submission; only that one becomes `v1.0.0`.
+  that mark the project as a whole are named `beta-1`, `beta-2` and so on. Nothing was called `1.0`,
+  `2.0` or `v1.0.0` before the final submission; only the final submission is `v1.0.0`, tagged on
+  the submitted commit. Later releases of the project as a whole follow semver from there.
 - **`beta-N` tags do not publish anything.** The release workflow only reacts to the package tags
   `kinfaces-v*`, `court-checks-v*`, `client-v*` and `client-py-v*`, so pushing `beta-N` is safe.
-- **Package versions keep their own semver** on npm and PyPI (`probate-court-checks` 0.3.0,
-  `probate-client` 0.1.1 and so on). They are not renamed to `beta-N`, and their tags keep the
+- **Package versions keep their own semver** on npm and PyPI (`probate-court-checks` 0.3.0 once
+  published (PyPI has 0.2.1 at v1.0.0), `probate-client` 0.1.1 and so on). They are not renamed to `beta-N`, and their tags keep the
   `<package>-v<version>` form.
 - **`v1` and `v2` in the real-run dataset are scoring-rule names, not releases.** The columns
   `scoring_rules` and `series` say which rules scored a row; they say nothing about a dataset
   version. Dataset releases are Hugging Face tags, `beta-N`.
 - **Every checkpoint updates `CHANGELOG.md`.** Move the lines under `## Unreleased` to a new
-  `## beta-N (date, short name)` heading, then tag.
+  `## beta-N (date, short name)` heading (`## 1.0.0 (date, short name)` for the final one), keep an
+  empty `## Unreleased` above it, then tag.
 
 Cutting a checkpoint:
 

@@ -20,6 +20,8 @@ Generated faces for a family line. Each child inherits its parent's face and cha
 npm install kinfaces
 ```
 
+> `familyTree`, `familyTreeSvg`, `faceDataUri` and the `background` option are in 0.2.0, which is on main but not yet on npm (npm has 0.1.1). Until it is published, use them from a checkout of the repository.
+
 ### Vanilla JS
 
 ```js
