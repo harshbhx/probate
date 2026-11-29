@@ -9,15 +9,14 @@ export const USED: Part[] = [
   { name: "Claude Haiku (Anthropic)", role: "the brain and the language-model judge", truth: "Labelled \"not Jev\" in every verdict.", calls: "about 983 calls" },
   { name: "AgentMail", role: "each generation's inbox", truth: "Real mail in and out of every life.", calls: "649 calls" },
   { name: "Box", role: "the family archive", truth: "Wills, verdicts and obituaries are kept there.", calls: "98 uploads" },
-  { name: "Cloudflare", role: "Workers AI gpt-oss fallback and the owner-domain sender", truth: "The fallback brain and the sender for the owner's own test mail." },
+  { name: "Cloudflare", role: "Workers AI gpt-oss fallback and the owner-domain sender", truth: "The fallback brain and the sender for the owner's own test mail.", calls: "5 sends, 5 fallback calls" },
+  { name: "Apify", role: "Page Court, the court's checks as an Actor", truth: "Built and published on the Apify Store. The family's link reader was on, but its page reads were refused (403)." },
 ];
 
 export const READY: Part[] = [
-  { name: "Jev by TypeSafe", role: "the intended court judge, with confidence scores", truth: "Claude Haiku is the ready fallback judge and stays on as the fallback; connect Jev and it takes over." },
-  { name: "Pinecone", role: "inherited memory", truth: "Ready to use." },
-  { name: "ElevenLabs", role: "the eulogy voice", truth: "Ready to use. The recorded run used a placeholder voice." },
-  { name: "Ollama", role: "a local fallback brain", truth: "Ready to use." },
-  { name: "Apify", role: "reads the pages linked in an email", truth: "Ready to use. Links per mail were 0 in the recorded run." },
+  { name: "Jev by TypeSafe", role: "the intended court judge, with confidence scores", truth: "Connect Jev and it takes over the judging; until then Claude Haiku judges, labelled \"not Jev\"." },
+  { name: "Pinecone", role: "inherited memory, recalled by meaning", truth: "Set up; it refused the run's one write, so the run carried on without it." },
+  { name: "Ollama", role: "a backup brain", truth: "Set up as a fallback; the run never needed it." },
 ];
 
 function Group({ id, title, sub, children }: { id: string; title: string; sub: string; children: ReactNode }) {
@@ -43,7 +42,7 @@ function Card({ p, used }: { p: Part; used: boolean }) {
           }
         >
           <Icon size={13} aria-hidden />
-          {used ? "used in the real run" : "ready to use"}
+          {used ? "used" : "ready to connect"}
         </span>
       </div>
       <p className="mt-1 text-[14px] text-silver">{p.role}</p>
@@ -59,10 +58,10 @@ export function Integrations() {
       <h2 id="built" className="font-display text-[32px] leading-tight">What the family runs on</h2>
       <p className="mt-2 text-mist">Every outside call of the family went through the Sprites connector gateway. No keys live on a generation.</p>
       <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-8">
-        <Group id="used" title="Used in the recorded run" sub="Connected through the Sprites connector gateway, with no key on any generation.">
+        <Group id="used" title="Used" sub="The first five carried the recorded run; Apify carries Page Court.">
           {USED.map((p) => <Card key={p.name} p={p} used />)}
         </Group>
-        <Group id="ready" title="Ready to use" sub="Built and tested: connect the account and it runs. The recorded run did not use these.">
+        <Group id="ready" title="Built and ready to connect" sub="Written and tested in simulation; each switches on when its connection is set.">
           {READY.map((p) => <Card key={p.name} p={p} used={false} />)}
         </Group>
       </div>

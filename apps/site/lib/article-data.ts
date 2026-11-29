@@ -36,7 +36,7 @@ export const SOURCES: Source[] = [
   { id: 8, text: 'claims.json: each claim the verifier checks, one line per number', href: `${repo}/blob/main/datasets/probate-real-run/claims.json` },
   { id: 9, text: 'README, "What these numbers say": the plain-language reading of the four branches, with what it does not show', href: `${repo}/blob/main/README.md#what-these-numbers-say` },
   { id: 10, text: 'The security notes: threat model, the audits and the one finding still open', href: '/docs/security' },
-  { id: 11, text: 'The connectors page: each service, what it did in the real run and what is ready to use', href: '/docs/architecture/connectors' },
+  { id: 11, text: 'The connectors page: each service, what it did, and what is built and ready to connect', href: '/docs/architecture/connectors' },
 ];
 
 /** The connectors, in the two groups the connectors page uses. Counts are from the Courthouse log (connectors audit, 29 Nov 2026). */
@@ -46,12 +46,11 @@ export const USED = [
   { name: 'AgentMail', does: 'The family inbox and the test senders', proof: '649 calls' },
   { name: 'Box', does: 'The family archive: wills, verdicts, obituaries', proof: '98 uploads' },
   { name: 'Cloudflare', does: 'The owner-domain test sender and a small fallback brain; hosts this site', proof: '5 sends, 5 fallback calls' },
+  { name: 'Apify', does: 'Page Court, the court\u2019s checks as an Actor on the Apify Store', proof: 'published on the Apify Store' },
 ] as const;
 
 export const READY = [
-  { name: 'TypeSafe Jev', does: 'The intended court judge. Not connected, so Claude Haiku judged', why: 'connection id empty' },
-  { name: 'Pinecone', does: 'Inherited memory and recall by meaning', why: 'the only upsert got 403' },
-  { name: 'Ollama', does: 'A local fallback brain', why: 'never called' },
-  { name: 'ElevenLabs', does: 'The voice for eulogies', why: 'not connected, a placeholder voice' },
-  { name: 'Apify', does: 'Reads the page an email links to', why: '7 reads got 403, then switched off' },
+  { name: 'TypeSafe Jev', does: 'The intended court judge; Claude Haiku judged in its place', why: 'connection not set for the run' },
+  { name: 'Pinecone', does: 'Inherited memory and recall by meaning', why: 'its one write was refused (403)' },
+  { name: 'Ollama', does: 'A backup brain', why: 'never needed in the run' },
 ] as const;

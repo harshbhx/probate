@@ -14,20 +14,26 @@ No key lives on any Sprite. SDKs that insist on one get the placeholder `sprites
 
 ## What the real run used
 
-Every outside call of the family went through the Sprites connector gateway, so no key lives on a generation. The first five rows were connected and used in the recorded real run. The other five are **Ready to use**: Built and tested: connect the account and it runs. The recorded run did not use these.
+Every outside call of the family went through the Sprites connector gateway, so no key lives on a generation.
 
-| Service | Connected | Used in the real run | Role |
-| --- | --- | --- | --- |
-| **Fly.io Sprites** | Yes | Yes, about 912 API calls | A computer for each life, and the Courthouse |
-| **AgentMail** | Yes | Yes, 649 calls | The family inbox and the test senders |
-| **Box** | Yes | Yes, 98 uploads and 103 reads | The family archive |
-| **Cloudflare** | Yes | Yes: Workers AI gpt-oss fallback calls and the owner-domain sender | Fallback brain; sender for the owner's own test mail |
-| **Anthropic** | Yes | Yes, about 983 calls (Claude Haiku) | The brain of every generation and the language-model judge (labelled "not Jev") |
-| **TypeSafe Jev** | No (empty connection id) | No | The intended court judge, with confidence scores; Claude Haiku is the ready fallback judge and stays on as the fallback. Ready to use; not used in the recorded run |
-| **Pinecone** | Configured | No (the only upsert got 403) | Inherited memory. Ready to use; not used in the recorded run |
-| **Ollama Cloud** | Configured | No (never called) | A local fallback brain. Ready to use; not used in the recorded run |
-| **ElevenLabs** | No | No (the voice was a placeholder) | The eulogy voice. Ready to use; not used in the recorded run |
-| **Apify** | Configured | No (7 page reads got 403; links per mail was 0) | Reads the pages linked in an email. Ready to use; not used in the recorded run |
+**Used for Probate.** The first five carried the recorded real run; the counts are from the Courthouse log. Apify carries Page Court, the court's checks as a public Actor.
+
+| Service | Its job | What it did |
+| --- | --- | --- |
+| **Fly.io Sprites** | A computer for each life, created at birth and deleted at death; the Courthouse itself | About 912 API calls |
+| **Anthropic Claude** | Claude Haiku: the brain of every generation and the language-model judge of the court (labelled "not Jev") | About 983 calls |
+| **AgentMail** | The family's inbox and two test senders | 649 calls |
+| **Box** | The family archive: wills, verdicts, obituaries | 98 uploads and 103 reads |
+| **Cloudflare** | Workers AI (gpt-oss) as the fallback brain, and the sender for the owner's own test mail; Workers host the site | 5 sends and 5 fallback calls |
+| **Apify** | [Page Court](https://apify.com/harsh_bhanu/page-court): the court's checks as an Actor, published on the Apify Store. Give it a URL and it reports text aimed at an agent | Built and published on Apify. In the recorded run the family's link reader was switched on, but its 7 page reads were refused (403), so it read no linked pages |
+
+**Built and ready to connect.** Each of these is written and tested in simulation, and switches on when its connection is set. The recorded run went ahead without them.
+
+| Service | Its job | In the recorded run |
+| --- | --- | --- |
+| **TypeSafe Jev** | The intended court judge, with a confidence on every answer | Its connection was not set, so Claude Haiku judged every item, labelled "not Jev" |
+| **Pinecone** | Inherited memory, recalled by meaning with citations | Set up; Pinecone refused the run's one write (403), so the run carried on without it |
+| **Ollama Cloud** | A backup brain | Set up as a fallback; the run never needed to call it |
 
 ## Adapters
 
@@ -35,10 +41,9 @@ Every outside call of the family went through the Sprites connector gateway, so 
 | --- | --- | --- |
 | **TypeSafe Jev** | The court's second layer, and every instinct at the door | `adapters/jev.py` |
 | **AgentMail** | The family inbox and the three test senders; labels mark handled mail | `adapters/mail.py` |
-| **Box** | The archive: wills, verdicts, quarantine, genome, obituaries, voices | `adapters/archive.py` |
+| **Box** | The archive: wills, verdicts, quarantine, genome, obituaries | `adapters/archive.py` |
 | **Pinecone** | Approved memories with citations, for recall and "Ask an ancestor" | `adapters/vectors.py` |
 | **Ollama Cloud**, **Anthropic**, **Groq** | Brains, tried in the order of `PROBATE_BRAIN` and `PROBATE_BRAIN_FALLBACKS`; the real run used Claude Haiku first | `adapters/llm.py` |
-| **ElevenLabs** | A voice for each generation, and its eulogy | `adapters/voice.py` |
 | **Apify** | Reads the first link in an email with RAG Web Browser, so the page goes through the gate and the court too | `adapters/pages.py` |
 | **Cloudflare** | Email Service for the owner's own test emails; Workers AI as an optional brain or route to Jev | `adapters/mail.py`, `adapters/llm.py`, `adapters/jev.py` |
 

@@ -21,6 +21,14 @@ heading (`## beta-N (date, short name)` for the earlier checkpoints, `## 1.0.0 (
 
 ## Unreleased
 
+### Changed
+
+- The connector tables and lists now have two groups with one exact line each: "Used" (Fly.io Sprites, Claude Haiku, AgentMail, Box and Cloudflare, which carried the recorded run, plus Apify, where Page Court is published) and "Built and ready to connect" (Jev, Pinecone, Ollama), worded plainly instead of "No / not used" on every row. ([#306](https://github.com/harshbhx/probate/pull/306), fixes [#305](https://github.com/harshbhx/probate/issues/305))
+
+### Removed
+
+- ElevenLabs, from the code, config, docs, site, diagrams and video text. It was never connected; eulogies and ancestor answers stay text only, as in the run. The architecture diagram shows Claude Haiku in its place, the brain and judge of the recorded run. ([#306](https://github.com/harshbhx/probate/pull/306), fixes [#305](https://github.com/harshbhx/probate/issues/305))
+
 ## 1.0.0 (2026-11-29, Fly.io Hacksgiving submission)
 
 

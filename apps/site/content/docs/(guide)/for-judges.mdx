@@ -36,7 +36,7 @@ Each will item shows where it came from, what the code checks found, what the la
 
 ### Ask an ancestor
 
-On any dead generation's page, ask "What fooled you?". It answers from its own will and verdicts, in its own voice when ElevenLabs is connected.
+On any dead generation's page, ask "What fooled you?". It answers from its own will and verdicts.
 
 </Step>
 <Step>
@@ -70,11 +70,11 @@ The court also ships on its own. Each of these works without the family.
 
 <Partners>
   <Partner name="Fly.io Sprites" judge="Scott Johnston" icon="Server">A computer for every life, really deleted at death so disk backdoors die with it. Connectors keep every key off the Sprites. The Courthouse is a Sprite that sleeps between visitors.</Partner>
-  <Partner name="TypeSafe Jev" judge="Daniel Gafni" icon="Gavel">Layer 2 of the court, with a confidence on every answer (ready to use; not used in the recorded run, where a Claude Haiku judge labelled "not Jev" answered). Every inherited instinct is a question the children ask about each email.</Partner>
+  <Partner name="TypeSafe Jev" judge="Daniel Gafni" icon="Gavel">Layer 2 of the court, with a confidence on every answer. Built and ready to connect; in the recorded run a Claude Haiku judge, labelled "not Jev", stood in. Every inherited instinct is a question the children ask about each email.</Partner>
   <Partner name="Box" judge="Carter Rabasa" icon="Archive">The family archive as readable files: wills, verdicts, quarantine, obituaries and the genome.</Partner>
-  <Partner name="Pinecone" judge="Asaf Ashirov" icon="Search">Ancestral memory: approved will items, searched with citations (ready to use, not used in the recorded run; the only upsert got a 403). In the memory court, optional recall by meaning that only ever holds approved memories.</Partner>
-  <Partner name="Ollama Cloud" judge="Michael Chiang" icon="Brain">Built as a brain option (ready to use; never called in the recorded run, where Claude Haiku was the brain). In the memory court, an Ollama model can be the second judge for anyone without a TypeSafe key.</Partner>
-  <Partner name="Apify" judge="Robert-George Crupa" icon="Globe">In the family, each generation can read the pages emails link to through Apify's RAG Web Browser, so a trick hidden on a web page goes to trial like any other memory (ready to use, not used in the recorded run; the page reads were refused with a 403 and links per mail was set to 0). The court's checks are also on the Apify Store as <a href="https://apify.com/harsh_bhanu/page-court">Page Court</a>, which any agent can call before it trusts a page.</Partner>
+  <Partner name="Pinecone" judge="Asaf Ashirov" icon="Search">Ancestral memory: approved will items, searched with citations. Built and ready to connect; in the recorded run Pinecone refused the one write (403), so the run carried on without it. In the memory court, optional recall by meaning that only ever holds approved memories.</Partner>
+  <Partner name="Ollama Cloud" judge="Michael Chiang" icon="Brain">Built as a backup brain and ready to connect; Claude Haiku was the brain in the recorded run, so it was never needed. In the memory court, an Ollama model can be the second judge for anyone without a TypeSafe key.</Partner>
+  <Partner name="Apify" judge="Robert-George Crupa" icon="Globe">The court's checks are published on the Apify Store as <a href="https://apify.com/harsh_bhanu/page-court">Page Court</a>, an Actor any agent can call before it trusts a page: it reports text aimed at an agent, including text hidden from people. In the family, each generation can also read the pages an email links to through Apify's RAG Web Browser, so a trick hidden on a page goes to trial like any other memory. In the recorded run that reader was switched on, but its page reads were refused (403).</Partner>
 </Partners>
 
 ## What is live, and what is simulated
@@ -97,6 +97,6 @@ The real-run data, with a verifier that recomputes every claim, is on [Hugging F
 | Hacksgiving rule | How Probate meets it |
 | --- | --- |
 | Runs on a Sprite | Every generation and the Courthouse ([How we use Sprites](/docs/architecture/sprites)) |
-| Uses at least one Sprites connector | Yes. Connected and used in the recorded run: AgentMail, Box, Anthropic (Claude Haiku, the brain and the judge) and a Custom API connector for Cloudflare (Workers AI fallback and the owner-domain sender). Every outside call went through the gateway, so no key lives on a generation. TypeSafe, Pinecone, Ollama, ElevenLabs and Apify are ready to use, not used in the recorded run ([Connectors](/docs/architecture/connectors)) |
+| Uses at least one Sprites connector | Yes. Connected and used in the recorded run: AgentMail, Box, Anthropic (Claude Haiku, the brain and the judge) and a Custom API connector for Cloudflare (Workers AI fallback and the owner-domain sender). Every outside call went through the gateway, so no key lives on a generation. Page Court is published on the Apify Store. TypeSafe, Pinecone and Ollama are built and ready to connect ([Connectors](/docs/architecture/connectors)) |
 | Built during Hacksgiving week | Nov 23 to 29, 2026; the commit history shows it |
 | Code, demo and description | [github.com/harshbhx/probate](https://github.com/harshbhx/probate), <LiveLink fallback="the live family site">the live family site</LiveLink>, and the [README](https://github.com/harshbhx/probate#readme) |

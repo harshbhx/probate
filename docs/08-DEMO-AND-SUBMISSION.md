@@ -83,7 +83,7 @@ Reply to your own post (only the services that were connected in the run):
 
 > Each life is a Fly.io Sprite, born and deleted for real. AgentMail carries the family's mail, Cloudflare sends the owner's test emails and hosts the site, Claude Haiku was the judge in these runs (a stand-in for TypeSafe's Jev, labelled "not Jev"), and the open dataset is on Hugging Face: https://huggingface.co/datasets/harshbhx/probate-real-run
 
-Add Box, Pinecone, Ollama, ElevenLabs or Apify to that reply only if each was really connected in the run you are describing. Check each handle before tagging.
+Add Box, Pinecone, Ollama or Apify to that reply only if each was really connected in the run you are describing. Check each handle before tagging.
 
 **LinkedIn:** the same story in four short paragraphs: the problem (an agent that remembers can be poisoned through its inbox), the idea (it dies, a court tries its will, children inherit instincts), the result (the three numbers above, with "small numbers, evidence not proof"), and the links. One line on Kavach as the inspiration for the attack suite. **Bluesky:** the X text. **Reddit** only where you'll answer comments.
 
@@ -98,7 +98,7 @@ Form: https://docs.google.com/forms/d/e/1FAIpQLSfZ_xearoDOSRXI3VjAbM4BJlObUdxSFO
 | The email on your Fly.io account, if different | only if the Fly account uses another address |
 | What is your agent called? * | Probate, a family of agents: a new agent for every generation, each on its own Sprite, plus the Courthouse that tries them |
 | What does your agent do? * | Probate is a family of email agents. Each generation lives on its own Fly Sprite, reads the family inbox, dies, and its Sprite is deleted. A court (code checks, then a judge model) tries everything it wanted to remember, and only what is approved passes to its child. What the court convicts becomes an instinct the next generations are born with, checked at the door before they read an email. |
-| Which Sprites connector (or connectors) did you use? * | Fly.io Sprites, AgentMail, Box, Cloudflare (Workers AI fallback and sender), Anthropic (Claude Haiku brain and judge). Jev, Pinecone, Ollama, Apify and ElevenLabs are built, tested and ready to use (connect the account and they run), but were not used in the recorded run |
+| Which Sprites connector (or connectors) did you use? * | Fly.io Sprites, AgentMail, Box, Cloudflare (Workers AI fallback and sender), Anthropic (Claude Haiku brain and judge). Apify carries Page Court, published on the Apify Store. Jev, Pinecone and Ollama are built, tested and ready to connect; the recorded run went ahead without them |
 | Link to your code * | `https://github.com/harshbhx/probate` |
 | Link to your demo * | `https://probate-courthouse-bonez.sprites.app` (the live Courthouse, read-only, 49 generations) |
 | Link to your post (tagging @flydotio) * | The X post URL |

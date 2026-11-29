@@ -19,21 +19,20 @@ Printable one-page version: [`fact-sheet.pdf`](fact-sheet.pdf), made by `python 
 
 Every outside call goes through the Sprites connector gateway, so no key lives on a generation.
 
-| Used in the recorded run | Role |
+| Used | Role |
 | --- | --- |
 | Fly.io Sprites | A computer for each life, and the Courthouse |
 | AgentMail | The family inbox and the test senders |
 | Box | The family archive |
 | Cloudflare | Fallback brain; sender for the owner's own test mail |
 | Anthropic | The brain of every generation and the judge (Claude Haiku, labelled "not Jev") |
+| Apify | Page Court, the court's checks as an Actor on the Apify Store |
 
-| Ready to use, not used in the recorded run | Role |
+| Built and ready to connect | Role |
 | --- | --- |
 | TypeSafe Jev | The intended court judge, with confidence scores |
 | Pinecone | Inherited memory with citations |
-| Ollama Cloud | A local fallback brain |
-| ElevenLabs | The eulogy voice |
-| Apify | Reads the pages linked in an email |
+| Ollama Cloud | A backup brain |
 
 Details and call counts: [connectors](https://probate.dualmindlab.tech/docs/architecture/connectors).
 
