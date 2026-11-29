@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // how a spoken word is written (the same list as src/ui.tsx)
-const SAY = [[/Fly dot I O/g, "Fly.io"], [/Agent Poison/g, "AgentPoison"], [/Minja/g, "MINJA"], [/Oh-wasp/g, "OWASP"], [/A Mem Guard/g, "A-MemGuard"], [/Olaama/g, "Ollama"], [/Agent Mail/g, "AgentMail"], [/reply, not found,/g, "reply, “not found”,"], [/Kin faces/g, "Kinfaces"], [/M C P/g, "MCP"], [/Mem Zero/g, "Mem0"], [/pie P I/g, "PyPI"], [/N P M/g, "npm"]];
+const SAY = [[/Fly dot I O/g, "Fly.io"], [/Agent Poison/g, "AgentPoison"], [/Minja/g, "MINJA"], [/Oh-wasp/g, "OWASP"], [/A Mem Guard/g, "A-MemGuard"], [/Olaama/g, "Ollama"], [/Agent Mail/g, "AgentMail"], [/reply, not found,/g, "reply, “not found”,"], [/Kin faces/g, "Kinfaces"], [/M C P/g, "MCP"], [/Mem Zero/g, "Mem0"], [/pie P I/g, "PyPI"], [/N P M/g, "npm"], [/Dispozable/g, "Disposable"]];
 const src = (f) => JSON.parse(readFileSync(join(here, "..", "src", f), "utf8"));
 const script = src("script.json").scenes;
 const voice = src("voice.json");

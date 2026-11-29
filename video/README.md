@@ -1,6 +1,6 @@
 # The Probate launch video
 
-Four minutes and 49 seconds (4:49), 1920 x 1080, built in React with [Remotion](https://www.remotion.dev). Every picture is a component in `src/` drawn for this video with the site's own tokens (Night Court v3), fonts (Newsreader, Geist) and family faces (kinfaces). Each scene is a small world that a camera moves through: it pushes in on the detail being spoken about and travels to the next thing. The film never cuts: every scene change is one camera move or one shape, chosen for what it means. The narration is one file, spoken by a cast of four voices, and the camera, pictures, captions and sound are all cued to it.
+Four minutes and 48 seconds (4:48), 1920 x 1080, built in React with [Remotion](https://www.remotion.dev). Every picture is a component in `src/` drawn for this video with the site's own tokens (Night Court v3), fonts (Newsreader, Geist) and family faces (kinfaces). Each scene is a small world that a camera moves through: it pushes in on the detail being spoken about and travels to the next thing. The film never cuts: every scene change is one camera move or one shape, chosen for what it means. The narration is one file, spoken by a cast of four voices, and the camera, pictures, captions and sound are all cued to it.
 
 This folder is not an npm workspace: it has its own `npm install`, so the sites' lockfile and CI do not carry Remotion.
 
@@ -38,7 +38,7 @@ The script asks Sarvam for one narration line at a time and records how long eac
 
 Every line is brought to the same loudness before it is joined, so the voices sit evenly. `SARVAM_MODEL` and `SARVAM_PACE` override `src/script.json` (`bulbul:v4-flash`).
 
-Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A Mem Guard", "Olaama" for Ollama, which the voice otherwise reads as "Olia", "Kin faces", "M C P", "Mem Zero", "pie P I", "N P M"); the captions, in the film and in `video-captions/`, show them as written (`SAY` in `src/ui.tsx` and `scripts/captions.mjs`). A scene can set its own `"pace"` if one ever needs it.
+Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A Mem Guard", "Olaama" for Ollama, which the voice otherwise reads as "Olia", "Kin faces", "M C P", "Mem Zero", "pie P I", "N P M", "Dispozable"); the captions, in the film and in `video-captions/`, show them as written (`SAY` in `src/ui.tsx` and `scripts/captions.mjs`). A scene can set its own `"pace"` if one ever needs it.
 
 ## The sound
 

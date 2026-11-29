@@ -21,6 +21,10 @@ heading (`## beta-N (date, short name)` for the earlier checkpoints, `## 1.0.0 (
 
 ## Unreleased
 
+### Fixed
+
+- The film's closing line is heard as "disposable", not "discoverable": it is spelled for the ear and re-recorded (4:48). ([#310](https://github.com/harshbhx/probate/pull/310), fixes [#309](https://github.com/harshbhx/probate/issues/309))
+
 ### Changed
 
 - The launch film's final cut: 4:49, 15 scenes, in four voices with their own roles (Harsh in the first person, the court, the chronicler, the guide), at a calmer pace. New scenes: Try it yourself (the live Courthouse on v1.0.0, the recorded session of visitor life 53, Ask an ancestor) and It's all open; Page Court and the memory court in depth; instincts tested on harmless look-alikes; the fourth line, 17 of 22. The red-team scene no longer names the attacks that got through. Every number was checked against the dataset by the laptop session first. ([#308](https://github.com/harshbhx/probate/pull/308), fixes [#307](https://github.com/harshbhx/probate/issues/307))
