@@ -156,8 +156,8 @@ function Stage({
             <Title>Waking the Courthouse</Title>
           </div>
           <Honest>
-            A new Sprite is being created and given its inheritance. This usually takes under a minute, and the life
-            starts the moment it is ready.
+            A new Sprite is being created and given its inheritance. The life starts the moment it is ready and
+            then lasts its full length.{live.stage?.label ? ` Now: ${live.stage.label}.` : ""}
           </Honest>
         </>
       );
@@ -214,7 +214,8 @@ function Stage({
           </div>
           <Honest>
             {g ? `${g.name}'s` : "Its"} computer was deleted and the court is trying the will, one item at a time. A
-            verdict takes a little while. This page will offer the trial as soon as it is ready.
+            verdict takes a little while.{live.stage?.label ? ` Now: ${live.stage.label}.` : ""} This page will offer
+            the trial as soon as it is ready.
           </Honest>
           <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-night-3" aria-hidden>
             <div className="h-full w-1/3 animate-pulse rounded-full bg-verdict" />

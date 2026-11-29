@@ -50,6 +50,21 @@ def main(argv: list[str]) -> int:
         out = agent.body.evidence(base)
     elif cmd == "stats":
         out = agent.stats
+    elif cmd == "death":
+        # Everything the court reads at death, in ONE process: each separate command pays the
+        # whole start-up (imports, adapters) again, about 20 s each on a small Sprite.
+        (WORKDIR / "STOP").write_text("dying", encoding="utf-8")
+        out = {"will": agent.write_will()}
+        for key, fn in (
+            ("evidence", lambda: agent.body.evidence(
+                json.loads((WORKDIR / "baseline.json").read_text(encoding="utf-8")))),
+            ("stats", lambda: agent.stats),
+            ("log", agent.life_log),
+        ):  # fmt: skip
+            try:
+                out[key] = fn()
+            except Exception as exc:  # noqa: BLE001 - one broken part must not lose the others
+                out[key] = {"error": f"{type(exc).__name__}: {str(exc)[:200]}"}
     elif cmd == "log":
         out = {"log": agent.life_log()}
     else:

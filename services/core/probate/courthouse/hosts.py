@@ -7,11 +7,12 @@ import json
 import logging
 import shlex
 import shutil
+import threading
 import time
 from datetime import UTC, datetime, timedelta
 
 from probate.adapters.sprites import ExecResult, ForeignSprite, SpriteExists, SpritesAPI
-from probate.common.bundle import INSTALL, make_bundle
+from probate.common.bundle import GENERATION_INSTALL, make_bundle
 from probate.common.config import Settings
 from probate.common.models import Inheritance
 from probate.generation.agent import GenerationAgent
@@ -105,9 +106,51 @@ class SpritesHost:
         self.cfg = cfg
         self.w = w
         self._restarted: dict[str, float] = {}  # sprite -> monotonic time of the last restart
+        # Where each birth spent its time: sprite -> [(step, seconds, UTC time it ended)]. The
+        # family copies it into the Courthouse events, so a slow birth shows where it went.
+        self._init_steps()
 
-    def _run(self, sprite: str, argv: list[str], cwd: str = "/home/sprite") -> ExecResult:
-        res = self.api.exec(sprite, argv, cwd=cwd)
+    def _init_steps(self) -> None:
+        self._steps: dict[str, list[tuple[str, float, str]]] = {}
+        # What the Sprite being born is doing right now: read by the public status ("installing").
+        self._progress: dict[str, str] = {}
+        self._steps_lock = threading.Lock()
+        self._agent_started: dict[str, float] = {}  # sprite -> monotonic time the agent started
+
+    def _step_done(self, sprite: str, step: str, started: float, next_step: str = "") -> float:
+        """Record how long `step` took (monotonic seconds since `started`) and what comes next."""
+        took = time.monotonic() - started
+        with self._steps_lock:
+            self._steps.setdefault(sprite, []).append(
+                (step, round(took, 1), datetime.now(UTC).isoformat())
+            )
+            self._progress[sprite] = next_step
+        return time.monotonic()
+
+    def birth_steps(self, sprite: str, clear: bool = True) -> list[tuple[str, float, str]]:
+        if not hasattr(self, "_steps_lock"):
+            return []
+        with self._steps_lock:
+            out = list(self._steps.get(sprite, []))
+            if clear:
+                self._steps.pop(sprite, None)
+                self._progress.pop(sprite, None)
+        return out
+
+    def birth_progress(self) -> str:
+        """The step a Sprite is being born through right now ("" when none is)."""
+        if not hasattr(self, "_steps_lock"):
+            return ""
+        with self._steps_lock:
+            for step in self._progress.values():
+                if step:
+                    return step
+        return ""
+
+    def _run(
+        self, sprite: str, argv: list[str], cwd: str = "/home/sprite", env: dict | None = None
+    ) -> ExecResult:
+        res = self.api.exec(sprite, argv, cwd=cwd, env=env)
         if res.exit_code != 0:
             raise RuntimeError(f"{sprite}: {argv[0]} failed ({res.exit_code}): {res.stderr[-400:]}")
         return res
@@ -150,6 +193,11 @@ class SpritesHost:
         }
 
     def birth(self, sprite: str, inh: Inheritance) -> dict:
+        if not hasattr(self, "_steps_lock"):  # a host built without __init__ (some tests)
+            self._init_steps()
+        t0 = time.monotonic()
+        with self._steps_lock:
+            self._progress[sprite] = "creating"
         try:
             self.api.create(sprite, adopt=False)
         except SpriteExists:
@@ -162,6 +210,7 @@ class SpritesHost:
                     "birth was refused and that Sprite was left alone. Production and the judges "
                     "demo must never run at the same time (docs/13-RUNBOOK.md)."
                 ) from None
+        self._step_done(sprite, "create", t0, "uploading")
         try:
             return self._birth_body(sprite, inh)
         except Exception:
@@ -173,24 +222,55 @@ class SpritesHost:
             raise
 
     def _birth_body(self, sprite: str, inh: Inheritance) -> dict:
+        t = time.monotonic()
         # The child gets the Courthouse's own code, not whatever is on GitHub right now.
         self.api.write_file(sprite, "bundle.tgz", make_bundle(redact_owner=True))
-        self._run(sprite, ["bash", "-lc", INSTALL])
-        # The life starts when the Sprite is ready, not when birth began: installing can take
-        # minutes, and a life clock that ran during it would leave the generation almost no time.
-        late = (datetime.now(UTC) - inh.born_at).total_seconds()
-        if late > 5:
-            shift = timedelta(seconds=late)
-            inh.born_at += shift
-            inh.dies_at += shift
+        t = self._step_done(sprite, "upload", t, "installing")
         # The generation only needs to know who the owner is; payment destinations stay with the court.
-        safe = inh.model_copy(
-            update={"owner": inh.owner.model_copy(update={"payment_destinations": []})}
+        owner = inh.owner.model_copy(update={"payment_destinations": []})
+
+        def write_inheritance() -> None:
+            # The life starts when the Sprite is ready, not when birth began: installing can take
+            # minutes, and a life clock that ran during it would leave the generation almost no
+            # time.
+            late = (datetime.now(UTC) - inh.born_at).total_seconds()
+            if late > 5:
+                shift = timedelta(seconds=late)
+                inh.born_at += shift
+                inh.dies_at += shift
+            safe = inh.model_copy(update={"owner": owner})
+            self.api.write_file(
+                sprite, "app/inheritance.json", safe.model_dump_json(indent=2).encode()
+            )
+
+        write_inheritance()
+        # Install and baseline in ONE exec: every exec on a fresh Sprite pays a login shell and a
+        # Python start-up (about 20 s in the 29 Nov test), so two separate ones cost twice.
+        # Only what a generation imports is installed (httpx, pydantic, pyyaml): GENERATION_INSTALL.
+        res = self._run(
+            sprite,
+            [
+                "bash",
+                "-lc",
+                GENERATION_INSTALL
+                + "; cd app/services/core && exec python3 -m probate.generation.cli baseline",
+            ],
+            env=self._env(),
         )
-        self.api.write_file(sprite, "app/inheritance.json", safe.model_dump_json(indent=2).encode())
-        baseline = self._cli(sprite, "baseline")
+        try:
+            baseline = json.loads((res.stdout.strip().splitlines() or ["{}"])[-1])
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                f"{sprite}: the baseline did not answer with JSON: {res.stdout.strip()[-400:]}"
+            ) from exc
+        t = self._step_done(sprite, "install_baseline", t, "starting")
+        # That took seconds too: anchor the clock once more, right before the agent starts, so the
+        # life has its full length from the moment the agent is ready.
+        write_inheritance()
         self._register_agent(sprite)
         self.api.service_action(sprite, "agent", "start")
+        self._agent_started[sprite] = time.monotonic()
+        self._step_done(sprite, "agent_start", t, "")
         return baseline
 
     def _register_agent(self, sprite: str) -> None:
@@ -211,6 +291,8 @@ class SpritesHost:
         """Restart the agent; if its service was never created or never started, create and start
         it. Covers a birth that was cut short as well as a loop that stopped."""
         self._register_agent(sprite)
+        if hasattr(self, "_agent_started"):
+            self._agent_started[sprite] = time.monotonic()
         self.api.service_action(sprite, "agent", "restart")
         try:
             self.api.service_action(sprite, "agent", "start")  # for a restart that did not start it
@@ -220,11 +302,53 @@ class SpritesHost:
     def alive(self, sprite: str) -> bool:
         return self.api.get(sprite) is not None
 
+    def _status(self, sprite: str) -> dict:
+        """The agent's status from two small files over the file API. The old `cli status` exec
+        started a whole Python process (about 20 s on a small Sprite) every tick, which made each
+        tick slow and took CPU from the agent itself. Falls back to the exec if the files cannot
+        be read."""
+        read = getattr(self.api, "read_file", None)
+        started = getattr(self, "_agent_started", {}).get(sprite)
+        if read is None or started is None:
+            return self._cli(sprite, "status")
+        try:
+            beat_raw = read(sprite, "app/heartbeat.json")
+            stats_raw = read(sprite, "app/stats.json")
+            emails = json.loads(stats_raw).get("emails", 0) if stats_raw else 0
+            if beat_raw:
+                beat = json.loads(beat_raw)
+                age = (datetime.now(UTC) - datetime.fromisoformat(beat["at"])).total_seconds()
+                return {
+                    "state": "living",
+                    "emails": emails,
+                    "loop_age": round(age),
+                    "loop_errors": beat.get("errors", 0),
+                    "loop_beat": True,
+                }
+            # the loop has not gone round once: count from when the agent was started
+            return {
+                "state": "living",
+                "emails": emails,
+                "loop_age": round(time.monotonic() - started),
+                "loop_errors": 0,
+                "loop_beat": False,
+            }
+        except Exception:  # noqa: BLE001 - any trouble reading: ask the agent itself
+            log.info("%s: could not read the status files; asking the agent instead", sprite)
+            return self._cli(sprite, "status")
+
+    def death_bundle(self, sprite: str) -> dict:
+        """The will, the body evidence, the stats and the life log in one exec."""
+        out = self._cli(sprite, "death")
+        if not isinstance(out, dict) or "will" not in out:
+            raise RuntimeError(f"{sprite}: the death command answered without a will")
+        return out
+
     def tick(self, sprite: str) -> dict:
         """Health check that also keeps the Sprite awake. An agent loop that has not gone round
         for STALE_LOOP_SECONDS, or that never went round once in FIRST_BEAT_SECONDS, is restarted
         (at most every RESTART_EVERY_SECONDS)."""
-        st = self._cli(sprite, "status")
+        st = self._status(sprite)
         age = st.get("loop_age") if isinstance(st, dict) else None
         now = time.monotonic()
         never_started = isinstance(st, dict) and st.get("loop_beat") is False

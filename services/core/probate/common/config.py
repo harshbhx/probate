@@ -184,6 +184,18 @@ class Settings:
     demo_hard_timeout_extra: int = field(
         default_factory=lambda: int(_env("PROBATE_DEMO_HARD_TIMEOUT_EXTRA_SECONDS", "240"))
     )
+    # A trial that is still running is allowed this long after the life ended (the hard timeout is
+    # measured from the end of the life and extends while a trial makes progress, up to this cap).
+    demo_trial_cap_seconds: int = field(
+        default_factory=lambda: int(_env("PROBATE_DEMO_TRIAL_CAP_SECONDS", "360"))
+    )
+    # What the Judges page tells a judge to expect (honest estimates, not limits).
+    demo_birth_expected_seconds: int = field(
+        default_factory=lambda: int(_env("PROBATE_DEMO_BIRTH_EXPECTED_SECONDS", "75"))
+    )
+    demo_trial_expected_seconds: int = field(
+        default_factory=lambda: int(_env("PROBATE_DEMO_TRIAL_EXPECTED_SECONDS", "150"))
+    )
     # A real birth spends time creating the Sprite and installing code before the life starts.
     demo_birth_allowance: int = field(
         default_factory=lambda: int(_env("PROBATE_DEMO_BIRTH_ALLOWANCE_SECONDS", "120"))
