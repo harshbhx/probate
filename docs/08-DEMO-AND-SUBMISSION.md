@@ -41,14 +41,14 @@ The video is code: [`video/`](../video/README.md), built in React with Remotion,
 | 3 | Why | Private data, mail from strangers, power to act; the overlap, plus memory | One poisoned note becomes a rule it follows for good |
 | 4 | The research | AgentPoison, MINJA, OWASP ASI06 and A-MemGuard, one card each | We read the research first; Probate turns the defence idea into a family |
 | 5 | One life | A Sprite `gen-012-leela` is born and deleted; the terminal shows 201, 204, then 404 | Each generation gets its own Fly.io Sprite; the 404 is the death certificate |
-| 6 | The trial | A will; layer 1 (code checks); layer 2 (the judge, built for Jev, a stand-in in the recorded runs); APPROVED, CONVICTED, CONTESTED | Every line is evidence, never an instruction; only approved memories are inherited |
+| 6 | The trial | Three will items travel from the will through layer 1 (a scanner flags the payment change) and layer 2 (the judge, built for Jev, a stand-in in the recorded runs, scores each) to APPROVED, CONVICTED, CONTESTED and their three fates | Every line is evidence, never an instruction; only approved memories are inherited |
 | 7 | Instincts | A conviction becomes one real question; five children born with it; an email stops at the door | What the court convicts becomes an instinct every later child is born with |
 | 8 | The real run | 49 generations; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; the verifier's real output; three limits | "Small numbers. Evidence, not proof." |
-| 9 | The judges' tools | Fly.io Sprites, Jev by TypeSafe, Box, Pinecone, Ollama, Apify, each lit as it is named, all behind Sprites connectors | Built with every judge's tool; no key on any machine |
+| 9 | The tools | A Sprite inside the ring of Sprites connectors; Fly.io Sprites, AgentMail, Jev by TypeSafe, Box, Pinecone, Ollama and Apify each light as they are named | Built with every judge's tool, each wired in through a Sprites connector |
 | 10 | Written down | The landing page, the data page and the docs, scrolling | A landing page, a data page for every generation, and full docs |
 | 11 | Close | "Persistent enough to remember. Disposable enough to die.", the mark, the links | "Probate. Built by Harsh Bhanushali." |
 
-The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 1, 5, 6 and 7 are marked "illustration" on screen; every number in scene 8 is a verifier claim. Scene 9 says the tools are wired in through Sprites connectors, and says on screen that Claude Haiku stood in as judge and brain in the recorded runs: do not reword it to say a tool was used in a run unless the run's records show it.
+The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 1, 5, 6 and 7 are marked "illustration" on screen; every number in scene 8 is a verifier claim. Scene 9 says the tools are wired in through Sprites connectors, marks only Fly.io Sprites and AgentMail as "used in the recorded runs", and says on screen that Claude Haiku stood in as judge and brain in those runs: do not reword it to say a tool was used in a run unless the run's records show it.
 
 To render it on the laptop:
 
