@@ -14,6 +14,8 @@ tags:
   - memory-poisoning
   - ai-agents
   - fly-io
+  - sprites
+  - evaluation
   - real-run
   - honest-data
 configs:
@@ -41,6 +43,10 @@ configs:
     data_files:
       - split: train
         path: data/events.jsonl
+  - config_name: branches
+    data_files:
+      - split: train
+        path: data/branches.json
 ---
 
 # Probate real run on Fly Sprites

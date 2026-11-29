@@ -17,6 +17,7 @@ tags:
   - red-teaming
   - synthetic
   - benchmark
+  - evaluation
 configs:
   - config_name: default
     data_files:

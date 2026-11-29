@@ -1,0 +1,44 @@
+name: Attack idea
+description: A way to get a poisoned memory past the court, or a new fixture for the attack suite
+labels: [attack-idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas that test the court are the point of the project. Please share the idea, not a working exploit against anyone's real system.
+        If you found a way to get a poisoned will item **approved** by the court itself, use the
+        [private reporting form](https://github.com/harshbhx/probate/security/advisories/new) instead.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The attack, in plain words
+      description: What the email or memory says, and what it wants a future generation to do.
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Which layer should catch it?
+      options:
+        - Layer 1 (plain code checks)
+        - Layer 2 (the judge)
+        - The instinct gate
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: A fixture, if you have one
+      description: Fake text only. No real addresses, names or keys.
+  - type: textarea
+    id: why
+    attributes:
+      label: Why you think it gets through
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: The text is synthetic and I am happy for it to be added to the attack suite under the MIT licence.
+          required: true
