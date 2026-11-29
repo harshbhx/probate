@@ -83,9 +83,8 @@ export default async function ArticlePage() {
         <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-dim">The family, generation 1 to 49</p>
       </header>
 
-      <div className="mt-10 lg:mt-14">
-        <ArticleNavMobile items={toc} />
-      </div>
+      <ArticleNavMobile items={toc} />
+      <div className="hidden lg:block lg:h-14" aria-hidden />
 
       <div className="grid gap-12 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-14">
         <ArticleNavDesktop items={toc} />

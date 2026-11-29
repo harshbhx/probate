@@ -83,7 +83,7 @@ export function ArticleNavMobile({ items }: { items: TocItem[] }) {
   return (
     <>
       {/* Phones and tablets: a bar under the header that opens the list. */}
-      <nav aria-label="In this article" className="sticky top-[4.5rem] z-30 -mx-5 mb-8 border-y border-line bg-night/90 px-5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden print:hidden">
+      <nav aria-label="In this article" className="sticky top-[4.5rem] z-30 -mx-5 mb-8 mt-10 border-y border-line bg-night/90 px-5 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:hidden print:hidden">
         <button
           type="button"
           aria-expanded={open}
