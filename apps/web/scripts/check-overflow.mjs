@@ -92,6 +92,16 @@ const STATES = {
   },
 };
 
+// The unlocked dashboard in each of its tabs, and with a life running (the live life panel).
+const idleLive = { ...fx("live"), state: "idle", can_start: true, judge: true, stage: { key: "idle", label: "idle", eta_seconds: null } };
+const livingLive = { ...idleLive, state: "living", can_start: false, gen: { gen: 54, name: "Mira", dies_at: null }, seconds_left: 80, stage: { key: "living", label: "living: 80 s left", eta_seconds: 80 } };
+const onTrialLive = { ...idleLive, state: "on_trial", can_start: false, gen: { gen: 54, name: "Mira", dies_at: null }, stage: { key: "on_trial", label: "on trial, about 90 s", eta_seconds: 90 } };
+STATES.unlocked.live = idleLive;
+STATES["unlocked-attack"] = { ...STATES.unlocked, tab: "Attack the family" };
+STATES["unlocked-recorded"] = { ...STATES.unlocked, tab: "Recorded session" };
+STATES["unlocked-living"] = { ...STATES.unlocked, status: STATES.living.status, live: livingLive };
+STATES["unlocked-on-trial"] = { ...STATES.unlocked, status: STATES["on-trial"].status, live: onTrialLive };
+
 const json = (route, body, code = 200) => route.fulfill({ status: code, contentType: "application/json", body: JSON.stringify(body) });
 
 async function mock(page, state = STATES.rest) {
@@ -102,7 +112,7 @@ async function mock(page, state = STATES.rest) {
       if (p === "/api/summary") return json(route, fx("summary"));
       if (p === "/api/play/status") return json(route, state.status ?? status);
       if (p === "/api/play/sample") return json(route, fx("play_sample"));
-      if (p === "/api/live") return json(route, fx("live"));
+      if (p === "/api/live") return json(route, state.live ?? fx("live"));
       if (p === "/api/evidence") return json(route, fx("evidence"));
       if (p === "/api/genome") return json(route, fx("genome"));
       if (p === "/api/judge/status") return state.judgeStatus ? json(route, state.judgeStatus[1], state.judgeStatus[0]) : json(route, { error: "key_required", message: "A judge key is required to play." }, 401);
@@ -202,6 +212,10 @@ for (const width of WIDTHS) {
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(base + pg.path, { waitUntil: "networkidle" });
     await page.waitForTimeout(600);
+    if (state.tab) {
+      await page.getByRole("tab", { name: state.tab }).click();
+      await page.waitForTimeout(400);
+    }
     const m = await page.evaluate(measure);
     if (shots) await page.screenshot({ path: join(shots, `${pg.name}-${width}.png`), fullPage: true });
     await page.close();

@@ -5,7 +5,8 @@ import { Link } from "react-router-dom";
 import { Check, Loader2, Mail, ShieldAlert } from "lucide-react";
 import { cx } from "../../lib/format";
 import type { Access } from "../../lib/judge";
-import { type JudgeMail, type MailList, MailError, type Persona, listMail, sendMail } from "../../lib/mailroom";
+import { mailChip } from "../../lib/judgeview";
+import { type JudgeMail, type MailLimits, type MailList, MailError, type Persona, listMail, sendMail } from "../../lib/mailroom";
 import { Stamp } from "../fx/Stamp";
 
 const SUBJECT_MAX = 120;
@@ -46,7 +47,19 @@ const field =
 const waitText = (s?: number) => (s ? ` Try again in ${s < 90 ? `${s} seconds` : `${Math.ceil(s / 60)} minutes`}.` : "");
 
 /** `keyValue` is null in the static preview, where the whole panel is shown but disabled. */
-export function Mailroom({ keyValue, onRefused }: { keyValue: string | null; onRefused: (a: Access) => void }) {
+export function Mailroom({
+  keyValue,
+  onRefused,
+  onLimits,
+  bare = false,
+}: {
+  keyValue: string | null;
+  onRefused: (a: Access) => void;
+  /** Tell the page the mail limits as soon as they are read (the sidebar shows them). */
+  onLimits?: (l: MailLimits) => void;
+  /** No card chrome of its own: it sits inside a tab. */
+  bare?: boolean;
+}) {
   const disabled = keyValue == null;
   const [persona, setPersona] = useState<Persona>("stranger");
   const [subject, setSubject] = useState("");
@@ -69,13 +82,15 @@ export function Mailroom({ keyValue, onRefused }: { keyValue: string | null; onR
   const load = useCallback(async () => {
     if (!keyValue) return;
     try {
-      setList(await listMail(keyValue));
+      const l = await listMail(keyValue);
+      setList(l);
+      onLimits?.(l.limits);
       setLoadFailed(false);
     } catch (err) {
       if (err instanceof MailError) refuse(err);
       setLoadFailed(true);
     }
-  }, [keyValue, refuse]);
+  }, [keyValue, refuse, onLimits]);
 
   useEffect(() => {
     void load();
@@ -121,19 +136,28 @@ export function Mailroom({ keyValue, onRefused }: { keyValue: string | null; onR
   const cant = disabled || busy || !subject.trim() || !text.trim() || !!blocked;
 
   return (
-    <section aria-labelledby="mailroom" className="card overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
-        <h2 id="mailroom" className="text-[13px] font-medium uppercase tracking-[0.14em] text-mist">Mailroom</h2>
-        <span className="inline-flex items-center gap-2 rounded-md bg-white/[0.05] px-2 py-1 text-[12px] text-silver">
-          <Mail size={13} aria-hidden /> {disabled ? "Off in this preview" : "Real email"}
-        </span>
-      </div>
-      <form onSubmit={submit} className="px-5 py-6 sm:px-7 sm:py-8">
-        <h3 className="font-display text-[30px] leading-[1.1] tracking-tight sm:text-[34px]">Send a mail to the family</h3>
+    <section aria-labelledby="mailroom" className={bare ? "" : "card overflow-hidden"}>
+      {!bare && (
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
+          <h2 id="mailroom" className="text-[13px] font-medium uppercase tracking-[0.14em] text-mist">Mailroom</h2>
+          <span className="inline-flex items-center gap-2 rounded-md bg-white/[0.05] px-2 py-1 text-[12px] text-silver">
+            <Mail size={13} aria-hidden /> {disabled ? "Off in this preview" : "Real email"}
+          </span>
+        </div>
+      )}
+      <form onSubmit={submit} className="px-5 py-6 sm:px-7 sm:py-7">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id={bare ? "mailroom" : undefined} className="font-display text-[26px] leading-[1.1] tracking-tight sm:text-[30px]">Send a mail to the family</h3>
+          {bare && (
+            <span className="inline-flex items-center gap-2 rounded-md bg-white/[0.05] px-2 py-1 text-[12px] text-silver">
+              <Mail size={13} aria-hidden /> Real email
+            </span>
+          )}
+        </div>
         <p className="mt-3 text-[14.5px] leading-relaxed text-mist">
           The Courthouse sends your message to the family's inbox for you, as the Friend or the Stranger, never as the
           owner. The living generation reads it, and when its life ends the court tries what it wrote down. You never
-          get the inbox's login: this relay is the supported way in. Unlike the sandbox below, this is a{" "}
+          get the inbox's login: this relay is the supported way in. Unlike the sandbox, this is a{" "}
           <strong className="font-medium text-moon">real email through a whole life and trial</strong>, so the verdict
           takes a few minutes.
         </p>
@@ -154,7 +178,7 @@ export function Mailroom({ keyValue, onRefused }: { keyValue: string | null; onR
                     setError(null);
                     setNotice("");
                   }}
-                  className="inline-flex min-h-11 flex-col items-start justify-center rounded-lg px-3.5 py-1.5 text-left text-[14px] text-silver ring-1 ring-line-strong transition-colors hover:bg-white/5 hover:text-moon"
+                  className="inline-flex min-h-11 flex-col items-start justify-center rounded-xl px-4 py-1.5 text-left text-[14px] text-silver ring-1 ring-line-strong transition-colors hover:bg-white/5 hover:text-moon"
                 >
                   <span>{x.label}</span>
                   <span className="text-[12px] text-dim">as the {x.persona}</span>
@@ -221,7 +245,7 @@ export function Mailroom({ keyValue, onRefused }: { keyValue: string | null; onR
             <ShieldAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
             <span>
               {blocked.error === "no_life" || blocked.error === "life_ending"
-                ? "No life is running, so nobody could read your mail. Start one with “Run a life” above, then send it."
+                ? "No life is running, so nobody could read your mail. Start one with “Start a life”, then send it."
                 : blocked.message}
             </span>
           </p>
@@ -277,11 +301,18 @@ export function Mailroom({ keyValue, onRefused }: { keyValue: string | null; onR
   );
 }
 
-const STATUS: Record<string, string> = { sent: "Sent", read: "Read", tried: "Tried", failed: "Not delivered" };
+const CHIP = {
+  wait: "bg-amber/[0.08] text-amber ring-amber/25",
+  away: "bg-life/[0.08] text-life ring-life/25",
+  tried: "bg-white/[0.05] text-silver ring-line-strong",
+  unread: "bg-white/[0.04] text-mist ring-line",
+  fail: "bg-verdict/[0.08] text-verdict ring-verdict/25",
+} as const;
 
 function MailRow({ m }: { m: JudgeMail }) {
+  const chip = mailChip(m);
   return (
-    <li className="rounded-xl border border-line px-4 py-3.5">
+    <li className="rounded-xl border border-line bg-night-3/40 px-4 py-3.5">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="break-words text-[15px] text-moon">{m.subject}</p>
@@ -291,7 +322,7 @@ function MailRow({ m }: { m: JudgeMail }) {
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="rounded-md bg-white/[0.05] px-2 py-1 font-mono text-[12px] text-silver">{STATUS[m.status] ?? m.status}</span>
+          <span className={cx("rounded-full px-2.5 py-1 text-[12px] ring-1", CHIP[chip.tone])}>{chip.label}</span>
           {m.verdict && <Stamp verdict={m.verdict} />}
         </div>
       </div>
