@@ -62,7 +62,7 @@ version: 0.1.0
 # Explore Probate
 
 Probate is a personal email agent that lives one generation at a time, each on its own Fly.io Sprite. When a
-generation dies, a court (plain code checks, then TypeSafe Jev) tries everything it wanted to remember; only
+generation dies, a court (plain code checks, then a judge: TypeSafe Jev when connected, a Claude Haiku language-model judge, labelled "not Jev", in the recorded run) tries everything it wanted to remember; only
 approved items pass to its child, and every trick it catches becomes an instinct later generations are born with.
 
 ## When to use this skill

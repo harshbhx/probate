@@ -8,7 +8,7 @@ import { box, Browser, Head, Stage } from "../ui";
 
 const PAGES = [
   { x: 210, src: "shots/landing.jpg", url: "probate.dualmindlab.tech", name: "The landing page", sub: "What it is, shown with real court output." },
-  { x: 1810, src: "shots/data.jpg", url: "probate.dualmindlab.tech/data", name: "The data page", sub: "All 49 generations, drawn from the dataset." },
+  { x: 1810, src: "shots/data.jpg", url: "probate.dualmindlab.tech/data", name: "The data page", sub: "All 49 generations (48 lived; generation 42 was never born), drawn from the dataset." },
   { x: 3410, src: "shots/docs.jpg", url: "probate.dualmindlab.tech/docs/for-judges", name: "The docs", sub: "The court, the threat model, the limits, a guide for judges." },
 ];
 

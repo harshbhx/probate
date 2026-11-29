@@ -73,7 +73,7 @@
    "id": "run",
    "min": 20,
    "vo": [
-    "So I ran it for real. Forty-nine generations lived and died on Sprites.",
+    "So I ran it for real. Forty-nine generations, forty-eight lived. Number forty-two was never born.",
     "Then I forked the family. Learning off: zero of twelve hard attacks turned away.",
     "Learning from nothing: five.",
     "Inheriting a learned line: ten.",
@@ -85,14 +85,14 @@
    "id": "tools",
    "min": 18,
    "vo": [
-    "I built Probate with every judge's tool, each wired in through a Sprites connector.",
+    "Every outside call went through the Sprites connector gateway, so no key lives on a generation. Five services were connected and used in the recorded run.",
     "Fly dot I O Sprites: a computer for every life.",
     "Agent Mail: the family's real inbox.",
-    "Jev, from TypeSafe: the judge's seat.",
     "Box: the family archive.",
-    "Pinecone: ancestral memory.",
-    "Olaama: the brain.",
-    "And Apify, to read the pages emails link to."
+    "Cloudflare: the Workers A I fallback, and the sender for my own test mail.",
+    "Anthropic: Claude Haiku, the brain and the judge.",
+    "Jev and Pinecone are written and tested in simulation, not connected in the recorded run.",
+    "So are Olaama and Apify: they are built, and they are not in the real run."
    ]
   },
   {

@@ -256,13 +256,15 @@ function Hero() {
 
 const PARTS = [
   { name: 'Fly.io Sprites', role: 'a computer for each life' },
-  { name: 'Ollama Cloud', role: 'the brain' },
+  { name: 'Anthropic (Claude Haiku)', role: 'the brain and the language-model judge, in the real run' },
   { name: 'Jev by TypeSafe', role: 'the judge (simulated stand-in; not Jev in the real run: a language-model judge, Claude Haiku)' },
   { name: 'AgentMail', role: 'each inbox' },
+  { name: 'Cloudflare', role: 'Workers AI fallback and the owner-domain sender' },
+  { name: 'Ollama Cloud', role: 'an alternative brain (tested in simulation; never called in the real run)' },
   { name: 'Box', role: 'the archive' },
-  { name: 'Pinecone', role: 'inherited memory' },
-  { name: 'ElevenLabs', role: 'the eulogy' },
-  { name: 'Apify', role: 'reads linked pages' },
+  { name: 'Pinecone', role: 'inherited memory (tested in simulation; not connected in the real run)' },
+  { name: 'ElevenLabs', role: 'the eulogy voice (tested in simulation; not connected in the real run)' },
+  { name: 'Apify', role: 'reads linked pages (tested in simulation; real reads were refused, 403)' },
 ];
 
 function BuiltOn() {

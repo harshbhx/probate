@@ -359,11 +359,10 @@ function HowItWorks({ summary }: { summary: Summary }) {
 
 const PARTS = [
   { name: "Fly.io Sprites", role: "a computer for each life" },
-  { name: "Claude Haiku", role: "the judge in the real run (Jev is supported, not used)" },
+  { name: "Claude Haiku (Anthropic)", role: "the brain and the language-model judge in the real run (not Jev)" },
   { name: "AgentMail", role: "each generation's inbox" },
   { name: "Box", role: "the family archive" },
-  { name: "Pinecone", role: "inherited memory" },
-  { name: "ElevenLabs", role: "the eulogy" },
+  { name: "Cloudflare", role: "Workers AI fallback and the owner-domain sender" },
 ];
 
 function BuiltOn() {
