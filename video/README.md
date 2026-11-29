@@ -1,6 +1,6 @@
 # The Probate launch video
 
-Just under three minutes, 1920 x 1080, built in React with [Remotion](https://www.remotion.dev). Every picture is a component in `src/` drawn for this video with the site's own tokens (Night Court v3), fonts (Newsreader, Geist) and family faces (kinfaces). Each scene is a small world that a camera moves through: it pushes in on the detail being spoken about and travels to the next thing. The film never cuts: every scene change is one camera move or one shape, chosen for what it means. The narration is one file, and the camera, pictures, captions and sound are all cued to it.
+A little over three minutes (3:06), 1920 x 1080, built in React with [Remotion](https://www.remotion.dev). Every picture is a component in `src/` drawn for this video with the site's own tokens (Night Court v3), fonts (Newsreader, Geist) and family faces (kinfaces). Each scene is a small world that a camera moves through: it pushes in on the detail being spoken about and travels to the next thing. The film never cuts: every scene change is one camera move or one shape, chosen for what it means. The narration is one file, and the camera, pictures, captions and sound are all cued to it.
 
 This folder is not an npm workspace: it has its own `npm install`, so the sites' lockfile and CI do not carry Remotion.
 
@@ -41,12 +41,12 @@ Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A
 | --- | --- | --- | --- |
 | 1 | Hook | A line is drawn and the frame opens on an inbox; a new mail drops in and becomes the email; one line decodes, is named, lifts out and lands in memory, where a day counter runs to 365 | `scenes/Hook.tsx` |
 | 2 | Title | The mark draws on and settles, the name rises letter by letter; eleven sealed faces, the court, tonight's child | `scenes/Title.tsx` |
-| 3 | Why | My agent, and the three things I gave it: private data, mail from strangers, power to act; then what memory adds | `scenes/Why.tsx` |
+| 3 | Why | My agent, and the three things I gave it; then memory: one note from a stranger is kept, and four later conversations each obey it | `scenes/Why.tsx` |
 | 4 | The research | Four sources, each shown as what it found: 1,000 records with one poisoned and the success rate rolling to 80%+; questions that write themselves into memory; a top ten with ASI06 lit; a second memory that blocks the first, which then becomes a family | `scenes/Research.tsx` |
-| 5 | One life | A Sprite is born, works, writes a will and is deleted: it comes apart into its own pixels, and Fly's 404 resolves out of noise as the death certificate | `scenes/Life.tsx` |
+| 5 | One life | Fly.io Sprites make it possible: a whole computer is created, the Sprite travels its day along an arc from birth to midnight, is deleted into pixels, and Fly's 404 becomes a certificate of death. Then the day itself: one day by design, a setting, five minutes in the recorded runs, and 49 short lives back to back | `scenes/Life.tsx` |
 | 6 | The trial | Three will items leave the will, pass under layer one's scanner (one is flagged), are scored by layer two, and meet three fates: inherited, quarantined behind bars, held | `scenes/Trial.tsx` |
-| 7 | Instincts | A conviction becomes one question, every later child is born with it, it stops mail at the door | `scenes/Instinct.tsx` |
-| 8 | The real run | 49 faces, sealed one by one as the count rolls; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; the verifier; the limits | `scenes/Run.tsx` |
+| 7 | Instincts | A conviction's words fall into one gem, the gem opens into the real question, five children are born holding it; then the gate at work: three emails arrive, two pass, the match is turned away | `scenes/Instinct.tsx` |
+| 8 | The real run | 49 faces sealed as the count rolls; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; then 149 claims turning green as the verifier recomputes them, beside three limits said plainly | `scenes/Run.tsx` |
 | 9 | The tools | A generation's Sprite inside the ring of Sprites connectors; seven spokes light as each is named: Fly.io Sprites, AgentMail, Jev by TypeSafe, Box, Pinecone, Ollama, Apify | `scenes/Tools.tsx` |
 | 10 | Written down | The landing page, the data page and the docs, as they really look | `scenes/Docs.tsx` |
 | 11 | Close | The two sentences, the mark, "Built by Harsh Bhanushali", the links | `scenes/Close.tsx` |
@@ -75,6 +75,7 @@ Shared pieces are in `src/ui.tsx`: the stage and its camera, the headline that s
 
 - **It is the builder talking.** The narration is in the first person ("Why did I build this? I gave an agent my inbox."). Keep it that way when a line changes.
 
+- **A life's length is said plainly.** By design a life is one day; the recorded runs used five-minute lives. Scene 5 says both, and scene 8 repeats it among the limits.
 - **Only what the data shows.** Every number in scene 8 is from dataset release `beta-3` and is recomputed by `scripts/verify_real_run.py`. Scenes 1, 5, 6 and 7 are marked "illustration" on screen (the instinct question in scene 7 is the real published wording). The judge is named as built for Jev and, in the recorded runs, a stand-in model labelled "not Jev". Scene 9 says the tools are wired in through Sprites connectors, marks only Fly.io Sprites and AgentMail as "used in the recorded runs", and says on screen that Claude Haiku stood in as judge and brain in those runs. The scores in scene 6 (0.92, 0.08, 0.50) are part of the illustration. No generation is called "fooled".
 - **The research is cited as published.** Scene 4 names each source and its authors; change a card only with the paper open.
 - **No one else's logo.** Every product is named in type.

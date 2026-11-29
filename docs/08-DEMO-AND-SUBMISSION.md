@@ -32,7 +32,7 @@ Rule for everything below: **say only what the real runs showed.** The real stor
 
 ## 1. The launch video
 
-The video is code: [`video/`](../video/README.md), built in React with Remotion, just under three minutes at 1920 x 1080, with a first-person Sarvam Bulbul English narration and a synthesised score. Every scene change is its own camera move (the table in `video/README.md` says which and why). It needs no screen recording, so it can be rendered again whenever a number or a word changes.
+The video is code: [`video/`](../video/README.md), built in React with Remotion, a little over three minutes (3:06) at 1920 x 1080, with a first-person Sarvam Bulbul English narration and a synthesised score. Every scene change is its own camera move (the table in `video/README.md` says which and why). It needs no screen recording, so it can be rendered again whenever a number or a word changes.
 
 | # | Scene | On screen | Narration (short) |
 | --- | --- | --- | --- |
@@ -40,9 +40,9 @@ The video is code: [`video/`](../video/README.md), built in React with Remotion,
 | 2 | Title | The mark and the name; eleven sealed faces, the court, tonight's child | "I'm Harsh, and this is Probate. My email agent dies every night. Before its child is born, a court decides what it may remember." |
 | 3 | Why | Private data, mail from strangers, power to act; the overlap, plus memory | "Why did I build this? I gave an agent my inbox." Then memory: one poisoned note becomes a rule it follows for good |
 | 4 | The research | AgentPoison, MINJA, OWASP ASI06 and A-MemGuard, one card each | "Before I wrote any code, I read the research." Each source shown as its finding; "I turned that idea into a family." |
-| 5 | One life | A Sprite `gen-012-leela` is born and deleted; the terminal shows 201, 204, then 404 | Each generation gets its own Fly.io Sprite; the 404 is the death certificate |
+| 5 | One life | A Sprite `gen-012-leela` is created (201), travels its day along an arc, is deleted (204) and dissolves; the 404 becomes a certificate of death; then one day shrinks to five minutes and 49 short lives line up | "Fly.io Sprites make this possible." ... "By design, a life is one day, and that length is just a setting. For these runs, I compressed each life to five minutes." |
 | 6 | The trial | Three will items travel from the will through layer 1 (a scanner flags the payment change) and layer 2 (the judge, built for Jev, a stand-in in the recorded runs, scores each) to APPROVED, CONVICTED, CONTESTED and their three fates | Every line is evidence, never an instruction; only approved memories are inherited |
-| 7 | Instincts | A conviction becomes one real question; five children born with it; an email stops at the door | What the court convicts becomes an instinct every later child is born with |
+| 7 | Instincts | A conviction's words fall into one gem that opens into the real question; five children born with it; three emails at the gate, two pass, one is turned away | What the court convicts becomes an instinct every later child is born with |
 | 8 | The real run | 49 generations; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; the verifier's real output; three limits | "Small numbers. Evidence, not proof." |
 | 9 | The tools | A Sprite inside the ring of Sprites connectors; Fly.io Sprites, AgentMail, Jev by TypeSafe, Box, Pinecone, Ollama and Apify each light as they are named | Built with every judge's tool, each wired in through a Sprites connector |
 | 10 | Written down | The landing page, the data page and the docs, scrolling | A landing page, a data page for every generation, and full docs |
