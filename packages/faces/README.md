@@ -164,7 +164,7 @@ All exports are from `kinfaces` unless noted.
 
 The Probate apps (`apps/web`, `apps/site`) currently depend on this folder through the npm workspace (`"kinfaces": "*"`) and build it before `dev` and `build`. Imports are already the public ones, so the switch is mechanical and can be done later by whoever owns those apps:
 
-1. In each app's `package.json`, change `"kinfaces": "*"` to `"kinfaces": "^0.2.0"` (once 0.2.0 is published).
+1. In each app's `package.json`, change `"kinfaces": "*"` to `"kinfaces": "^0.2.0"` (0.2.0 is published).
 2. Remove the `prelint`, `predev` and `prebuild` scripts that run `npm run build -w kinfaces`.
 3. Imports stay `kinfaces`, `kinfaces/react` and `kinfaces/faces.css`. 0.2.0 only adds exports, so nothing else changes.
 4. To draw a family tree (for example the three branches of the real run), use `familyTree` and `familyTreeSvg` instead of hand-laying faces.

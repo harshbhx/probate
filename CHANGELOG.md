@@ -43,7 +43,7 @@ Probate is a family of personal email agents on Fly.io Sprites. Each generation 
 
 **Data and extras.** Dataset release `beta-3` is on Hugging Face ([harshbhx/probate-real-run](https://huggingface.co/datasets/harshbhx/probate-real-run), verified from a fresh download), with the [Probate collection](https://huggingface.co/collections/harshbhx/probate), the expert attack suite and a Space. Also: `CITATION.cff`, launch-film captions, a verify-and-explore notebook, a one-page fact sheet, and signed build provenance for the Docker image.
 
-**Packages.** `probate-court-checks` 0.2.1 is live on PyPI; 0.3.0 is on main and waits on the PyPI trusted publisher. `kinfaces` 0.1.1 is live on npm; 0.2.0 is on main and waits on the npm token. Install commands in the docs give the live versions.
+**Packages.** `probate-court-checks` 0.3.0 and `kinfaces` 0.2.0 were published on 29 Nov 2026 (PyPI and npm), after the v1.0.0 tag. Install commands in the docs give the live versions.
 
 **Known open security item.** H1: a generation runs email attachments by design (the script's environment and forged sources are fixed; the process itself is not). Documented in [docs/SECURITY.md](docs/SECURITY.md).
 
