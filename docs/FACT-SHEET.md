@@ -38,7 +38,8 @@ Details and call counts: [connectors](https://probate.dualmindlab.tech/docs/arch
 
 ## Links
 
-- **Live demo** (read-only Courthouse, 49 generations; wakes in a moment if asleep): <https://probate-courthouse-bonez.sprites.app>
+- **Launch film** (4:48): <https://youtu.be/Fv2qa6PdnJU>
+- **Live Courthouse** (49 generations; judge play needs the key in the submission text; a cold visit can take up to about 12 seconds to wake): <https://probate-courthouse-bonez.sprites.app>
 - Site and docs: <https://probate.dualmindlab.tech>, repository: <https://github.com/harshbhx/probate>
 - Dataset, release `beta-3`: <https://huggingface.co/datasets/harshbhx/probate-real-run>
 - Notebook that verifies and explores it: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/harshbhx/probate/blob/main/notebooks/verify-and-explore.ipynb)

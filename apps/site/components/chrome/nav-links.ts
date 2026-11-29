@@ -41,7 +41,7 @@ export const FOOTER: { title: string; links: FootLink[] }[] = [
       { label: 'All links', href: '/links' },
       ...(githubUrl ? [{ label: 'Source on GitHub', href: githubUrl }] : []),
       { label: 'Datasets on Hugging Face', href: 'https://huggingface.co/datasets/harshbhx/probate-attack-suite' },
-      ...(videoUrl ? [{ label: 'The video', href: videoUrl }] : []),
+      ...(videoUrl ? [{ label: 'The film', href: videoUrl }] : []),
       ...(articleUrl ? [{ label: 'The write-up', href: articleUrl }] : []),
       { label: 'For judges', href: '/docs/for-judges' },
       { label: 'Security model', href: '/docs/security' },

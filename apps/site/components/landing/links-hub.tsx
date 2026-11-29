@@ -14,7 +14,7 @@ export function LinksHub() {
     { icon: Radio, label: 'The live family', note: 'Running on Fly.io Sprites right now', href: liveUrl },
     { icon: Trophy, label: 'Start here, judges', note: 'What to open and try in five minutes', href: '/docs/for-judges', shown: 'docs/for-judges' },
     { icon: ClipboardCheck, label: 'Proof for every claim', note: 'A command or page next to each one', href: '/docs/proof', shown: 'docs/proof' },
-    { icon: Play, label: 'The 90-second video', note: 'One generation fooled, the next one not', href: videoUrl },
+    { icon: Play, label: 'The launch film', note: 'Why I built it, the real run, and how to try it (4:48)', href: videoUrl },
     { icon: FileText, label: 'The write-up', note: 'Why an agent should die every night', href: articleUrl },
     { icon: Code2, label: 'The code', note: 'Open source, with the attack suite and tests', href: githubUrl },
     { icon: Database, label: 'The open datasets', note: 'The attack suite and a simulated run, on Hugging Face', href: 'https://huggingface.co/datasets/harshbhx/probate-attack-suite', shown: 'huggingface.co/datasets/harshbhx' },
