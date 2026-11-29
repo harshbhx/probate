@@ -6,7 +6,7 @@
 import data from "./script.json";
 
 export type SceneId =
-  | "hook" | "title" | "why" | "research" | "life" | "trial" | "instinct" | "run" | "redteam" | "tools" | "built" | "docs" | "close";
+  | "hook" | "title" | "why" | "research" | "life" | "trial" | "instinct" | "run" | "redteam" | "play" | "tools" | "built" | "open" | "docs" | "close";
 
 export interface SceneScript {
   id: SceneId;
@@ -16,6 +16,8 @@ export interface SceneScript {
   min: number;
   /** Speaking pace for this scene, when it differs from the film's. */
   pace?: number;
+  /** Who says each line: a role in the cast (script.json "voice.cast"); Harsh when missing. */
+  who?: string[];
 }
 
 export const SCRIPT = data.scenes as SceneScript[];

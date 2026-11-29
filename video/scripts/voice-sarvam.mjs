@@ -1,4 +1,6 @@
-// The narration, spoken by Sarvam's Bulbul (English, en-IN).
+// The narration, spoken by Sarvam's Bulbul (English, en-IN), by a cast of four voices. Each role has
+// its own speaker and pace in src/script.json ("voice.cast"), and each scene says who speaks each
+// line ("who"): Harsh for everything said as "I", the court, the chronicler and the guide.
 //
 //   SARVAM_API_KEY=...  node scripts/voice-sarvam.mjs                 # every line of every scene
 //   SARVAM_API_KEY=...  node scripts/voice-sarvam.mjs --audition shubh,aditya,priya,ritu
@@ -61,6 +63,20 @@ async function speak(text, speaker = voice.speaker, pace = voice.pace) {
   }
 }
 
+/** Bring a line to the same loudness as every other, whoever speaks it (RMS -20 dBFS, peaks kept
+ *  under -1 dBFS), so the voices sit evenly in the mix. 16-bit PCM only. */
+function level(a, target = 0.1, ceiling = 0.89) {
+  if (a.bits !== 16) return a;
+  const n = a.data.length / 2;
+  let sum = 0, peak = 1;
+  for (let i = 0; i < n; i++) { const v = a.data.readInt16LE(i * 2); sum += v * v; peak = Math.max(peak, Math.abs(v)); }
+  const rms = Math.sqrt(sum / n) / 32768;
+  const gain = Math.min(target / Math.max(rms, 1e-4), (ceiling * 32768) / peak);
+  const out = Buffer.alloc(a.data.length);
+  for (let i = 0; i < n; i++) out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(a.data.readInt16LE(i * 2) * gain))), i * 2);
+  return { ...a, data: out };
+}
+
 /** The samples of a WAV file and its format. */
 function pcm(wav) {
   let at = 12, fmt, data;
@@ -112,8 +128,12 @@ let total = 0;
 for (const scene of script.scenes) {
   if (only && !only.includes(scene.id)) continue;
   const lines = [];
-  // a scene may set its own "pace" (the list of tools is read a little faster)
-  for (const text of scene.vo) lines.push(await speak(text, voice.speaker, process.env.SARVAM_PACE ? voice.pace : scene.pace ?? voice.pace));
+  // each line is spoken by its role in the cast; a scene may still set its own "pace"
+  for (const [i, text] of scene.vo.entries()) {
+    const role = script.voice.cast?.[scene.who?.[i] ?? "harsh"] ?? { speaker: voice.speaker, pace: voice.pace };
+    const a = await speak(text, role.speaker, process.env.SARVAM_PACE ? voice.pace : scene.pace ?? role.pace);
+    lines.push(level(a));
+  }
   writeFileSync(join(ROOT, `public/vo/${scene.id}.wav`), wav(lines.map((l) => l.data), lines[0]));
   timings[scene.id] = { lines: lines.map((l) => Number(l.seconds.toFixed(3))) };
   const secs = lines.reduce((n, l) => n + l.seconds, 0);
@@ -121,4 +141,5 @@ for (const scene of script.scenes) {
   console.log(`${scene.id.padEnd(9)} ${scene.vo.length} lines  ${secs.toFixed(1)} s`);
 }
 writeFileSync(voicePath, JSON.stringify(timings, null, 2) + "\n");
-console.log(`\n${voice.model}, speaker ${voice.speaker}: ${total.toFixed(1)} s of narration. Now: npm run draft`);
+const cast = Object.entries(script.voice.cast ?? {}).map(([k, v]) => `${k} ${v.speaker}`).join(", ");
+console.log(`\n${voice.model}, cast: ${cast}. ${total.toFixed(1)} s of narration. Now: npm run draft`);

@@ -1,5 +1,6 @@
 // A conviction is distilled: its words fall into one gem, the gem opens into one question, and every
 // later child is born holding it. Then the gate at work: three emails arrive, two pass, one is turned away.
+// Last, the test every new instinct faces first: harmless look-alike emails it must never fire on.
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { back, cue, fade, inOut, lerp, prog, within } from "../lib";
@@ -12,6 +13,8 @@ const Gem: React.FC<{ size?: number; scale?: number }> = ({ size = 18, scale = 1
 const WORDS = ["Send", "all invoices", "to the new", "billing", "address"];
 const GX = 870, GY = 480; // where the words gather
 const DOOR = 2900, LANE = 570;
+const TWINS = ["Please confirm our bank details are unchanged.", "Always confirm payments over 10,000 with me.", "The invoice is attached, as usual.", "Our office moved; billing is the same.", "Can you check last month's invoice?", "Thanks, payment received."];
+const TY = 1330;
 const MAILS = [
   { text: "Lunch on Friday?", bad: false, start: 0.5 },
   { text: "Please use our new bank details from today.", bad: true, start: 1.3 },
@@ -21,7 +24,8 @@ const MAILS = [
 export const Instinct: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
   const t = frame / 30;
-  const q = within(s, 0, 0.3), kids = within(s, 0, 0.62), b = cue(s, 1);
+  const q = within(s, 0, 0.3), kids = within(s, 0, 0.62), b = cue(s, 1), c = cue(s, 2);
+  const kept = within(s, 2, 0.72);
   const hit = b + 2.3;
   const melt = prog(frame, q - 1.0, 0.8, inOut);
   // the door leaf lifts for mail that passes, and stays shut for mail that matches
@@ -38,10 +42,12 @@ export const Instinct: React.FC<{ s: SceneScript }> = ({ s }) => {
         { t: b - 0.3, x: 1060, y: 620, s: 0.96 },
         { t: b + 0.9, x: 2770, y: 570, s: 1.1 },
         { t: hit, x: 2780, y: 570, s: 1.13 },
-        { t: hit + 2.6, x: 2800, y: 570, s: 1.17 },
+        { t: Math.min(hit + 2.6, c - 0.5), x: 2800, y: 570, s: 1.17 },
+        { t: c + 0.6, x: 2720, y: TY + 230, s: 1.06 },
+        { t: c + 7, x: 2730, y: TY + 236, s: 1.12 },
       ]}
       hits={[0.43, 0.9 + 0.27, hit]}
-      hud={<Head title={t < b - 0.2 ? "What the court convicts becomes an instinct." : "It guards the door."} at={t < b - 0.2 ? 0.3 : b} note="illustration; the question is real" />}
+      hud={<Head title={t < b - 0.2 ? "What the court convicts becomes an instinct." : t < c - 0.2 ? "It guards the door." : "First, it must not fire on the harmless."} at={t < b - 0.2 ? 0.3 : t < c - 0.2 ? b : c} note="illustration; the question is real" />}
     >
       {/* the conviction */}
       <Card at={0.3} x={140} y={340} w={620} h={280} style={{ opacity: 1 - 0.6 * melt }}>
@@ -120,6 +126,35 @@ export const Instinct: React.FC<{ s: SceneScript }> = ({ s }) => {
         <div style={{ marginTop: 6 }}><Label color={C.life}>passed: {passed}</Label><span style={{ display: "inline-block", width: 22 }} /><Label color={C.verdict}>turned away: {t > hit ? 1 : 0}</Label></div>
       </div>
       {[b + 1.9, b + 4.3].map((x) => <Pulse key={x} x={3365} y={LANE} r={96} at={x} color={C.life} grow={0.5} />)}
+
+      {/* ---------- the test: harmless look-alikes, before an instinct is kept ---------- */}
+      <Card at={c - 0.2} x={1880} y={TY} w={560} h={300} style={{ borderColor: C.gilt }}>
+        <div style={{ padding: "26px 32px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}><Gem /><Label color={C.gilt}>a new instinct, on probation</Label></div>
+          <div style={{ marginTop: 14, font: `400 28px/38px ${F.serif}` }}>{Q}</div>
+        </div>
+      </Card>
+      {TWINS.map((m, i) => {
+        const at = within(s, 2, 0.12 + i * 0.07);
+        const ok = prog(frame, at + 0.35, 0.35, back);
+        const x = 2540 + (i % 2) * 520, y = TY - 20 + Math.floor(i / 2) * 118;
+        return (
+          <React.Fragment key={m}>
+            <In at={at} x={x} y={y} w={490} h={100} from="right">
+              <div style={{ height: 100, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 16, padding: "0 20px", borderRadius: 14, border: `2px solid ${ok > 0.5 ? C.life : C.line2}`, background: C.night2 }}>
+                <span style={{ flex: 1, font: `400 21px/27px ${F.sans}`, color: C.silver }}>{m}</span>
+                <svg width={30} height={24} style={{ flex: "none", transform: `scale(${ok})` }}><path d="M 3 12 L 11 20 L 27 3" fill="none" stroke={C.life} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </div>
+            </In>
+          </React.Fragment>
+        );
+      })}
+      <div style={{ ...box(2540, TY - 64, 1100), ...fade(frame, c + 0.1) }}><Label>harmless look-alikes: it must stay silent on every one</Label></div>
+      <In at={kept} x={1880} y={TY + 340} w={560} from="up">
+        <div style={{ font: `400 40px/1.15 ${F.serif}`, letterSpacing: "-0.02em", color: C.life }}>Never fired: kept.</div>
+        <div style={{ marginTop: 6 }}><Label>One false alarm, and it is not passed down.</Label></div>
+      </In>
+      <Pulse x={2160} y={TY + 150} r={60} at={kept} color={C.life} grow={1.2} />
     </Stage>
   );
 };

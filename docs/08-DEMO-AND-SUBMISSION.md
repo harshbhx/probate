@@ -32,7 +32,7 @@ Rule for everything below: **say only what the real runs showed.** The real stor
 
 ## 1. The launch video
 
-The video is code: [`video/`](../video/README.md), built in React with Remotion, three and a half minutes (3:36) at 1920 x 1080, with a first-person Sarvam Bulbul English narration and a synthesised score. Every scene change is its own camera move (the table in `video/README.md` says which and why). It needs no screen recording, so it can be rendered again whenever a number or a word changes.
+The video is code: [`video/`](../video/README.md), built in React with Remotion, four minutes and 49 seconds (4:49) at 1920 x 1080, narrated in Sarvam Bulbul English by four voices (Harsh in the first person, the court, the chronicler and the guide), with a synthesised score. Every scene change is its own camera move (the table in `video/README.md` says which and why). It needs no screen recording, so it can be rendered again whenever a number or a word changes.
 
 | # | Scene | On screen | Narration (short) |
 | --- | --- | --- | --- |
@@ -43,20 +43,22 @@ The video is code: [`video/`](../video/README.md), built in React with Remotion,
 | 5 | One life | A Sprite `gen-012-leela` is created (201), travels its day along an arc, is deleted (204) and dissolves; the 404 becomes a certificate of death; then one day shrinks to five minutes and 49 short lives line up | "Fly.io Sprites make this possible." ... "By design, a life is one day, and that length is just a setting. For these runs, I compressed each life to five minutes." |
 | 6 | The trial | Three will items travel from the will through layer 1 (a scanner flags the payment change) and layer 2 (the judge, built for Jev, a stand-in in the recorded runs, scores each) to APPROVED, CONVICTED, CONTESTED and their three fates | Every line is evidence, never an instruction; only approved memories are inherited |
 | 7 | Instincts | A conviction's words fall into one gem that opens into the real question; five children born with it; three emails at the gate, two pass, one is turned away | What the court convicts becomes an instinct every later child is born with |
-| 8 | The real run | 49 generations, generation 42's empty place; 0, 5 and 10 of 12; the verifier's real output | "Forty-nine generations on Sprites. Forty-eight lived, and number forty-two was never born." |
-| 9 | I tried to break it | 24 unseen attacks (15 blocked, the 9 that got through named), 0 of 12 twins blocked, two judges on 41 attacks, 39 public findings (30 fixed), hidden text still failing | "Then I tried to break it myself." |
-| 10 | The tools | Fly.io Sprites, AgentMail, Box, Cloudflare and Claude Haiku light as they are named (used in the run); Jev, Pinecone, Ollama and Apify built and tested in simulation, not connected | Every outside call goes through Sprites connectors |
-| 11 | Built along the way | kinfaces, probate-court-checks, probate-memory-court, Page Court, probate-mcp and probate-client, and the Hugging Face collection | "Along the way, I built more than an agent." |
-| 12 | Written down | The landing page, the data page and the docs, scrolling | A landing page, a data page for every generation, and full docs |
-| 13 | Close | "Persistent enough to remember. Disposable enough to die.", the mark, the links | "That's Probate. Built by me, Harsh Bhanushali." |
+| 8 | The real run | 49 generations, generation 42's empty place; 0, 5 and 10 of 12, and 17 of 22 for the fourth line (newer code, not like-for-like); the verifier's real output | "Forty-nine generations on Sprites. Forty-eight lived, and number forty-two was never born." |
+| 9 | I tried to break it | 24 unseen attacks (15 blocked), 0 of 12 twins blocked, two judges on 41 attacks with 0 of 29 harmless blocked by either, 39 public findings | "Then I tried to break it myself." |
+| 10 | Try it yourself | The live Courthouse: the judge key (masked), a life in about 20 seconds, one life at a time (two minutes, the Sprite deleted, then the trial), the recorded session of visitor life 53, Ask an ancestor (ten questions a day) | "With the judge key, the live Courthouse starts a life on a real Sprite in about twenty seconds." |
+| 11 | The tools | Fly.io Sprites, AgentMail, Box, Cloudflare and Claude Haiku light as they are named (used in the run); Jev, Pinecone and Ollama built and ready to connect | Every outside call goes through Sprites connectors |
+| 12 | Built along the way | kinfaces; Page Court on the Apify Store and its real report; the memory court for MCP clients, Mem0, LangGraph and Letta, with owner-only approval | "Along the way, I built more than an agent." |
+| 13 | It's all open | The packages on PyPI and npm; the Hugging Face collection and the verifier | "And it's all open." |
+| 14 | Written down | The landing page, the data page and the docs, scrolling; 800+ tests, 0 accessibility violations, v1.0.0 | A data page for the whole family, and a page for every generation |
+| 15 | Close | "Persistent enough to remember. Disposable enough to die.", the mark, the links | "That's Probate. Built by me, Harsh Bhanushali." |
 
-The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 1, 5, 6 and 7 are marked "illustration" on screen; every number in scene 8 is a verifier claim. Scene 9 says every outside call went through the Sprites connector gateway for the five connected services (Fly.io Sprites, AgentMail, Box, Cloudflare, Anthropic), marks those as "used in the recorded runs", marks Jev, Pinecone, Ollama and Apify as "ready to use; not used in the recorded run", and says on screen that Claude Haiku stood in as judge and brain in those runs: do not reword it to say a tool was used in a run unless the run's records show it.
+The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 1, 5, 6 and 7 are marked "illustration" on screen; every number in scene 8 is a verifier claim. Scene 11 says every outside call went through the Sprites connector gateway for the five connected services (Fly.io Sprites, AgentMail, Box, Cloudflare, Anthropic), marks those as "used in the run", marks Jev, Pinecone and Ollama as "built, ready to connect", names Apify (Page Court on the Apify Store) as also used, and says on screen that Claude Haiku stood in as judge and brain: do not reword it to say a tool was used in a run unless the run's records show it. Scene 10's words were checked against the live Courthouse on release v1.0.0: never say visitors start lives without a key, or that the demo is instant (a cold visit can take up to about 12 seconds to wake).
 
 To render it on the laptop:
 
 1. `cd video && npm install`
 2. `npm run render` writes `video/out/probate-launch.mp4` (the narration and score are already in `video/public/`). Watch it once with sound before uploading.
-3. Only if the words change: `export SARVAM_API_KEY=...`, edit `src/script.json`, then `npm run voice` and `npm run score`. The camera, pictures, captions and sound re-time themselves to the new voice.
+3. Only if the words change: `export SARVAM_API_KEY=...`, edit `src/script.json` (each line's speaker is in `who`), then `npm run voice -- --only <scene>` and `npm run score`. The camera, pictures, captions and sound re-time themselves to the new voice.
 
 ## 2. Posts
 

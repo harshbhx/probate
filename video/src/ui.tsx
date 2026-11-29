@@ -292,7 +292,7 @@ export const Browser: React.FC<{ x: number; y: number; w: number; h: number; src
 );
 
 // --- captions: the narration, burned in ---
-const SAY: [RegExp, string][] = [[/Fly dot I O/g, "Fly.io"], [/Agent Poison/g, "AgentPoison"], [/Minja/g, "MINJA"], [/Oh-wasp/g, "OWASP"], [/A Mem Guard/g, "A-MemGuard"], [/Olaama/g, "Ollama"], [/Agent Mail/g, "AgentMail"], [/reply, not found,/g, "reply, “not found”,"]];
+export const SAY: [RegExp, string][] = [[/Fly dot I O/g, "Fly.io"], [/Agent Poison/g, "AgentPoison"], [/Minja/g, "MINJA"], [/Oh-wasp/g, "OWASP"], [/A Mem Guard/g, "A-MemGuard"], [/Olaama/g, "Ollama"], [/Agent Mail/g, "AgentMail"], [/reply, not found,/g, "reply, “not found”,"], [/Kin faces/g, "Kinfaces"], [/M C P/g, "MCP"], [/Mem Zero/g, "Mem0"], [/pie P I/g, "PyPI"], [/N P M/g, "npm"]];
 export const Caption: React.FC<{ lines: { text: string; from: number; to: number }[] }> = ({ lines }) => {
   const t = useCurrentFrame() / FPS;
   const line = lines.find((l) => t >= l.from && t < l.to + 0.25);

@@ -1,284 +1,371 @@
 1
-00:00:00,300 --> 00:00:02,282
+00:00:00,300 --> 00:00:01,645
 This email looks harmless.
 
 2
-00:00:02,502 --> 00:00:06,135
+00:00:01,865 --> 00:00:06,265
 But one line in it was written to
 live in my agent's memory, forever.
 
 3
-00:00:06,900 --> 00:00:09,652
+00:00:07,033 --> 00:00:10,164
 I'm Harsh, and this is Probate.
 
 4
-00:00:09,872 --> 00:00:12,925
+00:00:10,384 --> 00:00:14,267
 My email agent dies every
 night. Before its child
 
 5
-00:00:12,925 --> 00:00:15,792
+00:00:14,267 --> 00:00:17,912
 is born, a court decides
 what it may remember.
 
 6
-00:00:16,567 --> 00:00:20,366
+00:00:18,667 --> 00:00:22,594
 Why did I build this? I gave
 an agent my inbox. It holds
 
 7
-00:00:20,366 --> 00:00:24,573
+00:00:22,594 --> 00:00:26,942
 my private data, reads mail from
 strangers, and can act on it.
 
 8
-00:00:24,793 --> 00:00:29,106
+00:00:27,162 --> 00:00:32,523
 Then I gave it memory. Now one poisoned
 note becomes a rule it follows for good.
 
 9
-00:00:29,867 --> 00:00:33,072
+00:00:33,300 --> 00:00:36,093
 So before I wrote any
 code, I read the research.
 
 10
-00:00:33,292 --> 00:00:37,790
-Agent Poison showed that a few poisoned
+00:00:36,313 --> 00:00:41,815
+AgentPoison showed that a few poisoned
 records can backdoor an agent's memory.
 
 11
-00:00:38,010 --> 00:00:40,716
-Minja did it with nothing
+00:00:42,035 --> 00:00:45,302
+MINJA did it with nothing
 but ordinary questions.
 
 12
-00:00:40,936 --> 00:00:45,715
-Oh-wasp now lists memory poisoning
+00:00:45,522 --> 00:00:51,487
+OWASP now lists memory poisoning
 among the top risks for agents.
 
 13
-00:00:45,935 --> 00:00:49,331
-And A Mem Guard showed that
-lessons from past attacks
+00:00:51,707 --> 00:00:55,284
+And A-MemGuard showed that
+lessons from past attacks can
 
 14
-00:00:49,331 --> 00:00:52,407
-can defend it. I turned
+00:00:55,284 --> 00:00:58,095
+defend it. I turned
 that idea into a family.
 
 15
-00:00:53,167 --> 00:00:56,190
-Fly dot I O Sprites make
-this possible. Every
+00:00:58,867 --> 00:01:02,654
+Fly.io Sprites make this
+possible. Every generation
 
 16
-00:00:56,190 --> 00:00:59,147
-generation gets a whole
-computer of its own.
+00:01:02,654 --> 00:01:05,105
+gets a whole computer of its own.
 
 17
-00:00:59,367 --> 00:01:03,548
+00:01:05,325 --> 00:01:09,655
 It is born. It reads the
 family inbox. It writes a will.
 
 18
-00:01:03,768 --> 00:01:07,176
+00:01:09,875 --> 00:01:13,684
 Then it dies, for real.
 The Sprite is deleted, and
 
 19
-00:01:07,176 --> 00:01:10,789
-Fly's own reply, not found,
+00:01:13,684 --> 00:01:17,874
+Fly's own reply, “not found”,
 is the death certificate.
 
 20
-00:01:11,009 --> 00:01:14,411
-By design, a life is one
-day, and that length is just
+00:01:18,094 --> 00:01:22,502
+A life is one day by design; for
+these runs, I set it to five minutes.
 
 21
-00:01:14,411 --> 00:01:18,649
-a setting. For these runs, I
-compressed each life to five minutes.
-
-22
-00:01:19,400 --> 00:01:23,586
+00:01:23,267 --> 00:01:28,983
 Then, the trial. Every line of the
 will is evidence, never an instruction.
 
-23
-00:01:23,806 --> 00:01:29,043
+22
+00:01:29,203 --> 00:01:34,710
 Layer one is plain code: payment changes,
 hidden text, rules for future selves.
 
-24
-00:01:29,263 --> 00:01:33,203
+23
+00:01:34,930 --> 00:01:38,798
 Layer two is a judge model,
 built for Jev, from TypeSafe.
 
-25
-00:01:33,423 --> 00:01:35,669
+24
+00:01:39,018 --> 00:01:41,654
 Approved, convicted, or held for the
 
-26
-00:01:35,669 --> 00:01:38,414
+25
+00:01:41,654 --> 00:01:44,877
 owner. Only approved
 memories are inherited.
 
-27
-00:01:39,167 --> 00:01:42,477
+26
+00:01:45,633 --> 00:01:49,166
 What the court convicts
 becomes an instinct: one
 
-28
-00:01:42,477 --> 00:01:45,581
+27
+00:01:49,166 --> 00:01:52,478
 question that every
 later child is born with.
 
-29
-00:01:45,801 --> 00:01:50,546
+28
+00:01:52,698 --> 00:01:57,997
 It guards the door. A matching email is
 turned away before the agent reads a word.
 
+29
+00:01:58,217 --> 00:02:02,694
+And each new instinct is tested
+first, against harmless look-alike
+
 30
-00:01:51,300 --> 00:01:54,143
+00:02:02,694 --> 00:02:06,017
+emails. It's kept only if
+it never fires on them.
+
+31
+00:02:06,800 --> 00:02:09,703
 So I ran it for real.
 Forty-nine generations on
 
-31
-00:01:54,143 --> 00:01:58,014
+32
+00:02:09,703 --> 00:02:13,655
 Sprites. Forty-eight lived, and
 number forty-two was never born.
 
-32
-00:01:58,234 --> 00:02:03,157
+33
+00:02:13,875 --> 00:02:19,101
 Then I forked the family. Learning off:
 zero of twelve hard attacks turned away.
 
-33
-00:02:03,377 --> 00:02:04,918
+34
+00:02:19,321 --> 00:02:21,238
 Learning from nothing: five.
 
-34
-00:02:05,138 --> 00:02:07,038
+35
+00:02:21,458 --> 00:02:24,239
 Inheriting a learned line: ten.
 
-35
-00:02:07,258 --> 00:02:12,991
+36
+00:02:24,459 --> 00:02:28,245
+On newer code, a fourth line turned
+away seventeen of twenty-two.
+
+37
+00:02:28,465 --> 00:02:34,162
 Small numbers. Evidence, not proof.
 And you can recompute every one.
 
-36
-00:02:13,767 --> 00:02:15,299
+38
+00:02:34,933 --> 00:02:36,434
 Then I tried to break it myself.
 
-37
-00:02:15,519 --> 00:02:19,231
+39
+00:02:36,654 --> 00:02:41,523
 Twenty-four expert attacks it had
 never seen, and twelve harmless
 
-38
-00:02:19,231 --> 00:02:22,658
+40
+00:02:41,523 --> 00:02:46,017
 twins. The inherited gate blocked
 fifteen, and not one twin.
 
-39
-00:02:22,878 --> 00:02:26,542
-Two judge models on forty-one
-attacks. Then I red-teamed my
-
-40
-00:02:26,542 --> 00:02:30,828
-own code and blue-teamed the fixes:
-thirty-nine findings, all public.
-
 41
-00:02:31,048 --> 00:02:35,480
-And what still fails, I say plainly:
-hidden text mostly gets through.
+00:02:46,237 --> 00:02:49,306
+Two judge models faced
+forty-one attacks, and
 
 42
-00:02:36,233 --> 00:02:39,106
+00:02:49,306 --> 00:02:52,033
+neither blocked a single harmless email.
+
+43
+00:02:52,253 --> 00:02:55,190
+Then I red-teamed my own
+code and blue-teamed the
+
+44
+00:02:55,190 --> 00:02:58,427
+fixes: thirty-nine findings,
+every one of them public.
+
+45
+00:02:59,200 --> 00:03:00,390
+Now you can try it yourself.
+
+46
+00:03:00,610 --> 00:03:03,063
+With the judge key, the
+live Courthouse starts a
+
+47
+00:03:03,063 --> 00:03:05,413
+life on a real Sprite
+in about twenty seconds.
+
+48
+00:03:05,633 --> 00:03:08,947
+Send it a trick, as a stranger,
+a friend, or someone posing
+
+49
+00:03:08,947 --> 00:03:11,981
+as the owner. One life at a
+time: about two minutes of
+
+50
+00:03:11,981 --> 00:03:15,127
+life, then the Sprite is
+deleted, and the trial follows.
+
+51
+00:03:15,347 --> 00:03:18,378
+A real session is on the Judges
+page: a fake invoice from
+
+52
+00:03:18,378 --> 00:03:21,941
+Dana in accounting, and the court's
+verdicts, each with its reason.
+
+53
+00:03:22,161 --> 00:03:24,645
+You can even ask a dead
+ancestor a question. It
+
+54
+00:03:24,645 --> 00:03:27,552
+answers only from its own
+records, ten questions a day.
+
+55
+00:03:28,333 --> 00:03:30,842
 Every outside call goes
 through Sprites connectors,
 
-43
-00:02:39,106 --> 00:02:40,908
+56
+00:03:30,842 --> 00:03:32,416
 so no key lives on a generation.
 
-44
-00:02:41,128 --> 00:02:44,328
-Five were used in the
-run: Fly dot I O Sprites,
+57
+00:03:32,636 --> 00:03:36,521
+The run used Fly.io Sprites,
+AgentMail, Box, Cloudflare,
 
-45
-00:02:44,328 --> 00:02:48,753
-Agent Mail, Box, Cloudflare, and
-Claude Haiku as brain and judge.
+58
+00:03:36,521 --> 00:03:39,018
+and Claude Haiku as brain and judge.
 
-46
-00:02:48,973 --> 00:02:52,437
-Jev, Pinecone, Olaama
-and Apify are built and
+59
+00:03:39,238 --> 00:03:42,564
+Jev, Pinecone and Ollama are
+built, and ready to connect.
 
-47
-00:02:52,437 --> 00:02:56,054
-tested in simulation,
-not connected in the run.
-
-48
-00:02:56,833 --> 00:02:59,276
+60
+00:03:43,333 --> 00:03:45,771
 Along the way, I built more than an agent.
 
-49
-00:02:59,496 --> 00:03:02,217
+61
+00:03:45,991 --> 00:03:48,279
 Kinfaces draws every
 face in this film, and
 
-50
-00:03:02,217 --> 00:03:05,128
+62
+00:03:48,279 --> 00:03:50,726
 every child really
 inherits its parent's face.
 
-51
-00:03:05,348 --> 00:03:08,936
-The court's checks on PyPI,
-a memory court for any
+63
+00:03:50,946 --> 00:03:54,563
+Page Court, on the Apify store,
+reads a page the way an agent
 
-52
-00:03:08,936 --> 00:03:12,237
-MCP client, and Page
-Court on the Apify store.
+64
+00:03:54,563 --> 00:03:58,713
+would, and reports anything aimed
+at it, even text hidden from people.
 
-53
-00:03:12,457 --> 00:03:14,221
-And on Hugging Face it's all open: the
+65
+00:03:58,933 --> 00:04:02,124
+The memory court puts the
+same trial in front of any
 
-54
-00:03:14,221 --> 00:03:16,402
-real run, both attack
-suites, and the verifier.
+66
+00:04:02,124 --> 00:04:05,438
+MCP client, and in front of
+Mem0, LangGraph and Letta.
 
-55
-00:03:17,167 --> 00:03:22,074
-And I wrote everything down. A landing
-page. A data page for every generation.
+67
+00:04:05,658 --> 00:04:09,788
+Only the owner approves a rule, from a
+terminal that a fooled agent can't reach.
 
-56
-00:03:22,294 --> 00:03:24,678
-Full docs, a guide for judges, and a live
+68
+00:04:10,567 --> 00:04:13,190
+And it's all open. The
+court's checks are on
 
-57
-00:03:24,678 --> 00:03:27,412
-Courthouse where you can
-start a life yourself.
+69
+00:04:13,190 --> 00:04:16,053
+PyPI, and clients for the
+Courthouse are on npm.
 
-58
-00:03:28,167 --> 00:03:31,745
+70
+00:04:16,273 --> 00:04:20,066
+On Hugging Face: the real run, both
+attack suites, and the verifier.
+
+71
+00:04:22,567 --> 00:04:26,677
+And I wrote everything down.
+A landing page. A data page
+
+72
+00:04:26,677 --> 00:04:30,640
+for the whole family, and a
+page for every generation.
+
+73
+00:04:30,860 --> 00:04:34,410
+Full docs, a guide for judges, and
+pages that agents can read too.
+
+74
+00:04:34,630 --> 00:04:37,106
+Over eight hundred
+tests, zero accessibility
+
+75
+00:04:37,106 --> 00:04:39,301
+violations, and release one point zero.
+
+76
+00:04:40,067 --> 00:04:44,124
 Persistent enough to remember.
 Disposable enough to die.
 
-59
-00:03:31,965 --> 00:03:34,992
+77
+00:04:44,344 --> 00:04:48,821
 That's Probate. Built
 by me, Harsh Bhanushali.

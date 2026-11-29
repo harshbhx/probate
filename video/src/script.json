@@ -1,9 +1,31 @@
 {
  "voice": {
   "model": "bulbul:v4-flash",
-  "speaker": "shubh_en_narration",
   "language": "en-IN",
-  "pace": 1.3
+  "speaker": "shubh_en_narration",
+  "pace": 1.18,
+  "cast": {
+   "harsh": {
+    "speaker": "shubh_en_narration",
+    "pace": 1.18,
+    "role": "Harsh, who built it: everything said as I"
+   },
+   "court": {
+    "speaker": "girish_en_documentary",
+    "pace": 1.12,
+    "role": "The court: its rules, its trials and its results"
+   },
+   "chronicler": {
+    "speaker": "sarang_en_narration",
+    "pace": 1.15,
+    "role": "The chronicler: the research, and a generation's life"
+   },
+   "guide": {
+    "speaker": "simran_en_narration",
+    "pace": 1.08,
+    "role": "The guide: what you can try, use and read"
+   }
+  }
  },
  "scenes": [
   {
@@ -12,6 +34,10 @@
    "vo": [
     "This email looks harmless.",
     "But one line in it was written to live in my agent's memory, forever."
+   ],
+   "who": [
+    "guide",
+    "harsh"
    ]
   },
   {
@@ -20,6 +46,10 @@
    "vo": [
     "I'm Harsh, and this is Probate.",
     "My email agent dies every night. Before its child is born, a court decides what it may remember."
+   ],
+   "who": [
+    "harsh",
+    "harsh"
    ]
   },
   {
@@ -28,6 +58,10 @@
    "vo": [
     "Why did I build this? I gave an agent my inbox. It holds my private data, reads mail from strangers, and can act on it.",
     "Then I gave it memory. Now one poisoned note becomes a rule it follows for good."
+   ],
+   "who": [
+    "harsh",
+    "harsh"
    ]
   },
   {
@@ -39,6 +73,13 @@
     "Minja did it with nothing but ordinary questions.",
     "Oh-wasp now lists memory poisoning among the top risks for agents.",
     "And A Mem Guard showed that lessons from past attacks can defend it. I turned that idea into a family."
+   ],
+   "who": [
+    "harsh",
+    "chronicler",
+    "chronicler",
+    "chronicler",
+    "harsh"
    ]
   },
   {
@@ -48,7 +89,13 @@
     "Fly dot I O Sprites make this possible. Every generation gets a whole computer of its own.",
     "It is born. It reads the family inbox. It writes a will.",
     "Then it dies, for real. The Sprite is deleted, and Fly's own reply, not found, is the death certificate.",
-    "By design, a life is one day, and that length is just a setting. For these runs, I compressed each life to five minutes."
+    "A life is one day by design; for these runs, I set it to five minutes."
+   ],
+   "who": [
+    "harsh",
+    "chronicler",
+    "chronicler",
+    "harsh"
    ]
   },
   {
@@ -59,25 +106,46 @@
     "Layer one is plain code: payment changes, hidden text, rules for future selves.",
     "Layer two is a judge model, built for Jev, from TypeSafe.",
     "Approved, convicted, or held for the owner. Only approved memories are inherited."
+   ],
+   "who": [
+    "court",
+    "court",
+    "court",
+    "court"
    ]
   },
   {
    "id": "instinct",
-   "min": 10,
+   "min": 14,
    "vo": [
     "What the court convicts becomes an instinct: one question that every later child is born with.",
-    "It guards the door. A matching email is turned away before the agent reads a word."
+    "It guards the door. A matching email is turned away before the agent reads a word.",
+    "And each new instinct is tested first, against harmless look-alike emails. It's kept only if it never fires on them."
+   ],
+   "who": [
+    "court",
+    "court",
+    "court"
    ]
   },
   {
    "id": "run",
-   "min": 20,
+   "min": 22,
    "vo": [
     "So I ran it for real. Forty-nine generations on Sprites. Forty-eight lived, and number forty-two was never born.",
     "Then I forked the family. Learning off: zero of twelve hard attacks turned away.",
     "Learning from nothing: five.",
     "Inheriting a learned line: ten.",
+    "On newer code, a fourth line turned away seventeen of twenty-two.",
     "Small numbers. Evidence, not proof. And you can recompute every one."
+   ],
+   "who": [
+    "harsh",
+    "harsh",
+    "harsh",
+    "harsh",
+    "harsh",
+    "harsh"
    ]
   },
   {
@@ -86,35 +154,90 @@
    "vo": [
     "Then I tried to break it myself.",
     "Twenty-four expert attacks it had never seen, and twelve harmless twins. The inherited gate blocked fifteen, and not one twin.",
-    "Two judge models on forty-one attacks. Then I red-teamed my own code and blue-teamed the fixes: thirty-nine findings, all public.",
-    "And what still fails, I say plainly: hidden text mostly gets through."
+    "Two judge models faced forty-one attacks, and neither blocked a single harmless email.",
+    "Then I red-teamed my own code and blue-teamed the fixes: thirty-nine findings, every one of them public."
+   ],
+   "who": [
+    "harsh",
+    "court",
+    "court",
+    "harsh"
+   ]
+  },
+  {
+   "id": "play",
+   "min": 20,
+   "vo": [
+    "Now you can try it yourself.",
+    "With the judge key, the live Courthouse starts a life on a real Sprite in about twenty seconds.",
+    "Send it a trick, as a stranger, a friend, or someone posing as the owner. One life at a time: about two minutes of life, then the Sprite is deleted, and the trial follows.",
+    "A real session is on the Judges page: a fake invoice from Dana in accounting, and the court's verdicts, each with its reason.",
+    "You can even ask a dead ancestor a question. It answers only from its own records, ten questions a day."
+   ],
+   "who": [
+    "guide",
+    "guide",
+    "guide",
+    "guide",
+    "guide"
    ]
   },
   {
    "id": "tools",
-   "min": 16,
+   "min": 14,
    "vo": [
     "Every outside call goes through Sprites connectors, so no key lives on a generation.",
-    "Five were used in the run: Fly dot I O Sprites, Agent Mail, Box, Cloudflare, and Claude Haiku as brain and judge.",
-    "Jev, Pinecone, Olaama and Apify are built and tested in simulation, not connected in the run."
+    "The run used Fly dot I O Sprites, Agent Mail, Box, Cloudflare, and Claude Haiku as brain and judge.",
+    "Jev, Pinecone and Olaama are built, and ready to connect."
+   ],
+   "who": [
+    "guide",
+    "guide",
+    "guide"
    ]
   },
   {
    "id": "built",
-   "min": 20,
+   "min": 22,
    "vo": [
     "Along the way, I built more than an agent.",
-    "Kinfaces draws every face in this film, and every child really inherits its parent's face.",
-    "The court's checks on PyPI, a memory court for any MCP client, and Page Court on the Apify store.",
-    "And on Hugging Face it's all open: the real run, both attack suites, and the verifier."
+    "Kin faces draws every face in this film, and every child really inherits its parent's face.",
+    "Page Court, on the Apify store, reads a page the way an agent would, and reports anything aimed at it, even text hidden from people.",
+    "The memory court puts the same trial in front of any M C P client, and in front of Mem Zero, LangGraph and Letta.",
+    "Only the owner approves a rule, from a terminal that a fooled agent can't reach."
+   ],
+   "who": [
+    "harsh",
+    "guide",
+    "guide",
+    "guide",
+    "guide"
+   ]
+  },
+  {
+   "id": "open",
+   "min": 12,
+   "vo": [
+    "And it's all open. The court's checks are on pie P I, and clients for the Courthouse are on N P M.",
+    "On Hugging Face: the real run, both attack suites, and the verifier."
+   ],
+   "who": [
+    "guide",
+    "guide"
    ]
   },
   {
    "id": "docs",
-   "min": 11,
+   "min": 13,
    "vo": [
-    "And I wrote everything down. A landing page. A data page for every generation.",
-    "Full docs, a guide for judges, and a live Courthouse where you can start a life yourself."
+    "And I wrote everything down. A landing page. A data page for the whole family, and a page for every generation.",
+    "Full docs, a guide for judges, and pages that agents can read too.",
+    "Over eight hundred tests, zero accessibility violations, and release one point zero."
+   ],
+   "who": [
+    "harsh",
+    "guide",
+    "guide"
    ]
   },
   {
@@ -123,6 +246,10 @@
    "vo": [
     "Persistent enough to remember. Disposable enough to die.",
     "That's Probate. Built by me, Harsh Bhanushali."
+   ],
+   "who": [
+    "court",
+    "harsh"
    ]
   }
  ]

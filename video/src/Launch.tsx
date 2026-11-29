@@ -8,6 +8,8 @@ import { Hook } from "./scenes/Hook";
 import { Instinct } from "./scenes/Instinct";
 import { Life } from "./scenes/Life";
 import { Built } from "./scenes/Built";
+import { Open } from "./scenes/Open";
+import { Play } from "./scenes/Play";
 import { RedTeam } from "./scenes/RedTeam";
 import { Research } from "./scenes/Research";
 import { Run } from "./scenes/Run";
@@ -19,7 +21,7 @@ import { C, F, H, W } from "./theme";
 import { Caption, useFonts } from "./ui";
 
 const SCENES: Record<SceneId, React.FC<{ s: SceneScript }>> = {
-  hook: Hook, title: Title, why: Why, research: Research, life: Life, trial: Trial, instinct: Instinct, run: Run, redteam: RedTeam, tools: Tools, built: Built, docs: Docs, close: Close,
+  hook: Hook, title: Title, why: Why, research: Research, life: Life, trial: Trial, instinct: Instinct, run: Run, redteam: RedTeam, play: Play, tools: Tools, built: Built, open: Open, docs: Docs, close: Close,
 };
 
 /**
@@ -34,6 +36,7 @@ const SCENES: Record<SceneId, React.FC<{ s: SceneScript }>> = {
  *   doors   two doors close on the gate, and open on what happened next
  *   shutter the frame tears open in uneven bands, left to right: into the scene where I try to break it
  *   tilt    the camera drops: a new chapter
+ *   (iris and spines come back once each: the live Courthouse opens like the seal, the open data like shelves)
  *   pull    pull back: stepping away to the whole
  */
 type Kind = "iris" | "page" | "spines" | "pan" | "pixels" | "stamp" | "doors" | "shutter" | "tilt" | "pull";
@@ -47,8 +50,10 @@ const INTO: Record<SceneId, { kind: Kind; frames: number }> = {
   instinct: { kind: "stamp", frames: 13 },
   run: { kind: "doors", frames: 28 },
   redteam: { kind: "shutter", frames: 22 },
+  play: { kind: "iris", frames: 22 },
   tools: { kind: "tilt", frames: 18 },
   built: { kind: "pan", frames: 18 },
+  open: { kind: "spines", frames: 24 },
   docs: { kind: "page", frames: 24 },
   close: { kind: "pull", frames: 20 },
 };

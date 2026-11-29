@@ -112,9 +112,9 @@ By design a life is **one day**: the agent dies every night. The real run used *
 
 No sign-up and no key. Prerequisite: [`uv`](https://docs.astral.sh/uv/) (it provides `uvx`).
 
-> **Note:** the Courthouse is currently offline for the public, so the live site's `/judges` and `/evidence` pages return 404. The live demo Courthouse is deployed on demand; until then use the dataset + verifier + `make sim` below.
+> **Live:** The live Courthouse is up at [probate-courthouse-bonez.sprites.app](https://probate-courthouse-bonez.sprites.app) (release v1.0.0): the family's history, trials and evidence are open to anyone, and judge play (start a life, send it a trick) needs the judge key in the submission text. It sleeps when idle, so a first visit can take up to about 12 seconds to wake.
 
-1. **In a browser (when the demo Courthouse is up):** [pick a trick and see what the checks find](https://probate.dualmindlab.tech/#will).
+1. **In a browser:** [pick a trick and see what the checks find](https://probate.dualmindlab.tech/#will).
 2. **In a terminal:**
 
    ```bash
@@ -129,7 +129,7 @@ No sign-up and no key. Prerequisite: [`uv`](https://docs.astral.sh/uv/) (it prov
 
 <br>
 
-> **Note:** the live demo Courthouse is deployed on demand; until then use the dataset + verifier + `make sim`. The steps below describe it once it is up.
+> **Live:** The live Courthouse is up at [probate-courthouse-bonez.sprites.app](https://probate-courthouse-bonez.sprites.app) (release v1.0.0): the family's history, trials and evidence are open to anyone, and judge play (start a life, send it a trick) needs the judge key in the submission text. It sleeps when idle, so a first visit can take up to about 12 seconds to wake.
 
 **Watch a life in about three minutes** (the life itself is 120 s; birth and trial take the rest)**.** The live site has a "Run a life" panel at the top of the home page. The Courthouse sleeps when nobody is looking, to save credits, and wakes when you press the button. Then:
 
@@ -564,7 +564,7 @@ docs/                     specs: overview, tech spec, court spec, attack suite, 
 | | |
 | --- | --- |
 | **Start here** | [For judges](apps/site/content/docs/%28guide%29/for-judges.mdx), and [every claim and how to check it](apps/site/content/docs/%28guide%29/proof.mdx) |
-| **Live site** | [probate.dualmindlab.tech](https://probate.dualmindlab.tech) (the live demo Courthouse is deployed on demand; until then use the dataset + verifier + `make sim`) |
+| **Live site** | [probate.dualmindlab.tech](https://probate.dualmindlab.tech) and the live Courthouse at [probate-courthouse-bonez.sprites.app](https://probate-courthouse-bonez.sprites.app) (judge play needs the key in the submission text) |
 | **Docs** | [Guide, run it, reference, project](apps/site/content/docs), with an [API reference](apps/site/content/docs/%28reference%29/reference/api) built from [`openapi.json`](apps/site/openapi.json) |
 | **Datasets** | [real run](https://huggingface.co/datasets/harshbhx/probate-real-run), [attack suite](https://huggingface.co/datasets/harshbhx/probate-attack-suite), [simulated runs](https://huggingface.co/datasets/harshbhx/probate-simulated-runs) (labelled simulated) |
 | **Releases** | [v0.1.0](https://github.com/harshbhx/probate/releases/tag/v0.1.0), [v0.2.0](https://github.com/harshbhx/probate/releases/tag/v0.2.0), [changelog](CHANGELOG.md) |

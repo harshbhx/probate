@@ -1,11 +1,13 @@
 0:00 Intro
-0:16 Why I built it
-0:29 The research
-0:52 A life on a Sprite
-1:19 The two-layer court
-1:38 Instincts
-1:51 The real run
-2:13 I tried to break it
-2:35 Connectors
-2:56 Built along the way
-3:16 Docs and data
+0:18 Why I built it
+0:33 The research
+0:58 A life on a Sprite
+1:22 The two-layer court
+1:45 Instincts
+2:06 The real run
+2:34 I tried to break it
+2:58 Try it yourself
+3:28 Connectors
+3:43 Built along the way
+4:10 Open data and packages
+4:22 Docs and data

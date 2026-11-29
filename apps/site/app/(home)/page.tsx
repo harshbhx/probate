@@ -277,7 +277,7 @@ function BuiltOn() {
         <h2 id="built" className="text-[14px] text-mist">
           What the family runs on
         </h2>
-        <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4 lg:grid-cols-8">
+        <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 lg:grid-cols-9">
           {PARTS.map((p) => (
             <li key={p.name} className="border-l border-line-strong pl-4">
               <div className="text-[17px] font-medium tracking-[-0.01em] text-moon">{p.name}</div>
