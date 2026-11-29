@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "@probate/web",
   "private": true,
   "version": "0.1.0",
@@ -7,9 +7,10 @@
     "dev": "vite",
     "build": "tsc -p . && vite build",
     "preview": "vite preview",
-    "prelint": "npm run build -w kinfaces",
-    "predev": "npm run build -w kinfaces",
-    "prebuild": "npm run build -w kinfaces",
+    "gen:start": "node --experimental-strip-types --no-warnings scripts/gen-start.mjs",
+    "prelint": "npm run build -w kinfaces && npm run gen:start",
+    "predev": "npm run build -w kinfaces && npm run gen:start",
+    "prebuild": "npm run build -w kinfaces && npm run gen:start",
     "lint": "tsc -p .",
     "check:overflow": "node scripts/check-overflow.mjs",
     "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
@@ -39,6 +40,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "playwright-core": "^1.49.1",
+    "qrcode-generator": "1.4.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"

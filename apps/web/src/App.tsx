@@ -11,6 +11,7 @@ import { Generation } from "./pages/Generation";
 import { Instincts } from "./pages/Instincts";
 import { Evidence } from "./pages/Evidence";
 import { Judges } from "./pages/Judges";
+import { Start } from "./pages/Start";
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/instincts" element={<Instincts mode={mode} />} />
         <Route path="/evidence" element={<Evidence summary={summary} />} />
         <Route path="/judges" element={<Judges summary={summary} />} />
+        <Route path="/start" element={<Start />} />
         <Route
           path="*"
           element={

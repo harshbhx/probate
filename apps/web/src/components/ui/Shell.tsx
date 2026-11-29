@@ -19,7 +19,10 @@ const LINKS = [
   { to: "/instincts", label: "Instincts" },
   { to: "/evidence", label: "Evidence" },
   { to: "/judges", label: "Judges" },
+  { to: "/start", label: "Start" },
 ];
+/** The phone tab bar keeps five tabs (six would not fit at 360 px); Start has its own button in the header there. */
+const TAB_LINKS = LINKS.filter((l) => l.to !== "/start");
 
 export function Nav({ summary }: { summary: Summary | null }) {
   const [scrolled, setScrolled] = useState(false);
@@ -83,6 +86,12 @@ export function Nav({ summary }: { summary: Summary | null }) {
             </a>
           )}
           {summary?.living && <LivePill gen={summary.living} compact />}
+          <Link
+            to="/start"
+            className="inline-flex min-h-11 items-center rounded-lg border border-line-strong px-4 text-[14px] text-moon transition-colors hover:border-gilt/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gilt md:hidden"
+          >
+            Start
+          </Link>
         </div>
       </nav>
     </header>
@@ -94,7 +103,7 @@ export function MobileTabs() {
   return (
     <nav aria-label="Sections" className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 md:hidden">
       <ul className="glass flex justify-between rounded-2xl p-1.5 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.8)]">
-        {LINKS.map((l) => {
+        {TAB_LINKS.map((l) => {
           const active = l.end ? loc.pathname === l.to : loc.pathname.startsWith(l.to);
           return (
             <li key={l.to} className="relative flex-1">

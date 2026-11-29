@@ -21,6 +21,10 @@ heading (`## beta-N (date, short name)` for the earlier checkpoints, `## 1.0.0 (
 
 ## Unreleased
 
+### Added
+
+- A "Start here" hub at `/start` on the Courthouse (nav "Start", footer, and a Start button on phones): three big actions, every important link in five groups with copy and open buttons, a live Sprite status strip read from the Courthouse's own public API (it says "Waking the Sprite" instead of an error when the Sprite is cold, and shows no mail numbers), a QR code of the hub address made at build time, and the same list as `/links.json`. The site's `/links` page now shows the same groups with a "Live on the Sprite" chip.
+
 ### Fixed
 
 - The launch film is linked everywhere: a "watch the film" badge and a row in the README, the site's links list and nav (now "The launch film", 4:48, instead of "the 90-second video" with a note that said a generation was fooled), the judges' guide, the fact sheet and its PDF, docs/08 and the video README. The README's releases row lists v1.0.0. ([#312](https://github.com/harshbhx/probate/pull/312), fixes [#311](https://github.com/harshbhx/probate/issues/311))

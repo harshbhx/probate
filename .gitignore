@@ -16,3 +16,6 @@ node_modules/
 apps/web/dist/
 packages/faces/dist/
 packages/mcp/dist/
+# written by apps/web/scripts/gen-start.mjs at build
+apps/web/public/links.json
+apps/web/src/generated/

@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 // Phone-width regression check for the Courthouse app.
 //
 // Serves the built app (apps/web/dist) with a tiny static server, replays REAL Courthouse API answers
@@ -108,6 +108,7 @@ async function mock(page, state = STATES.rest) {
   await page.route("**/api/**", (route) => {
     const u = new URL(route.request().url());
     const p = u.pathname;
+    if (state.hold && (p === "/api/summary" || p === "/api/play/status")) return new Promise(() => {}); // a cold Sprite: never answers
     try {
       if (p === "/api/summary") return json(route, fx("summary"));
       if (p === "/api/play/status") return json(route, state.status ?? status);
@@ -151,6 +152,9 @@ const PAGES = [
   { name: "gen-53", path: "/gen/53" },
   { name: "instincts", path: "/instincts" },
   { name: "evidence", path: "/evidence" },
+  { name: "start", path: "/start" },
+  { name: "start-living", path: "/start", state: STATES.living },
+  { name: "start-waking", path: "/start", state: { status, hold: true }, wait: 3400 }, // the Sprite is cold: "Waking the Sprite" with a skeleton
   ...Object.entries(STATES).map(([s, state]) => ({ name: `judges-${s}`, path: "/judges", state })),
 ].filter((p) => !process.env.ONLY || p.name.includes(process.env.ONLY));
 
@@ -210,8 +214,8 @@ for (const width of WIDTHS) {
     if (state.key) await page.addInitScript((k) => sessionStorage.setItem("probate.judge.key", k), state.key);
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.goto(base + pg.path, { waitUntil: "networkidle" });
-    await page.waitForTimeout(600);
+    await page.goto(base + pg.path, { waitUntil: state.hold ? "load" : "networkidle" });
+    await page.waitForTimeout(pg.wait ?? 600);
     if (state.tab) {
       await page.getByRole("tab", { name: state.tab }).click();
       await page.waitForTimeout(400);
