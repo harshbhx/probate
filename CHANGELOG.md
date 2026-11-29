@@ -27,6 +27,8 @@ heading (`## beta-N (date, short name)` for the earlier checkpoints, `## 1.0.0 (
 
 ### Fixed
 
+- Error pages: unknown addresses get a themed "certificate of absence" 404 on the site and in the Courthouse (real 404 status, JSON 404 for unknown `/api/*` paths and generation numbers), plus a calm "Something went wrong" page with retry.
+
 - The launch film is linked everywhere: a "watch the film" badge and a row in the README, the site's links list and nav (now "The launch film", 4:48, instead of "the 90-second video" with a note that said a generation was fooled), the judges' guide, the fact sheet and its PDF, docs/08 and the video README. The README's releases row lists v1.0.0. ([#312](https://github.com/harshbhx/probate/pull/312), fixes [#311](https://github.com/harshbhx/probate/issues/311))
 - The film's closing line is heard as "disposable", not "discoverable": it is spelled for the ear and re-recorded (4:48). ([#310](https://github.com/harshbhx/probate/pull/310), fixes [#309](https://github.com/harshbhx/probate/issues/309))
 

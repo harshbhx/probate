@@ -77,10 +77,10 @@ def test_summary_carries_the_scoring_rules_and_environment(client):
 
 
 def test_huge_integers_are_a_4xx_not_a_500(client):
-    """RT-09: SQLite cannot hold these; the API must answer 422, never 500."""
+    """RT-09: SQLite cannot hold these; a generation that cannot exist is a JSON 404 (GET) or 422, never 500."""
     big = "99999999999999999999"
-    assert client.get(f"/api/generations/{big}").status_code == 422
-    assert client.get(f"/api/trials/{big}").status_code == 422
+    assert client.get(f"/api/generations/{big}").status_code == 404
+    assert client.get(f"/api/trials/{big}").status_code == 404
     assert client.get(f"/api/events?since={big}").status_code == 422
     assert client.get("/api/events?since=-1").status_code == 422
     assert client.post(f"/api/generations/{big}/ask", json={"question": "hi"}).status_code == 422

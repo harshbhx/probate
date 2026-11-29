@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { cx } from "../../lib/format";
+import { NotFoundCertificate, TroubleCard } from "./Absence";
 
 /** Shown on the page of a visitor life: it is judge play, not part of the recorded run. */
 export function VisitorBanner({ gen }: { gen: number }) {
@@ -44,18 +45,8 @@ export function Empty({ title, children, action }: { title: string; children: Re
 }
 
 export function ErrorState({ status }: { status?: number }) {
-  if (status === 404) {
-    return (
-      <Empty title="Not in the register" action={{ to: "/", label: "Go to the family" }}>
-        There's no generation, trial or page at this address.
-      </Empty>
-    );
-  }
-  return (
-    <Empty title="The Courthouse tripped" action={{ to: "/", label: "Go to the family" }}>
-      Something went wrong on our side. The family keeps living; try this page again in a minute.
-    </Empty>
-  );
+  if (status === 404) return <NotFoundCertificate />;
+  return <TroubleCard />;
 }
 
 export function SectionHead({ title, children, className }: { title: string; children?: React.ReactNode; className?: string }) {

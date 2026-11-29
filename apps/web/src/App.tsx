@@ -4,7 +4,8 @@ import { MotionConfig } from "motion/react";
 import type { Summary } from "./lib/api";
 import { useApi, useTitle } from "./lib/hooks";
 import { Footer, MobileTabs, Nav, Page } from "./components/ui/Shell";
-import { Empty } from "./components/ui/States";
+import { NotFoundCertificate } from "./components/ui/Absence";
+import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { Home } from "./pages/Home";
 import { Trial, TrialIndex } from "./pages/Trial";
 import { Generation } from "./pages/Generation";
@@ -36,6 +37,7 @@ export default function App() {
       </a>
       <ScrollTop />
       <Nav summary={summary} />
+      <ErrorBoundary>
       <Routes>
         <Route path="/" element={<Home summary={summary} />} />
         <Route path="/trial" element={<TrialIndex summary={summary} />} />
@@ -50,13 +52,12 @@ export default function App() {
           element={
             <Page>
               <NotFoundTitle />
-              <Empty title="Not in the register" action={{ to: "/", label: "Go to the family" }}>
-                There's no generation, trial or page at this address.
-              </Empty>
+              <NotFoundCertificate />
             </Page>
           }
         />
       </Routes>
+      </ErrorBoundary>
       <Footer />
       <MobileTabs />
     </MotionConfig>

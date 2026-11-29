@@ -1,0 +1,51 @@
+/* Error pages (absence.tsx): a candle that flickers and dust that drifts up. Both stop under prefers-reduced-motion. */
+.absence-card {
+  box-shadow: 0 18px 48px -24px rgb(0 0 0 / 0.55);
+}
+.absence-stone {
+  border-radius: 42px 42px 8px 8px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-night-3);
+  padding: 14px 12px 8px;
+}
+.absence-dust {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.absence-dust i {
+  position: absolute;
+  bottom: -4px;
+  width: 3px;
+  height: 3px;
+  background: var(--color-gilt);
+  opacity: 0;
+}
+.absence-flame {
+  transform-origin: 14px 21px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .absence-flame {
+    animation: absence-flicker 2.4s ease-in-out infinite;
+  }
+  .absence-glow {
+    animation: absence-glow 2.4s ease-in-out infinite;
+  }
+  .absence-dust i {
+    animation: absence-rise 9s linear infinite;
+  }
+}
+@keyframes absence-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  30% { transform: scale(0.94, 1.05) rotate(-2deg); }
+  60% { transform: scale(1.04, 0.96) rotate(2deg); }
+}
+@keyframes absence-glow {
+  0%, 100% { opacity: 0.18; }
+  50% { opacity: 0.3; }
+}
+@keyframes absence-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.5; }
+  100% { transform: translateY(-320px); opacity: 0; }
+}

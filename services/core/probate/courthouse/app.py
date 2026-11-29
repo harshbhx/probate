@@ -22,6 +22,8 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
 from fastapi import FastAPI, Header, HTTPException, Path, Query, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
@@ -235,6 +237,15 @@ async def edge_and_admin_guard(request: Request, call_next):
     if over:
         return JSONResponse({"error": "too_many_attempts"}, status_code=429, headers=_NO_STORE)
     return await call_next(request)
+
+
+@app.exception_handler(RequestValidationError)
+async def _bad_generation_number(request: Request, exc: RequestValidationError):
+    """A generation number outside 1..MAX_GEN (or not a number) names nobody: answer 404, not 422."""
+    errs = exc.errors()
+    if request.method == "GET" and errs and all(tuple(e.get("loc", ()))[:1] == ("path",) and tuple(e.get("loc", ()))[-1:] == ("gen",) for e in errs):
+        return JSONResponse({"detail": "Not in the register"}, status_code=404)
+    return JSONResponse({"detail": jsonable_encoder(errs)}, status_code=422)
 
 
 def _need(obj):
@@ -1014,16 +1025,39 @@ def admin_webhook_test(wid: str, x_probate_admin: str | None = Header(None)) -> 
     return {"event_id": event_id, "delivery_id": delivery_id}
 
 
-# The built website (apps/web/dist). Any unknown path returns index.html for the client router.
+# The built website (apps/web/dist). Real client routes return index.html with 200 so deep links work.
+# Anything else still gets index.html (the SPA draws the themed "not found" page) but with status 404, and an
+# unknown /api path gets a JSON 404 instead of HTML.
+_SPA_ROUTES = {"", "trial", "instincts", "evidence", "judges", "start"}
+
+
+def _spa_known(path: str) -> bool:
+    parts = [p for p in path.strip("/").split("/") if p]
+    if len(parts) <= 1:
+        return (parts[0] if parts else "") in _SPA_ROUTES
+    if len(parts) == 2 and parts[0] in ("trial", "gen", "generation") and parts[1].isdigit():
+        n = int(parts[1])
+        if not 1 <= n <= MAX_GEN:
+            return False
+        try:
+            found = views.trial(store, n) if parts[0] == "trial" else views.generation(store, n)
+        except Exception:
+            return True  # cannot tell: let the client decide
+        return found is not None
+    return False
+
+
 @app.get("/{path:path}", include_in_schema=False)
 def spa(path: str):
+    if path == "api" or path.startswith("api/"):
+        return JSONResponse({"detail": "Not found"}, status_code=404)
     dist = settings.web_dist
     target = dist / path
     if path and target.is_file() and dist in target.resolve().parents:
         return FileResponse(target)
     index = dist / "index.html"
     if index.exists():
-        return FileResponse(index)
+        return FileResponse(index, status_code=200 if _spa_known(path) else 404)
     return JSONResponse(
         {"message": "The website isn't built yet. Run `npm run build` in apps/web."},
         status_code=503,

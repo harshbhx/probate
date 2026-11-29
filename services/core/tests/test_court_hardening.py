@@ -259,9 +259,9 @@ def test_huge_ids_are_a_clean_error_not_a_500(client):
     for path in (
         "/api/generations/99999999999999999999",
         "/api/trials/99999999999999999999",
-        "/api/events?since=99999999999999999999",
     ):
-        assert c.get(path).status_code == 422
+        assert c.get(path).status_code == 404  # no such generation
+    assert c.get("/api/events?since=99999999999999999999").status_code == 422
     r = c.post("/api/generations/99999999999999999999/ask", json={"question": "hi"})
     assert r.status_code == 422
 
