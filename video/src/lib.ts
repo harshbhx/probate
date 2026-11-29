@@ -8,6 +8,9 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const out = Easing.bezier(0.16, 1, 0.3, 1);
 export const exit = Easing.bezier(0.7, 0, 0.84, 0);
 export const inOut = Easing.bezier(0.65, 0, 0.35, 1);
+/** A small overshoot, for marks that land: stamps, nodes, dots. Never for text. */
+export const back = Easing.bezier(0.34, 1.56, 0.64, 1);
+export const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 
 /** 0 to 1 between two moments (seconds), eased. */
 export const prog = (frame: number, from: number, dur: number, easing = out) =>

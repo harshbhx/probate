@@ -33,8 +33,8 @@ export const Docs: React.FC<{ s: SceneScript }> = ({ s }) => {
       hud={<Head title={t < wide ? (t < a - 0.3 ? "Everything is written down." : t < b - 0.3 ? "A data page for every generation." : "And full docs.") : undefined} at={t < a - 0.3 ? 0.3 : t < b - 0.3 ? a : b} />}
     >
       <Browser x={PAGES[0].x} y={290} w={1500} h={740} src={PAGES[0].src} url={PAGES[0].url} scroll={sc(1.6, a - 2.0, 760)} tilt={arrive} />
-      <Browser x={PAGES[1].x} y={290} w={1500} h={740} src={PAGES[1].src} url={PAGES[1].url} scroll={sc(a + 0.7, b - a - 1.0, 1000)} tilt={0} />
-      <Browser x={PAGES[2].x} y={290} w={1500} h={740} src={PAGES[2].src} url={PAGES[2].url} scroll={sc(b + 0.8, wide - b - 1.0, 640)} tilt={0} />
+      <Browser x={PAGES[1].x} y={290} w={1500} h={740} src={PAGES[1].src} url={PAGES[1].url} scroll={sc(a + 0.7, b - a - 1.0, 1000)} tilt={(1 - prog(frame, a - 0.4, 1.0, inOut)) * 0.8} />
+      <Browser x={PAGES[2].x} y={290} w={1500} h={740} src={PAGES[2].src} url={PAGES[2].url} scroll={sc(b + 0.8, wide - b - 1.0, 640)} tilt={(1 - prog(frame, b - 0.4, 1.0, inOut)) * 0.8} />
       {PAGES.map((p, i) => (
         <div key={p.name} style={{ ...box(p.x, 1090, 1500), ...fade(frame, wide + 0.5 + i * 0.15) }}>
           <div style={{ font: `400 120px/1.1 ${F.serif}`, letterSpacing: "-0.02em" }}>{p.name}</div>
