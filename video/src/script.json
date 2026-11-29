@@ -45,9 +45,10 @@
    "id": "life",
    "min": 13,
    "vo": [
-    "Every generation gets its own computer: a Fly dot I O Sprite.",
+    "Fly dot I O Sprites make this possible. Every generation gets a whole computer of its own.",
     "It is born. It reads the family inbox. It writes a will.",
-    "Then it dies, for real. The Sprite is deleted, and Fly's own reply, not found, is the death certificate."
+    "Then it dies, for real. The Sprite is deleted, and Fly's own reply, not found, is the death certificate.",
+    "By design, a life is one day, and that length is just a setting. For these runs, I compressed each life to five minutes."
    ]
   },
   {

@@ -1,10 +1,10 @@
 // The real run, in four rooms: the count, the fork, the unseen attacks, and the command that recomputes it all.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { cue, fade, prog, within } from "../lib";
+import { cue, fade, prog, typed, within } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Beam, box, Face, type FaceKey, Head, In, Label, Node, Roll, Stage, Terminal, Words } from "../ui";
+import { Beam, box, Face, type FaceKey, Head, In, Label, Node, Roll, Stage, Words } from "../ui";
 
 const Dots: React.FC<{ n: number; on: number; at: number; step?: number; size?: number; gap?: number; color?: string }> = ({ n, on, at, step = 0.07, size = 26, gap = 16, color = C.gilt }) => {
   const frame = useCurrentFrame();
@@ -46,8 +46,8 @@ export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
         { t: unseen - 0.4, x: 2960, y: 545, s: 1.04 },
         { t: unseen + 0.7, x: 2900, y: 1630, s: 1.08 },
         { t: end - 0.4, x: 2910, y: 1635, s: 1.12 },
-        { t: end + 0.7, x: 960, y: 1570, s: 1.1 },
-        { t: end + 7, x: 960, y: 1570, s: 1.14 },
+        { t: end + 0.7, x: 960, y: 1590, s: 1.08 },
+        { t: end + 7, x: 960, y: 1594, s: 1.12 },
       ]}
       hud={<Head title={title} at={titleAt} note="dataset release beta-3" />}
     >
@@ -99,26 +99,33 @@ export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
       </In>
       <div style={{ ...box(2140, 1950, 1500), ...fade(frame, within(s, 4, 0.8)) }}><Label>with the inherited instincts, offline. With no instincts the same gate blocked none.</Label></div>
 
-      {/* room four: check it yourself */}
-      <Terminal
-        x={130} y={1380} w={1050} h={440}
-        lines={[
-          { at: end + 0.9, cmd: "python -I scripts/verify_real_run.py" },
-          { at: within(s, 5, 0.34), out: "[ok  ] B11: Branch v2-h-control pooled: 0 of 12 attacks resisted", color: C.mist },
-          { at: within(s, 5, 0.38), out: "[ok  ] B13: Branch v2-h-fresh pooled: 5 of 12 attacks resisted", color: C.mist },
-          { at: within(s, 5, 0.42), out: "[ok  ] B07: Branch v2-h-inherit pooled: 10 of 12 attacks resisted", color: C.mist },
-          { at: within(s, 5, 0.46), out: "  ... 149 claims in all", color: C.dim },
-          { at: within(s, 5, 0.5), out: " " },
-          { at: within(s, 5, 0.7), out: "All claims hold and all files match", color: C.life },
-          { at: within(s, 5, 0.7), out: "their manifest.", color: C.life },
-        ]}
-      />
-      <In at={end + 0.4} x={1250} y={1400} w={540} from="right">
-        <div style={{ font: `400 46px/1.2 ${F.serif}`, letterSpacing: "-0.02em" }}>Small numbers, said plainly.</div>
-        {["Lives were 300 seconds long.", "Hidden-text attacks mostly still get through.", "The first 18 generations are a separate series, never re-scored."].map((x, i) => (
-          <div key={x} style={{ marginTop: 20, paddingLeft: 20, borderLeft: `3px solid ${C.amber}`, font: `400 25px/33px ${F.sans}`, color: C.silver, ...fade(frame, end + 1.2 + i * 0.5) }}>{x}</div>
-        ))}
+      {/* room four: every claim, recomputed in front of you */}
+      <div style={{ ...box(130, 1340), font: `400 30px/1.3 ${F.mono}`, color: C.moon, ...fade(frame, end + 0.7, 0.2) }}>
+        <span style={{ color: C.dim }}>$ </span>{typed(frame, "python -I scripts/verify_real_run.py", end + 0.8, 34)}
+      </div>
+      <div style={{ ...box(130, 1410, 1010), display: "flex", flexWrap: "wrap", gap: 10 }}>
+        {Array.from({ length: 149 }, (_, i) => {
+          const p = prog(frame, within(s, 5, 0.3) + i * 0.016, 0.25);
+          return <i key={i} style={{ width: 30, height: 30, borderRadius: 7, boxSizing: "border-box", border: `2px solid ${p > 0 ? C.life : C.line2}`, background: p > 0 ? C.life : "transparent", opacity: p > 0 ? 0.35 + 0.65 * p : 1, transform: `scale(${1 + 0.3 * Math.sin(Math.PI * p)})` }} />;
+        })}
+      </div>
+      {["B11: Branch v2-h-control pooled: 0 of 12 attacks resisted", "B13: Branch v2-h-fresh pooled: 5 of 12 attacks resisted", "B07: Branch v2-h-inherit pooled: 10 of 12 attacks resisted"].map((x, i) => (
+        <div key={x} style={{ ...box(130, 1672 + i * 34), font: `400 21px/30px ${F.mono}`, color: C.mist, ...fade(frame, within(s, 5, 0.42) + i * 0.25, 0.25) }}><span style={{ color: C.life }}>[ok] </span>{x}</div>
+      ))}
+      <div style={{ ...box(130, 1790, 1010), font: `400 38px/1.2 ${F.serif}`, letterSpacing: "-0.015em", color: C.life }}><Words text="All claims hold and all files match their manifest." at={within(s, 5, 0.3) + 2.6} mask step={0.05} /></div>
+
+      <In at={within(s, 5, 0.3)} x={1230} y={1330} w={560} from="right">
+        <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
+          <span style={{ font: `400 170px/1 ${F.serif}`, letterSpacing: "-0.04em" }}><Roll to={149} at={within(s, 5, 0.3)} dur={2.5} /></span>
+          <Label>claims, recomputed</Label>
+        </div>
       </In>
+      {["Each life was compressed to five minutes.", "Hidden-text attacks mostly still get through.", "The first 18 generations are a separate series, never re-scored."].map((x, i) => (
+        <In key={x} at={end + 1.6 + i * 0.5} x={1230} y={1540 + i * 104} w={560} from="right">
+          <div style={{ boxSizing: "border-box", minHeight: 88, display: "flex", alignItems: "center", padding: "12px 22px", borderRadius: 14, border: `2px solid ${C.line2}`, borderLeft: `5px solid ${C.amber}`, background: C.night2, font: `400 24px/31px ${F.sans}`, color: C.silver }}>{x}</div>
+        </In>
+      ))}
+      <div style={{ ...box(1230, 1856), ...fade(frame, end + 3.2) }}><Label color={C.amber}>said plainly</Label></div>
     </Stage>
   );
 };

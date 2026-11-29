@@ -110,7 +110,7 @@ for i in range(11): put(fx, cue("title", 1) + 1.3 + i * 0.12, tick(0.6), 0.07)
 put(fx, cue("title", 1, 0.9), pluck(81, 1), 0.1)
 moves = [cue("hook", 1, 0.02), cue("hook", 1) + 2.6, cue("title", 1) + 0.1, cue("why", 1) + 0.1,
          *[cue("research", i) - 0.4 for i in (1, 2, 3, 4)], cue("research", 4, 0.66),
-         cue("life", 1) - 0.2, cue("life", 2) + 0.1, cue("life", 2, 0.55),
+         cue("life", 1) - 0.2, cue("life", 2) + 0.1, cue("life", 2, 0.56), cue("life", 3) - 0.3, cue("life", 3, 0.56),
          *[cue("trial", i) - 0.4 for i in (1, 2, 3)], cue("trial", 3, 0.55) + 0.3,
          cue("instinct", 0, 0.3) - 0.4, cue("instinct", 1) - 0.2,
          cue("run", 1) - 0.3, cue("run", 4) - 0.3, cue("run", 5) - 0.3,
@@ -134,13 +134,25 @@ n = int(1.5 * SR); put(fx, cue("life", 2, 0.3) + 0.45, hp(rng.standard_normal(n)
 for i in range(0, 49, 3): put(fx, start["run"] + cue("run", 0, 0.3) - start["run"] - 0.6 + (i / 49) * 1.8, tick(0.4), 0.05)
 for f in (0.02, 0.16, 0.3): put(fx, cue("trial", 3, f) + 0.26, knock(), 0.5)
 put(fx, start["instinct"] + 0.9 + 0.26, knock(), 0.5)
-put(fx, cue("instinct", 1, 0.42), knock(0.8), 0.5)
-put(fx, cue("life", 2, 0.55), knock(0.7), 0.45)
+put(fx, cue("instinct", 1) + 2.3, knock(0.8), 0.5)
+put(fx, cue("instinct", 0, 0.3) - 0.45, pluck(86, 1), 0.12)  # the words fall into one gem
+for x in (1.9, 4.3): put(fx, cue("instinct", 1) + x, pluck(81, 1), 0.09)  # mail that passes
+for x in (1.0, 3.4): put(fx, cue("instinct", 1) + x, tick(0.7), 0.14)  # the door lifts
+# why: the note is kept, then four later conversations obey it
+put(fx, cue("why", 1) + 1.25, knock(0.5), 0.35)
+for i in range(4): put(fx, cue("why", 1) + 2.45 + i * 0.2, tick(), 0.16)
+# life: born, the will, the certificate, and forty-nine short lives
+put(fx, cue("life", 0, 0.72), pluck(81, 1), 0.12); put(fx, cue("life", 1, 0.72), pluck(74, 1), 0.08)
+put(fx, cue("life", 2, 0.56) + 0.95, knock(0.9), 0.5)
+for i in range(0, 49, 2): put(fx, cue("life", 3, 0.78) + i * 0.022, tick(0.4), 0.05)
+# run: 149 claims tick over
+for i in range(0, 149, 5): put(fx, cue("run", 5, 0.3) + i * 0.016, tick(0.4), 0.05)
+put(fx, cue("life", 2, 0.56), tick(), 0.25)
 put(fx, cue("hook", 1) + 0.9, tick(), 0.25)
 for i, (l, f) in enumerate(((1, 0.62), (2, 0.6), (3, 0.6))): put(fx, cue("run", l, f), pluck(62 + 5 * i, 1), 0.12)
 put(fx, start["title"] + 1.25, bell(74), 0.13)
 put(fx, cue("research", 4, 0.66) + 0.8, bell(77), 0.07)
-put(fx, cue("run", 5, 0.84), bell(81), 0.07)
+put(fx, cue("run", 5, 0.3) + 2.6, bell(81), 0.08)
 put(fx, cue("close", 1) + 0.95, bell(74), 0.14); put(fx, cue("close", 1) + 1.9, bell(69), 0.08)
 
 # --- duck the score under the voice ---
