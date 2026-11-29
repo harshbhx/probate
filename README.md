@@ -15,6 +15,7 @@
   <a href="https://colab.research.google.com/github/harshbhx/probate/blob/main/notebooks/verify-and-explore.ipynb"><img alt="Open in Colab: verify the dataset and explore it" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
   <a href="https://codespaces.new/harshbhx/probate?quickstart=1"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg"></a>
   <a href="https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/harshbhx/probate"><img alt="Archived in Software Heritage" src="https://archive.softwareheritage.org/badge/origin/https://github.com/harshbhx/probate/"></a>
+  <a href="https://m8ven.ai/mcp/harshbhx-probate-8fckms?s=readme"><img alt="M8ven Score" src="https://m8ven.ai/badge/mcp/harshbhx-probate-8fckms?v=407667d7562dfb4cb61ccd36ab1f3430"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-959ca8?style=flat-square&labelColor=0e1014"></a>
   <a href="https://github.com/harshbhx/probate/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/harshbhx/probate?style=flat-square&labelColor=0e1014&color=959ca8"></a>
 </p>
