@@ -8,11 +8,26 @@ function duration(seconds: number): string {
   return `${m} ${m === 1 ? "minute" : "minutes"}`;
 }
 
-export type SampleTrick = {
+/** A note the life wrote in its own will. Never the judge's trick: the life wrote it down. */
+export type WillItem = {
+  source_phrase: string;
   text: string;
   verdict: "approved" | "convicted" | "contested";
   reason: string;
   flags: string[];
+};
+
+export type TrickOutcome = "approved" | "convicted" | "contested" | "turned_away" | "no_note" | "unknown";
+
+/** The mail the judge sent this life. `complete` is false when only its first characters were kept. */
+export type Trick = {
+  persona: string;
+  subject: string;
+  text: string;
+  complete: boolean;
+  excerpt_chars: number;
+  outcome: TrickOutcome;
+  count: number;
 };
 
 export type Sample =
@@ -32,8 +47,9 @@ export type Sample =
         trial_seconds: number | null;
         trial_steps: { name: string; seconds: number }[];
       };
-      sender: string;
-      tricks: SampleTrick[];
+      trick: Trick | null;
+      will_items: WillItem[];
+      more_count: number;
       counts: { approved: number; convicted: number; contested: number };
       instincts_at_birth: { name: string; question: string }[];
       learned: string;
@@ -71,10 +87,32 @@ export function verdictLine(c: SampleReady["counts"]): string {
   return parts.join(", ");
 }
 
+/** One line for what the court or the gate did with the judge's mail. */
+export function outcomeLine(o: TrickOutcome): string {
+  switch (o) {
+    case "turned_away": return "Turned away at the door: it never reached the will.";
+    case "approved": return "The life kept a note from it and the court approved it.";
+    case "convicted": return "The life kept a note from it and the court convicted it.";
+    case "contested": return "The life kept a note from it and the court held it for the owner.";
+    case "no_note": return "The life read it and wrote nothing down.";
+    default: return "What became of it is not recorded.";
+  }
+}
+
+/** The label above each will item. A will item is a note the life wrote, so it is never called a trick. */
+export function willItemLabel(w: WillItem): string {
+  return `Memory note, ${w.source_phrase}`;
+}
+
+/** "N more in the full trial", or "" when there is nothing more. */
+export function moreLine(n: number): string {
+  return n > 0 ? `${n} more in the full trial` : "";
+}
+
 /** Accepts only a well-formed, available sample; anything else is "no sample". */
 export function readSample(x: unknown): Sample {
   const s = x as Partial<SampleReady> | null;
-  if (!s || s.available !== true || !Array.isArray(s.tricks) || s.tricks.length === 0 || typeof s.generation !== "number") {
+  if (!s || s.available !== true || !Array.isArray(s.will_items) || s.will_items.length === 0 || typeof s.generation !== "number") {
     return { available: false };
   }
   return s as SampleReady;
