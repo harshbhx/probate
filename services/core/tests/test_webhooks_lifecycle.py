@@ -81,7 +81,7 @@ def test_a_life_emits_its_events_to_a_local_receiver(tmp_path, monkeypatch, rece
     ep, secret = rig.hooks.create_endpoint(receiver.url)
     rig.od.start("1.1.1.1", T0)
     rig.run_to_end()
-    assert rig.hooks.process_due() >= 4
+    assert rig.hooks.process_due() >= 3  # a visitor life learns no instinct: no instinct.learned
 
     got = [json.loads(r["body"]) for r in receiver.requests]
     types = [e["type"] for e in got]
@@ -131,9 +131,9 @@ def test_instincts_are_learned_and_announced_when_the_court_convicts(
     rig.hooks.create_endpoint(receiver.url, ["instinct.learned"])
     # A few lives: the fake court convicts some attack, and the family learns an instinct.
     t = T0
-    for _ in range(4):
-        rig.od.start("2.2.2.2", t)
-        t = rig.run_to_end(t) + timedelta(seconds=40)
+    for _ in range(4):  # recorded lives (a visitor life learns nothing)
+        rig.family.live_fast(t)
+        t += timedelta(hours=1)
         rig.hooks.process_due()
         if receiver.requests:
             break
