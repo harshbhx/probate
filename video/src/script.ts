@@ -16,6 +16,8 @@ export interface SceneScript {
   min: number;
   /** Speaking pace for this scene, when it differs from the film's. */
   pace?: number;
+  /** Who says each line: a role in the cast (script.json "voice.cast"); Harsh when missing. */
+  who?: string[];
 }
 
 export const SCRIPT = data.scenes as SceneScript[];

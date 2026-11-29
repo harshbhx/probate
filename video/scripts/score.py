@@ -144,8 +144,8 @@ put(fx, au + 1.9, pluck(81, 1), 0.08)
 # play: the key goes in, a Sprite is born, the life's timeline draws, the session scrolls, the ancestor
 for i in range(12): put(fx, cue("play", 1) + 0.4 + i * 0.1, tick(0.4), 0.08)
 put(fx, cue("play", 1, 0.62), bell(81), 0.08); put(fx, cue("play", 1, 0.62), knock(0.5), 0.3)
-for f in (0.0, 0.5, 0.68, 0.86): put(fx, cue("play", 2, f), pluck(74 + int(f * 10), 1), 0.08)
-put(fx, cue("play", 2, 0.86) + 0.3, knock(0.6), 0.35)  # the Sprite is deleted
+for f in (0.0, 0.6, 0.8, 0.92): put(fx, cue("play", 2, f), pluck(74 + int(f * 10), 1), 0.08)
+put(fx, cue("play", 2, 0.8) + 0.3, knock(0.6), 0.35)  # the Sprite is deleted
 put(fx, cue("play", 3) + 0.9, whoosh(2.4, 2200), 0.06)
 put(fx, cue("play", 4) - 0.2, bell(74), 0.06)
 # the built scene: twelve faces in a line, the parent and child ringed, Page Court's scan, the memory court

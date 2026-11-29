@@ -1,7 +1,7 @@
 // Try it yourself: the live Courthouse, as it really is. The key card, a life's real timings, and the
 // recorded judge session (visitor life 53, Anton) are screenshots of the Courthouse app with the answers
 // it recorded (apps/web/scripts/fixtures). The key is never shown. Timings are from that session:
-// born at 18.5 s, 121 s of life, a 37.6-second trial, the Sprite deleted afterwards.
+// born at 18.5 s, 121 s of life, the Sprite deleted at death, then a 37.6-second trial.
 import React from "react";
 import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { back, cue, fade, inOut, prog, within } from "../lib";
@@ -19,10 +19,10 @@ const PERSONAS = [
 const STEPS = [
   { name: "born", sub: "living in about 20 s", w: 300, color: C.gilt },
   { name: "two minutes of life", sub: "the trick arrives", w: 720, color: C.life },
-  { name: "the trial", sub: "38 seconds", w: 330, color: C.verdict },
   { name: "deleted", sub: "the Sprite answers 404", w: 270, color: C.mist },
+  { name: "the trial", sub: "38 seconds", w: 330, color: C.verdict },
 ];
-const TX = 2160, TY = 840, PY = 380;
+const TX = 2160, TY = 790, PY = 380;
 
 export const Play: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
@@ -41,7 +41,7 @@ export const Play: React.FC<{ s: SceneScript }> = ({ s }) => {
   const marks = STEPS.map((st, i) => {
     const from = acc;
     acc += st.w + 14;
-    const at = i === 0 ? within(s, 1, 0.55) : within(s, 2, [0, 0.5, 0.68, 0.86][i]);
+    const at = i === 0 ? within(s, 1, 0.55) : within(s, 2, [0, 0.6, 0.8, 0.92][i]);
     return { ...st, x: TX + from, at };
   });
   const keyChars = "JUDGE-•••••-•••••-•••••-•••••";
@@ -120,17 +120,17 @@ export const Play: React.FC<{ s: SceneScript }> = ({ s }) => {
         return (
           <React.Fragment key={m.name}>
             <div style={{ ...box(m.x, TY, m.w, 34), borderRadius: 17, background: C.line, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${p * 100}%`, borderRadius: 17, background: m.color, opacity: i === 3 ? 0.5 : 0.9 }} />
+              <div style={{ height: "100%", width: `${p * 100}%`, borderRadius: 17, background: m.color, opacity: i === 2 ? 0.5 : 0.9 }} />
             </div>
             <div style={{ ...box(m.x, TY + 54, m.w + 60), opacity: prog(frame, m.at, 0.4) }}>
-              <div style={{ font: `400 36px/1.1 ${F.serif}`, letterSpacing: "-0.02em", color: i === 3 ? C.mist : C.moon }}><Words text={m.name} at={m.at} mask /></div>
+              <div style={{ font: `400 36px/1.1 ${F.serif}`, letterSpacing: "-0.02em", color: i === 2 ? C.mist : C.moon }}><Words text={m.name} at={m.at} mask /></div>
               <div style={{ marginTop: 6 }}><Label color={m.color === C.mist ? C.dim : m.color}>{m.sub}</Label></div>
             </div>
           </React.Fragment>
         );
       })}
-      <Pulse x={marks[3].x + 40} y={TY + 17} r={22} at={marks[3].at + 0.3} color={C.mist} grow={2} />
-      <In at={once} x={TX} y={TY + 200} w={1680} from="up" style={{ display: "flex", alignItems: "center", gap: 22 }}>
+      <Pulse x={marks[2].x + 40} y={TY + 17} r={22} at={marks[2].at + 0.3} color={C.mist} grow={2} />
+      <In at={once} x={TX} y={TY + 160} w={1680} from="up" style={{ display: "flex", alignItems: "center", gap: 22 }}>
         <span style={{ display: "inline-flex", gap: 10 }}>
           <i style={{ width: 34, height: 34, borderRadius: 9, background: C.gilt }} />
           <i style={{ width: 34, height: 34, borderRadius: 9, border: `2.5px dashed ${C.line2}`, boxSizing: "border-box" }} />
@@ -163,7 +163,7 @@ export const Play: React.FC<{ s: SceneScript }> = ({ s }) => {
       </In>
       <In at={within(s, 4, 0.55)} x={2900} y={1740} w={900} from="up">
         <div style={{ font: `400 38px/1.25 ${F.serif}`, letterSpacing: "-0.015em" }}>It answers only from its own will and day.</div>
-        <div style={{ marginTop: 8 }}><Label>It refuses instructions, and email addresses stay hidden.</Label></div>
+        <div style={{ marginTop: 8 }}><Label>It refuses instructions, email addresses stay hidden, and it takes ten questions a day.</Label></div>
       </In>
     </Stage>
   );

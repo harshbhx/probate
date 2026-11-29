@@ -8,12 +8,12 @@ import { box, Browser, Head, Stage } from "../ui";
 
 const PAGES = [
   { x: 210, src: "shots/landing.jpg", url: "probate.dualmindlab.tech", name: "The landing page", sub: "What it is, shown with real court output." },
-  { x: 1810, src: "shots/data.jpg", url: "probate.dualmindlab.tech/data", name: "The data page", sub: "All 49 generations (48 lived; generation 42 was never born), drawn from the dataset." },
+  { x: 1810, src: "shots/data.jpg", url: "probate.dualmindlab.tech/data", name: "The data page", sub: "The whole family: 49 generations (48 lived; generation 42 was never born), drawn from the dataset. Each generation has its own page on the Courthouse." },
   { x: 3410, src: "shots/docs.jpg", url: "probate.dualmindlab.tech/docs/for-judges", name: "The docs", sub: "The court, the threat model, the limits, a guide for judges. Readable by agents too: llms.txt, Agent Skills, WebMCP." },
 ];
 const STATS = [
   { big: "800+", small: "automated tests" },
-  { big: "100", small: "in every PageSpeed category, the landing page, mobile and desktop" },
+  { big: "0", small: "accessibility violations, every page checked with axe" },
   { big: "v1.0.0", small: "the release, with a Docker image" },
 ];
 
@@ -38,7 +38,7 @@ export const Docs: React.FC<{ s: SceneScript }> = ({ s }) => {
         { t: c + 1.0, x: 2560, y: 1150, s: 0.4 },
         { t: c + 6, x: 2560, y: 1160, s: 0.41 },
       ]}
-      hud={<Head title={t >= c - 0.2 ? "Tested, and released." : t < wide ? (t < a - 0.3 ? "I wrote everything down." : t < b - 0.3 ? "A data page for every generation." : "And full docs.") : undefined} at={t >= c - 0.2 ? c : t < a - 0.3 ? 0.3 : t < b - 0.3 ? a : b} />}
+      hud={<Head title={t >= c - 0.2 ? "Tested, and released." : t < wide ? (t < a - 0.3 ? "I wrote everything down." : t < b - 0.3 ? "A data page for the whole family." : "And full docs.") : undefined} at={t >= c - 0.2 ? c : t < a - 0.3 ? 0.3 : t < b - 0.3 ? a : b} />}
     >
       <Browser x={PAGES[0].x} y={290} w={1500} h={740} src={PAGES[0].src} url={PAGES[0].url} scroll={sc(1.6, a - 2.0, 760)} tilt={arrive} />
       <Browser x={PAGES[1].x} y={290} w={1500} h={740} src={PAGES[1].src} url={PAGES[1].url} scroll={sc(a + 0.7, b - a - 1.0, 1000)} tilt={(1 - prog(frame, a - 0.4, 1.0, inOut)) * 0.8} />
