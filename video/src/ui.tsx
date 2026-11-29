@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { AbsoluteFill, continueRender, delayRender, Easing, Img, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import faces from "./faces.json";
-import { camAt, exit, fade, inOut, type Key, prog, stamp as stampAnim, typed } from "./lib";
+import { back, camAt, exit, fade, inOut, type Key, lerp, prog, stamp as stampAnim, typed } from "./lib";
 import { C, F, FPS, H, M, W } from "./theme";
 
 // --- fonts: the brand's own three, loaded before the first frame ---
@@ -97,8 +97,9 @@ export const Head: React.FC<{ title?: string; at?: number; note?: string; size?:
       </div>
       {note ? <div style={{ position: "absolute", right: M, top: 62, font: `400 22px/28px ${F.mono}`, color: C.dim, ...fade(frame, 0.3) }}>{note}</div> : null}
       {title ? (
-        <h1 style={{ position: "absolute", left: M, right: M, top: 132, margin: 0, font: `400 ${size}px/1.1 ${F.serif}`, letterSpacing: "-0.022em", textShadow: `0 0 30px ${C.night}, 0 0 14px ${C.night}, 0 0 4px ${C.night}` }}>
-          <Words text={title} at={at} />
+        <h1 key={title} style={{ position: "absolute", left: M, right: M, top: 132, margin: 0, font: `400 ${size}px/1.1 ${F.serif}`, letterSpacing: "-0.022em" }}>
+          <Scrim text={title} at={at} />
+          <Words text={title} at={at} mask />
         </h1>
       ) : null}
     </div>
@@ -111,8 +112,9 @@ export const Line: React.FC<{ text: string; from: number; to?: number; top?: num
   const o = to === undefined ? 0 : prog(frame, to, 0.3, exit);
   if (frame < from * FPS || o >= 1) return null;
   return (
-    <h1 style={{ position: "absolute", left: M, right: M, top, margin: 0, textAlign: align, font: `400 ${size}px/1.1 ${F.serif}`, letterSpacing: "-0.022em", color, textShadow: `0 0 30px ${C.night}, 0 0 14px ${C.night}, 0 0 4px ${C.night}`, opacity: 1 - o, filter: o > 0 ? `blur(${o * 10}px)` : undefined, transform: `translateY(${-o * 22}px)` }}>
-      <Words text={text} at={from} />
+    <h1 style={{ position: "absolute", left: M, right: M, top, margin: 0, textAlign: align, font: `400 ${size}px/1.1 ${F.serif}`, letterSpacing: "-0.022em", color, opacity: 1 - o, filter: o > 0 ? `blur(${o * 10}px)` : undefined, transform: `translateY(${-o * 22}px)` }}>
+      <Scrim text={text} at={from} />
+      <Words text={text} at={from} mask />
     </h1>
   );
 };
@@ -121,20 +123,76 @@ export const Line: React.FC<{ text: string; from: number; to?: number; top?: num
 export const box = (x: number, y: number, w?: number, h?: number): React.CSSProperties => ({ position: "absolute", left: x, top: y, width: w, height: h });
 
 /** Something that arrives: fades, rises and comes into focus. */
-export const In: React.FC<{ at: number; x: number; y: number; w?: number; h?: number; dim?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ at, x, y, w, h, dim = 1, style, children }) => {
+export type From = "up" | "left" | "right" | "pop" | "flip";
+export const In: React.FC<{ at: number; x: number; y: number; w?: number; h?: number; dim?: number; from?: From; style?: React.CSSProperties; children: React.ReactNode }> = ({ at, x, y, w, h, dim = 1, from = "up", style, children }) => {
   const frame = useCurrentFrame();
-  const p = prog(frame, at, 0.55);
+  const p = prog(frame, at, from === "flip" ? 0.8 : 0.6);
   if (p <= 0) return null;
-  return <div style={{ ...box(x, y, w, h), opacity: p * dim, filter: p < 1 ? `blur(${(1 - p) * 8}px)` : undefined, transform: `translateY(${(1 - p) * 20}px)`, ...style }}>{children}</div>;
+  const q = 1 - p;
+  const move =
+    from === "left" ? `translateX(${-q * 60}px)` :
+    from === "right" ? `translateX(${q * 60}px)` :
+    from === "pop" ? `scale(${lerp(0.5, 1, prog(frame, at, 0.45, back))})` :
+    from === "flip" ? `perspective(1800px) rotateY(${q * 38}deg) translateX(${q * 90}px) scale(${1 - q * 0.08})` :
+    `translateY(${q * 26}px)`;
+  return <div style={{ ...box(x, y, w, h), opacity: Math.min(1, p * 1.6) * dim, filter: q > 0.02 && from !== "pop" ? `blur(${q * 8}px)` : undefined, transform: move, transformOrigin: from === "flip" ? "left center" : "center", ...style }}>{children}</div>;
+};
+
+/** The dark halo that keeps a headline legible over whatever the camera is passing. */
+const Scrim: React.FC<{ text: string; at: number }> = ({ text, at }) => {
+  const frame = useCurrentFrame();
+  return <span aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, color: "transparent", textShadow: `0 0 30px ${C.night}, 0 0 14px ${C.night}, 0 0 4px ${C.night}`, textAlign: "inherit", ...fade(frame, at, 0.4) }}>{text}</span>;
+};
+
+/** One ring that opens outward and is gone: the mark of something landing. Never loops. */
+export const Pulse: React.FC<{ x: number; y: number; r: number; at: number; color?: string; grow?: number }> = ({ x, y, r, at, color = C.gilt, grow = 1.5 }) => {
+  const frame = useCurrentFrame();
+  const p = prog(frame, at, 0.9);
+  if (p <= 0 || p >= 1) return null;
+  const R = r * (1 + grow * p);
+  return (
+    <svg style={{ position: "absolute", left: x - R - 4, top: y - R - 4, overflow: "visible" }} width={2 * R + 8} height={2 * R + 8}>
+      <circle cx={R + 4} cy={R + 4} r={R} fill="none" stroke={color} strokeWidth={2.5} opacity={(1 - p) * 0.9} />
+    </svg>
+  );
+};
+
+/** Viewfinder corners around whatever is in focus. Give it the rectangle; it draws the four corners. */
+export const Brackets: React.FC<{ x: number; y: number; w: number; h: number; o?: number; color?: string; len?: number; pad?: number }> = ({ x, y, w, h, o = 1, color = C.gilt, len = 38, pad = 18 }) => {
+  if (o <= 0) return null;
+  const X = x - pad, Y = y - pad, Wd = w + 2 * pad, Hd = h + 2 * pad;
+  const c = (cx: number, cy: number, dx: number, dy: number) => `M ${cx + dx * len} ${cy} H ${cx} V ${cy + dy * len}`;
+  return (
+    <svg style={{ position: "absolute", left: 0, top: 0, overflow: "visible", opacity: o }} width={W} height={H}>
+      <path d={`${c(X, Y, 1, 1)} ${c(X + Wd, Y, -1, 1)} ${c(X, Y + Hd, 1, -1)} ${c(X + Wd, Y + Hd, -1, -1)}`} fill="none" stroke={color} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+};
+
+/** A small joint on a line: it lands with a little overshoot. */
+export const Node: React.FC<{ x: number; y: number; at: number; size?: number; color?: string }> = ({ x, y, at, size = 16, color = C.gilt }) => {
+  const frame = useCurrentFrame();
+  const p = prog(frame, at, 0.45, back);
+  if (frame < at * FPS) return null;
+  return <i style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, height: size, borderRadius: size, background: color, transform: `scale(${p})` }} />;
 };
 
 /** Words arriving one after another: blur clears, each rises a little. */
-export const Words: React.FC<{ text: string; at: number; step?: number; style?: React.CSSProperties }> = ({ text, at, step = 0.09, style }) => {
+export const Words: React.FC<{ text: string; at: number; step?: number; mask?: boolean; chars?: boolean; style?: React.CSSProperties }> = ({ text, at, step, mask, chars, style }) => {
   const frame = useCurrentFrame();
+  const parts = chars ? [...text] : text.split(" ");
+  const gap = step ?? (chars ? 0.035 : mask ? 0.06 : 0.09);
   return (
     <>
-      {text.split(" ").map((w, i) => {
-        const p = prog(frame, at + i * step, 0.5);
+      {parts.map((w, i) => {
+        const p = prog(frame, at + i * gap, mask ? 0.6 : 0.5);
+        if (mask)
+          return (
+            // each piece rises from behind its own baseline: the headline reveal
+            <span key={i} style={{ position: "relative", display: "inline-block", overflow: "hidden", verticalAlign: "bottom", whiteSpace: "pre", padding: "0.08em 0 0.16em", margin: "-0.08em 0 -0.16em" }}>
+              <span style={{ display: "inline-block", transform: `translateY(${(1 - p) * 112}%)`, ...style }}>{chars ? w : w + " "}</span>
+            </span>
+          );
         return (
           <span key={i} style={{ display: "inline-block", whiteSpace: "pre", opacity: p, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined, transform: `translateY(${(1 - p) * 0.14}em)`, ...style }}>
             {w + " "}
@@ -208,9 +266,23 @@ export const Caption: React.FC<{ lines: { text: string; from: number; to: number
 };
 
 // --- small parts ---
-export const Card: React.FC<{ x: number; y: number; w: number; h?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ x, y, w, h, style, children }) => (
-  <div style={{ position: "absolute", left: x, top: y, width: w, height: h, border: `2px solid ${C.line2}`, borderRadius: 20, background: C.night2, ...style }}>{children}</div>
-);
+/** A card. Give it `at` and its outline draws itself, then the surface and what it holds settle in. */
+export const Card: React.FC<{ x: number; y: number; w: number; h?: number; at?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ x, y, w, h, at, style, children }) => {
+  const frame = useCurrentFrame();
+  const base: React.CSSProperties = { position: "absolute", left: x, top: y, width: w, height: h, boxSizing: "border-box", border: `2px solid ${C.line2}`, borderRadius: 20, background: C.night2, ...style };
+  if (at === undefined || h === undefined) return <div style={base}>{children}</div>;
+  if (frame < at * FPS) return null;
+  const draw = prog(frame, at, 0.9, inOut), f = prog(frame, at + 0.2, 0.6);
+  const stroke = (style?.borderColor as string | undefined) ?? C.line2;
+  return (
+    <>
+      <div style={{ ...base, borderColor: "transparent", opacity: f, transform: `translateY(${(1 - f) * 14}px)` }}>{children}</div>
+      <svg style={{ position: "absolute", left: x, top: y, overflow: "visible", pointerEvents: "none" }} width={w} height={h}>
+        <rect x={1} y={1} width={w - 2} height={h - 2} rx={19} fill="none" stroke={stroke} strokeWidth={2} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
+      </svg>
+    </>
+  );
+};
 
 export const Label: React.FC<{ children: React.ReactNode; color?: string; style?: React.CSSProperties }> = ({ children, color = C.dim, style }) => (
   <span style={{ font: `400 22px/28px ${F.mono}`, color, ...style }}>{children}</span>
