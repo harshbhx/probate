@@ -5,14 +5,14 @@ import { ArrowUpRight } from 'lucide-react';
 import { FamilyFace } from 'kinfaces/react';
 import Link from '@/components/intent-link';
 import { appName, pageSpeedUrl } from '@/lib/shared';
-import { linkGroups, type Item } from '@/lib/links';
+import { HUB, linkGroups, type Item } from '@/lib/links';
 
 export const metadata: Metadata = {
   title: 'Links',
-  description: 'Every Probate link in one place: the live family, the docs, the code, the packages and the open datasets.',
+  description: 'Every Probate link in one place: the film, the write-up, the live family, the verifiers, the packages, the code and the open datasets.',
 };
 
-function Row({ icon: Icon, label, note, href }: Item) {
+function Row({ icon: Icon, label, note, href, command }: Item) {
   const external = !href.startsWith('/');
   const cls =
     'group flex min-h-16 items-center gap-3.5 rounded-xl border border-line bg-night-2 px-4 py-3 transition-colors hover:border-gilt/60 hover:bg-night-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gilt';
@@ -28,7 +28,7 @@ function Row({ icon: Icon, label, note, href }: Item) {
       <ArrowUpRight size={16} aria-hidden className="shrink-0 text-dim transition-colors group-hover:text-gilt" />
     </>
   );
-  return external ? (
+  const link = external ? (
     <a href={href} className={cls} {...(href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })}>
       {inner}
       {!href.startsWith('mailto:') && <span className="sr-only"> (opens in a new tab)</span>}
@@ -37,6 +37,13 @@ function Row({ icon: Icon, label, note, href }: Item) {
     <Link href={href} className={cls}>
       {inner}
     </Link>
+  );
+  if (!command) return link;
+  return (
+    <div className="flex flex-col gap-1.5">
+      {link}
+      <code className="block whitespace-pre-wrap break-words rounded-lg border border-line bg-night px-3 py-2 font-mono text-[12.5px] leading-relaxed text-silver">{command}</code>
+    </div>
   );
 }
 
@@ -50,6 +57,15 @@ export default function LinksPage() {
           My agent dies every night. A court decides what its child inherits.
         </p>
         <p className="mt-2 text-[13.5px] text-dim">An entry in Fly.io Hacksgiving 2026</p>
+        <a
+          href={HUB}
+          className="mt-5 inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line-strong bg-night-2 px-4 text-[14px] text-moon transition-colors hover:border-gilt/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gilt"
+        >
+          <span aria-hidden className="size-2 rounded-full bg-life motion-safe:animate-pulse" />
+          Live on the Sprite: start here
+          <ArrowUpRight size={15} aria-hidden className="text-dim" />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
       </header>
 
       {linkGroups().map((g) => {
