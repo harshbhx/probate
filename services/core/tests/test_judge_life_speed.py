@@ -1,6 +1,8 @@
 """A judge-started life must be born fast, keep its clock, show its true stage and never lose a
 trial to the hard timeout (issue: "Judge-started lives are too slow and never reach a trial")."""
 
+import threading
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -12,6 +14,7 @@ from probate.common.models import Inheritance
 from probate.courthouse import playstatus
 from probate.courthouse.family import Family
 from probate.courthouse.hosts import LocalHost, SpritesHost
+from probate.courthouse.keepawake import KeepAwake
 from probate.courthouse.ondemand import OnDemand
 from probate.courthouse.scheduler import Scheduler
 from probate.courthouse.store import Store
@@ -314,3 +317,97 @@ def test_a_failed_one_exec_death_falls_back_to_the_separate_reads(rig):
     rig.host.death_bundle = boom
     out = rig.family.death(g, T0 + timedelta(seconds=90))
     assert out.state == "dead"
+
+
+# ---------------------------------------------------------------- (6) a paused Courthouse, the cap, the note
+
+
+class HoldApi:
+    def __init__(self, fail_first: int = 0):
+        self.calls: list[tuple[str, list[str]]] = []
+        self.fail_first = fail_first
+        self.lock = threading.Lock()
+
+    def exec(self, name, argv, **kw):
+        with self.lock:
+            self.calls.append((name, argv))
+            if self.fail_first > 0:
+                self.fail_first -= 1
+                raise RuntimeError("boom")
+        time.sleep(0.01)
+
+
+def _wait(cond, timeout=3.0):
+    end = time.time() + timeout
+    while time.time() < end and not cond():
+        time.sleep(0.01)
+    return cond()
+
+
+def test_keepawake_holds_exec_sessions_on_the_courthouse_sprite_until_stopped():
+    api = HoldApi()
+    ka = KeepAwake(api, "probate-courthouse", chunk=7, retry_wait=0.01)
+    ka.start()
+    assert _wait(lambda: ka.holds >= 3)
+    ka.stop()
+    assert _wait(lambda: not ka.running)
+    assert api.calls[0] == ("probate-courthouse", ["sleep", "7"])
+    n = len(api.calls)
+    time.sleep(0.1)
+    assert len(api.calls) == n  # stopped for good
+
+
+def test_keepawake_survives_a_failed_exec():
+    api = HoldApi(fail_first=2)
+    ka = KeepAwake(api, "probate-courthouse", retry_wait=0.01)
+    ka.start()
+    assert _wait(lambda: ka.holds >= 1)
+    ka.stop()
+
+
+def test_a_life_starts_and_stops_the_keepawake(rig):
+    api = HoldApi()
+    rig.host.api = api
+    rig.cfg.keep_awake = True
+    od = OnDemand(rig.family, rig.scheduler, autorun=True)
+    assert od.keepawake is not None and od.keepawake.sprite == rig.cfg.courthouse_sprite
+    od.keepawake.chunk = 1
+    od.keepawake.start()
+    assert _wait(lambda: od.keepawake.holds >= 1)
+    od._finish(None, None)
+    assert _wait(lambda: not od.keepawake.running)
+
+
+def test_no_keepawake_without_a_sprites_api(rig):
+    assert rig.od.keepawake is None  # tests and local runs have no Sprite to hold
+
+
+def test_trial_cap_is_twenty_minutes_and_a_trial_in_progress_is_not_cut_off(rig):
+    assert rig.cfg.demo_trial_cap_seconds == 1200
+    rig.scheduler.step = lambda *a, **k: "idle"
+    g = _dead_life(rig)
+    assert rig.od.advance(g.died_at + timedelta(seconds=1199))
+    assert not rig.od.advance(g.died_at + timedelta(seconds=1201))
+    st = rig.od.status(g.died_at + timedelta(seconds=1202))
+    assert st["last_life"]["trial_timed_out"] is True and st["stage"]["key"] == "trial_timed_out"
+
+
+def test_status_says_how_long_the_trial_takes_and_where_the_verdict_is(rig):
+    st = rig.od.status(T0)
+    note = st["trial_note"]
+    assert "about 3 minutes" in note and "up to 20 minutes" in note
+    assert (
+        "leave this page open or come back" in note and "verdict appears on the trial page" in note
+    )
+    life = playstatus.build(rig.cfg, rig.od, rig.family, _NoJudge(), _NoMail())["life"]
+    assert life["trial_note"] == note
+
+
+class _NoJudge:
+    configured = True
+    disabled = False
+
+
+class _NoMail:
+    def sent_today(self, now):
+        return 0

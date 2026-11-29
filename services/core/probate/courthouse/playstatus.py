@@ -94,6 +94,7 @@ def build(
             "stage_label": (live.get("stage") or {}).get("label"),
             "stage_eta_seconds": (live.get("stage") or {}).get("eta_seconds"),
             "expected_wait": live.get("expected_wait"),
+            "trial_note": live.get("trial_note"),
             "lifespan_seconds": live.get("lifespan_seconds"),
             "one_at_a_time": True,
             "sprites_allowed": SPRITES_ALLOWED,
