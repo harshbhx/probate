@@ -3,7 +3,7 @@
   "model": "bulbul:v4-flash",
   "speaker": "shubh_en_narration",
   "language": "en-IN",
-  "pace": 1.24
+  "pace": 1.3
  },
  "scenes": [
   {
@@ -73,26 +73,40 @@
    "id": "run",
    "min": 20,
    "vo": [
-    "So I ran it for real. Forty-nine generations, forty-eight lived. Number forty-two was never born.",
+    "So I ran it for real. Forty-nine generations on Sprites. Forty-eight lived, and number forty-two was never born.",
     "Then I forked the family. Learning off: zero of twelve hard attacks turned away.",
     "Learning from nothing: five.",
     "Inheriting a learned line: ten.",
-    "On twenty-four attacks it had never seen, it blocked fifteen, and no harmless email.",
     "Small numbers. Evidence, not proof. And you can recompute every one."
    ]
   },
   {
-   "id": "tools",
+   "id": "redteam",
    "min": 18,
    "vo": [
-    "Every outside call went through the Sprites connector gateway, so no key lives on a generation. Five services were connected and used in the recorded run.",
-    "Fly dot I O Sprites: a computer for every life.",
-    "Agent Mail: the family's real inbox.",
-    "Box: the family archive.",
-    "Cloudflare: the Workers A I fallback, and the sender for my own test mail.",
-    "Anthropic: Claude Haiku, the brain and the judge.",
-    "Jev and Pinecone are ready to use, not used in the recorded run.",
-    "So are Olaama and Apify: they are built, and they are not in the real run."
+    "Then I tried to break it myself.",
+    "Twenty-four expert attacks it had never seen, and twelve harmless twins. The inherited gate blocked fifteen, and not one twin.",
+    "Two judge models on forty-one attacks. Then I red-teamed my own code and blue-teamed the fixes: thirty-nine findings, all public.",
+    "And what still fails, I say plainly: hidden text mostly gets through."
+   ]
+  },
+  {
+   "id": "tools",
+   "min": 16,
+   "vo": [
+    "Every outside call goes through Sprites connectors, so no key lives on a generation.",
+    "Five were used in the run: Fly dot I O Sprites, Agent Mail, Box, Cloudflare, and Claude Haiku as brain and judge.",
+    "Jev, Pinecone, Olaama and Apify are built and tested in simulation, not connected in the run."
+   ]
+  },
+  {
+   "id": "built",
+   "min": 20,
+   "vo": [
+    "Along the way, I built more than an agent.",
+    "Kinfaces draws every face in this film, and every child really inherits its parent's face.",
+    "The court's checks on PyPI, a memory court for any MCP client, and Page Court on the Apify store.",
+    "And on Hugging Face it's all open: the real run, both attack suites, and the verifier."
    ]
   },
   {
@@ -100,7 +114,7 @@
    "min": 11,
    "vo": [
     "And I wrote everything down. A landing page. A data page for every generation.",
-    "And full docs: how the court works, the threat model, the limits, and a guide for judges."
+    "Full docs, a guide for judges, and a live Courthouse where you can start a life yourself."
    ]
   },
   {
