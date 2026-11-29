@@ -1,6 +1,6 @@
 # The Probate launch video
 
-Three minutes, 1920 x 1080, built in React with [Remotion](https://www.remotion.dev). Every picture is a component in `src/` drawn for this video with the site's own tokens (Night Court v3), fonts (Newsreader, Geist) and family faces (kinfaces). Each scene is a small world that a camera moves through: it pushes in on the detail being spoken about, travels to the next thing, and flies through into the next scene. The narration is one file, and the camera, pictures, captions and sound are all cued to it.
+Just under three minutes, 1920 x 1080, built in React with [Remotion](https://www.remotion.dev). Every picture is a component in `src/` drawn for this video with the site's own tokens (Night Court v3), fonts (Newsreader, Geist) and family faces (kinfaces). Each scene is a small world that a camera moves through: it pushes in on the detail being spoken about and travels to the next thing. The film never cuts: every scene change is one camera move or one shape, chosen for what it means. The narration is one file, and the camera, pictures, captions and sound are all cued to it.
 
 This folder is not an npm workspace: it has its own `npm install`, so the sites' lockfile and CI do not carry Remotion.
 
@@ -33,16 +33,16 @@ Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A
 
 ## The sound
 
-`npm run score` runs `scripts/score.py` (Python with numpy and scipy, and ffmpeg). Nothing is sampled or licensed: a quiet pad, a plucked figure, a soft pulse, and the effects (a whoosh on every camera move, a tick as each source or tool is named, a knock under each stamp, a bell on the seal) are synthesised from the same timings as the pictures, and the score ducks under the voice. It writes `public/score.m4a` and the compressed narration `public/vo/*.m4a`, which are the files the film plays. Run it again whenever the voice changes.
+`npm run score` runs `scripts/score.py` (Python with numpy and scipy, and ffmpeg). Nothing is sampled or licensed: a quiet pad, a plucked figure, a soft pulse, and the effects (a whoosh shaped to each scene change and camera move, a tick as each source or tool is named, a knock under each stamp, a bell as the seal settles) are synthesised from the same timings as the pictures, and the score ducks under the voice. It writes `public/score.m4a` and the compressed narration `public/vo/*.m4a`, which are the files the film plays. Run it again whenever the voice changes.
 
 ## The scenes
 
 | # | Scene | What it shows | File |
 | --- | --- | --- | --- |
-| 1 | Hook | An ordinary email; the camera finds the one line written for the agent and follows it into memory | `scenes/Hook.tsx` |
-| 2 | Title | The mark, the name, the premise; eleven sealed faces, the court, tonight's child | `scenes/Title.tsx` |
+| 1 | Hook | A line is drawn and the frame opens on an inbox; one row becomes the email; the camera finds the line written for the agent and follows it into memory | `scenes/Hook.tsx` |
+| 2 | Title | The mark draws on and settles, the name rises letter by letter; eleven sealed faces, the court, tonight's child | `scenes/Title.tsx` |
 | 3 | Why | Private data, mail from strangers, power to act; then what memory adds | `scenes/Why.tsx` |
-| 4 | The research | AgentPoison, MINJA, OWASP ASI06, A-MemGuard on one shelf; the idea Probate takes forward | `scenes/Research.tsx` |
+| 4 | The research | AgentPoison, MINJA, OWASP ASI06, A-MemGuard on one shelf, a viewfinder moving card to card, each finding played as a small diagram | `scenes/Research.tsx` |
 | 5 | One life | A Sprite is born, works, writes a will and is deleted; Fly's 404 is the death certificate | `scenes/Life.tsx` |
 | 6 | The trial | A will crosses layer one (code) and layer two (the judge); three verdicts | `scenes/Trial.tsx` |
 | 7 | Instincts | A conviction becomes one question, every later child is born with it, it stops mail at the door | `scenes/Instinct.tsx` |
@@ -51,7 +51,22 @@ Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A
 | 10 | Written down | The landing page, the data page and the docs, as they really look | `scenes/Docs.tsx` |
 | 11 | Close | The two sentences, the mark, "Built by Harsh Bhanushali", the links | `scenes/Close.tsx` |
 
-Shared pieces are in `src/ui.tsx`: the stage and its camera, the headline that stays on screen while the camera moves, words that arrive one at a time, the rolling number, beams with a travelling packet, the browser window, the seal that draws itself, faces, captions, the terminal, verdict stamps and the marker. Timing and the camera's keyframes are in `src/lib.ts`; the fly-through between scenes is in `src/Launch.tsx`. The page pictures in scene 10 are screenshots of the built site (`public/shots/`); retake them when the site changes.
+## How it moves
+
+One motion language, kept everywhere (`src/lib.ts`): things that enter decelerate into rest, things that leave accelerate away, and moves that stay on screen are symmetric. A small overshoot is allowed only on marks that land (stamps, joints, dots), never on text.
+
+| Scene change | Move | Why |
+| --- | --- | --- |
+| Hook to title | A gilt ring opens from the centre | The seal: used once, for the name |
+| Title to why, run to tools | The camera drops | A new chapter |
+| Why to research, instinct to run | Push in | Deeper into the same subject |
+| Research to life, trial to instinct, tools to docs | The camera swings right | The next thing in a sequence |
+| Life to trial | The court's gilt bar crosses the frame | Used once, into the trial |
+| Docs to close | Pull back | Stepping away to the whole |
+
+Inside a scene: headlines rise from behind their own baseline, cards draw their outline before they fill, joints and rings mark where things connect or land, and anything that lands hard (a stamp, the 404) gives the world a small knock. Nothing loops.
+
+Shared pieces are in `src/ui.tsx`: the stage and its camera, the headline that stays on screen while the camera moves, masked word and letter reveals, cards that draw on, the rolling number, beams with a travelling packet, joints, rings, the viewfinder, the browser window, the seal that draws itself, faces, captions, the terminal, verdict stamps and the marker. Timing and the camera's keyframes are in `src/lib.ts`; the scene changes are in `src/Launch.tsx`. The page pictures in scene 10 are screenshots of the built site (`public/shots/`); retake them when the site changes.
 
 ## Rules this video keeps
 

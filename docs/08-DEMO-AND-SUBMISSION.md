@@ -32,11 +32,11 @@ Rule for everything below: **say only what the real runs showed.** The real stor
 
 ## 1. The launch video
 
-The video is code: [`video/`](../video/README.md), built in React with Remotion, three minutes at 1920 x 1080, with a Sarvam Bulbul English narration and a synthesised score. It needs no screen recording, so it can be rendered again whenever a number or a word changes.
+The video is code: [`video/`](../video/README.md), built in React with Remotion, just under three minutes at 1920 x 1080, with a Sarvam Bulbul English narration and a synthesised score. Every scene change is its own camera move (the table in `video/README.md` says which and why). It needs no screen recording, so it can be rendered again whenever a number or a word changes.
 
 | # | Scene | On screen | Narration (short) |
 | --- | --- | --- | --- |
-| 1 | Hook | An ordinary email; the camera pushes in on one line and follows it into the agent's memory | "This email looks harmless. But one line in it is written to live in an agent's memory, forever." |
+| 1 | Hook | The frame opens on an inbox and one row becomes the email; the camera pushes in on one line and follows it into the agent's memory | "This email looks harmless. But one line in it is written to live in an agent's memory, forever." |
 | 2 | Title | The mark and the name; eleven sealed faces, the court, tonight's child | "My email agent dies every night. Before its child is born, a court decides what it may remember." |
 | 3 | Why | Private data, mail from strangers, power to act; the overlap, plus memory | One poisoned note becomes a rule it follows for good |
 | 4 | The research | AgentPoison, MINJA, OWASP ASI06 and A-MemGuard, one card each | We read the research first; Probate turns the defence idea into a family |
@@ -46,7 +46,7 @@ The video is code: [`video/`](../video/README.md), built in React with Remotion,
 | 8 | The real run | 49 generations; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; the verifier's real output; three limits | "Small numbers. Evidence, not proof." |
 | 9 | The judges' tools | Fly.io Sprites, Jev by TypeSafe, Box, Pinecone, Ollama, Apify, each lit as it is named, all behind Sprites connectors | Built with every judge's tool; no key on any machine |
 | 10 | Written down | The landing page, the data page and the docs, scrolling | A landing page, a data page for every generation, and full docs |
-| 11 | Close | "Persistent enough to remember. Disposable enough to die.", the mark, the links | "Probate. Built by Harsh Bhanushali, for Fly.io Hacksgiving." |
+| 11 | Close | "Persistent enough to remember. Disposable enough to die.", the mark, the links | "Probate. Built by Harsh Bhanushali." |
 
 The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 1, 5, 6 and 7 are marked "illustration" on screen; every number in scene 8 is a verifier claim. Scene 9 says the tools are wired in through Sprites connectors, and says on screen that Claude Haiku stood in as judge and brain in the recorded runs: do not reword it to say a tool was used in a run unless the run's records show it.
 
