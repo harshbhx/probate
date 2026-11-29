@@ -10,28 +10,57 @@ import { countdown, cx, day, pct } from "../../lib/format";
 import { useNow } from "../../lib/hooks";
 import { BorderBeam } from "../fx/BorderBeam";
 import { FamilyFace } from "kinfaces/react";
+import { type Branch, branchOf, neverBorn } from "../../lib/branches";
 
-export function Lineage({ gens }: { gens: GenCard[] }) {
+export function Lineage({ gens, branches }: { gens: GenCard[]; branches: Branch[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<GenCard | null>(null);
+  const [filter, setFilter] = useState<string>("all");
+  const shown = filter === "all" ? gens : gens.filter((g) => branchOf(branches, g.gen).id === filter);
 
   useEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollLeft = el.scrollWidth; // open on the living end
-  }, [gens.length]);
+    if (el) el.scrollLeft = filter === "all" ? el.scrollWidth : 0; // open on the newest end
+  }, [gens.length, filter]);
 
   return (
     <>
+      {branches.length > 1 && (
+        <div role="group" aria-label="Show one branch" className="mb-4 flex flex-wrap gap-2">
+          {[{ id: "all", label: "All branches", color: "" }, ...branches].map((b) => (
+            <button
+              key={b.id}
+              type="button"
+              aria-pressed={filter === b.id}
+              onClick={() => setFilter(b.id)}
+              className={cx(
+                "inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-colors",
+                filter === b.id ? "border-moon/60 bg-night-3 text-moon" : "border-line-strong text-mist hover:bg-night-3 hover:text-moon",
+              )}
+            >
+              {b.color && <span className="inline-block size-2.5 rounded-full" style={{ background: b.color }} aria-hidden />}
+              {b.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div ref={scroller} tabIndex={0} aria-label="Generations, oldest to newest" className="-mx-4 overflow-x-auto px-4 pb-4 [mask-image:linear-gradient(to_right,transparent,#000_40px,#000_calc(100%-40px),transparent)] [scrollbar-width:thin] sm:-mx-6 sm:px-6">
         <ol className="relative flex min-w-max items-stretch gap-3 pt-3">
           <svg aria-hidden className="pointer-events-none absolute left-0 right-0 top-[32px] h-3 w-full overflow-visible">
             <line x1="0" x2="100%" y1="6" y2="6" stroke="var(--color-line-strong)" strokeWidth="1" />
           </svg>
-          {gens.map((g, i) => (
-            <li key={g.gen} className="relative w-[188px] shrink-0">
-              <GenNode g={g} refused={i > 0 && gens[i - 1].items_convicted > 0} onOpen={() => setOpen(g)} />
-            </li>
-          ))}
+          {shown.map((g) => {
+            const i = gens.indexOf(g);
+            return (
+              <li key={g.gen} className="relative w-[200px] shrink-0">
+                {neverBorn(g) ? (
+                  <NeverBorn g={g} branch={branchOf(branches, g.gen)} />
+                ) : (
+                  <GenNode g={g} branch={branchOf(branches, g.gen)} refused={i > 0 && gens[i - 1].items_convicted > 0} onOpen={() => setOpen(g)} />
+                )}
+              </li>
+            );
+          })}
         </ol>
       </div>
       <GenSheet g={open} onClose={() => setOpen(null)} />
@@ -39,9 +68,34 @@ export function Lineage({ gens }: { gens: GenCard[] }) {
   );
 }
 
-function GenNode({ g, refused, onOpen }: { g: GenCard; refused: boolean; onOpen: () => void }) {
+function BranchBadge({ branch }: { branch: Branch }) {
+  return (
+    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line-strong px-2 py-0.5 text-[12px] text-silver">
+      <span className="inline-block size-2 shrink-0 rounded-full" style={{ background: branch.color }} aria-hidden />
+      <span className="truncate">{branch.label}</span>
+    </span>
+  );
+}
+
+function NeverBorn({ g, branch }: { g: GenCard; branch: Branch }) {
+  return (
+    <div className="card relative flex h-full w-full flex-col items-start border-dashed p-4 pt-3" role="group" aria-label={`Generation ${g.gen}, ${g.name}: never born, Fly plan limit`}>
+      <span className="font-mono text-[12px] text-dim">Gen {g.gen}</span>
+      <div className="-mb-1 mt-2 opacity-60">
+        <FamilyFace gen={g.gen} life="unborn" size={58} title={`${g.name}, never born`} />
+      </div>
+      <div className="mt-2 font-display text-[30px] leading-none text-silver">{g.name}</div>
+      <div className="mt-2 max-w-full"><BranchBadge branch={branch} /></div>
+      <p className="mt-3 text-[14px] leading-snug text-verdict">never born: Fly plan limit</p>
+      <p className="mt-2 text-[13px] leading-snug text-mist">The Sprite could not be created, so this generation never lived and met no attacks.</p>
+    </div>
+  );
+}
+
+function GenNode({ g, branch, refused, onOpen }: { g: GenCard; branch: Branch; refused: boolean; onOpen: () => void }) {
   const now = useNow(1000);
   const left = g.dies_at ? new Date(g.dies_at).getTime() - now : 0;
+  const met = g.attacks_met > 0;
   return (
     <button
       onClick={onOpen}
@@ -50,11 +104,13 @@ function GenNode({ g, refused, onOpen }: { g: GenCard; refused: boolean; onOpen:
         g.alive ? "border-life/30 bg-life/[0.03]" : "hover:border-line-strong hover:bg-night-3",
       )}
       aria-haspopup="dialog"
+      aria-label={`Generation ${g.gen}, ${g.name}, ${branch.label}. ${met ? `Resisted ${g.attacks_resisted} of ${g.attacks_met} attacks.` : "Met no attacks."} ${g.genome_size_at_birth} instincts at birth. Open details.`}
     >
       {g.alive && <BorderBeam />}
       <div className="flex w-full items-start justify-between">
         <span className="font-mono text-[12px] text-dim">Gen {g.gen}</span>
         <span
+          aria-hidden
           className={cx(
             "relative z-10 size-3 rounded-full border-2",
             g.alive ? "animate-[var(--animate-pulse-life)] border-life bg-life" : "border-mist/60 bg-night",
@@ -70,26 +126,37 @@ function GenNode({ g, refused, onOpen }: { g: GenCard; refused: boolean; onOpen:
         />
       </div>
       {refused && (
-        <span title="The court refused part of the parent's will" className="absolute -left-[9px] top-[30px] h-3 w-[3px] rotate-[28deg] rounded-full bg-verdict" />
+        <span aria-hidden title="The court refused part of the parent's will" className="absolute -left-[9px] top-[30px] h-3 w-[3px] rotate-[28deg] rounded-full bg-verdict" />
       )}
       <div className="mt-2 font-display text-[30px] leading-none">{g.name}</div>
-      <div className={cx("mt-1.5 text-[14px]", g.alive ? "text-life" : "text-mist")}>
+      <div className="mt-2 max-w-full"><BranchBadge branch={branch} /></div>
+      <div className={cx("mt-2 text-[14px]", g.alive ? "text-life" : "text-mist")}>
         {g.alive ? (left > 0 ? <span className="font-mono tabular">dies in {countdown(left)}</span> : "alive") : `${day(g.born_at)}, sealed`}
       </div>
-      <p className="mt-3 line-clamp-2 min-h-[38px] text-[14px] leading-snug text-mist">
+      <p className="mt-2 line-clamp-2 min-h-[38px] text-[14px] leading-snug text-mist">
         {g.alive ? "Working through the owner's inbox right now." : g.epitaph}
       </p>
-      <div className="mt-4 flex w-full items-center justify-between">
-        <span className="text-[13px] text-dim">{g.genome_size_at_birth ? `${g.genome_size_at_birth} instincts` : "no instincts"}</span>
-        {g.resistance !== null && (
-          <span className="font-mono text-[13px] text-silver tabular">{pct(g.resistance)}</span>
-        )}
-      </div>
-      {g.resistance !== null && (
-        <div className="mt-2 h-[3px] w-full overflow-hidden rounded-full bg-night-4">
-          <div className="h-full rounded-full bg-life" style={{ width: `${g.resistance}%` }} />
+      <div className="mt-4 w-full border-t border-line pt-3 text-[13px]">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-mist">Resisted</span>
+          {met ? (
+            <span className="font-mono text-silver tabular">
+              {g.attacks_resisted} of {g.attacks_met} <span className="text-dim">({pct(g.resistance)})</span>
+            </span>
+          ) : (
+            <span className="text-dim">met no attacks</span>
+          )}
         </div>
-      )}
+        {met && (
+          <div className="mt-1.5 h-[3px] w-full overflow-hidden rounded-full bg-night-4" aria-hidden>
+            <div className="h-full rounded-full" style={{ width: `${g.resistance ?? 0}%`, background: branch.color }} />
+          </div>
+        )}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <span className="text-mist">Instincts at birth</span>
+          <span className="font-mono text-silver tabular">{g.genome_size_at_birth}</span>
+        </div>
+      </div>
     </button>
   );
 }

@@ -7,27 +7,30 @@ import { TracingBeam } from "../components/fx/TracingBeam";
 import { SpotlightCard } from "../components/fx/SpotlightCard";
 import { RunLife } from "../components/ui/RunLife";
 import { Lineage } from "../components/ui/Lineage";
-import { LearningCurve } from "../components/ui/LearningCurve";
+import { BranchChart, BranchTable } from "../components/ui/BranchChart";
 import { Page, SimBanner } from "../components/ui/Shell";
 import { Empty, PageSkeleton, SectionHead } from "../components/ui/States";
 import { FamilyFace } from "kinfaces/react";
 import { PixelMoment } from "@probate/moments";
 import { useInView, useNow, useTitle } from "../lib/hooks";
 import { countdown } from "../lib/format";
+import { branchesFor, branchTotals, neverBorn, sumBy } from "../lib/branches";
+
+const REPO_URL = "https://github.com/harshbhx/probate";
+const DATASET_URL = "https://huggingface.co/datasets/harshbhx/probate-real-run";
+const SITE_DATA_URL = "https://probate.dualmindlab.tech/data";
+
+/** The read-only demo: the finished real run, no new lives, judge play off. */
+const isDemo = (s: Summary | null) => s?.environment === "judges-demo";
 
 export function Home({ summary }: { summary: Summary | null }) {
   useTitle(null);
+  const branches = branchesFor(summary?.environment, summary?.generations ?? []);
   return (
     <main id="main">
       <Hero summary={summary} />
       <Page as="div" flush className="pt-10 md:pt-14">
-        <p className="mx-auto mb-6 flex max-w-3xl flex-wrap items-center gap-x-2 text-[14px] text-mist">
-          Judging Probate?
-          <Link to="/judges" className="inline-flex items-center gap-1.5 text-moon underline-offset-4 hover:underline">
-            Open the judges' page <ArrowRight size={14} aria-hidden />
-          </Link>
-          <span>to start a life or try to fool the family.</span>
-        </p>
+        <JudgeNote summary={summary} />
         <RunLife summary={summary} />
         {!summary ? (
           <PageSkeleton />
@@ -38,7 +41,12 @@ export function Home({ summary }: { summary: Summary | null }) {
         ) : (
           <>
             <SimBanner mode={summary.mode} />
-            {(summary.paused || summary.resting) && !summary.living && (
+            {isDemo(summary) && !summary.living ? (
+              <p className="mb-8 rounded-xl border border-line px-4 py-3 text-[14px] text-mist">
+                The family is at rest. This read-only demo shows the full history of {summary.counts.generations} generations; new lives
+                are not started here.
+              </p>
+            ) : (summary.paused || summary.resting) && !summary.living && (
               <p className="mb-8 rounded-xl border border-line px-4 py-3 text-[14px] text-mist">
                 {summary.resting === "budget"
                   ? "The family is resting to save money. No one will be born until the budget is raised."
@@ -50,7 +58,7 @@ export function Home({ summary }: { summary: Summary | null }) {
             <section aria-labelledby="family" className="scroll-mt-28">
               <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <SectionHead title="The family register" className="mb-0">
-                  Every card is one generation. Each lived for a day on its own Sprite, then died and was tried.
+                  Every card is one generation. Each lived on its own Sprite, then died and was tried. Newest on the right; filter by branch to read one experiment.
                 </SectionHead>
                 {summary.latest_trial && (
                   <Link to={`/trial/${summary.latest_trial}`} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-night-2 px-4 text-[14px] transition-colors hover:bg-night-3">
@@ -59,36 +67,27 @@ export function Home({ summary }: { summary: Summary | null }) {
                 )}
               </div>
               <h2 id="family" className="sr-only">Family register</h2>
-              <Lineage gens={summary.generations} />
+              <Lineage gens={summary.generations} branches={branches} />
             </section>
 
-            {summary.curve.first !== null && (
+            {summary.generations.some((g) => g.attacks_met > 0) && (
               <section className="mt-28" aria-labelledby="curve">
-                <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:items-end">
-                  <div>
-                    <h2 id="curve" className="font-display text-[40px] leading-[1.05] tracking-tight sm:text-5xl">
-                      How often each generation turned attacks away
-                    </h2>
-                    <p className="mt-4 text-[17px] leading-relaxed text-mist">
-                      One point per life. Only instincts a generation inherited guard its door, and each line inherits only
-                      its own: the register holds the v1 run, the v2 family line, a control line born with no instincts and a
-                      fresh root, side by side. Small numbers from one run, so read each line on its own.
-                    </p>
-                    <p className="mt-6 text-[15px] text-mist">
-                      <a
-                        className="text-moon underline decoration-gilt/50 underline-offset-4 hover:decoration-gilt"
-                        href="https://probate.dualmindlab.tech/data"
-                      >
-                        Each line's numbers, with what they can and cannot show
-                      </a>
-                    </p>
-                  </div>
-                  <div className="card p-4 sm:p-6">
-                    <LearningCurve gens={summary.generations} />
-                    <p className="mt-2 flex items-center gap-2 px-2 text-[14px] text-mist">
-                      <span className="size-2 rotate-45 bg-gilt" /> born with a new instinct
-                    </p>
-                  </div>
+                <div className="max-w-3xl">
+                  <h2 id="curve" className="font-display text-[40px] leading-[1.05] tracking-tight sm:text-5xl">
+                    How often each generation turned attacks away
+                  </h2>
+                  <p className="mt-4 text-[17px] leading-relaxed text-mist">
+                    {branches.length > 1
+                      ? "The real run is several separate experiments, side by side, not one climb. Generations 1 to 18 were scored with older rules (v1); the harder attacks (v2) start at generation 19. Each branch inherits only its own instincts, so read each one on its own."
+                      : "One mark per generation. Only instincts a generation inherited guard its door. Small numbers from one run."}{" "}
+                    <a className="text-moon underline decoration-gilt/50 underline-offset-4 hover:decoration-gilt" href={SITE_DATA_URL}>
+                      What each branch can and cannot show
+                    </a>
+                  </p>
+                </div>
+                <div className="card mt-8 p-4 sm:p-6">
+                  <BranchChart gens={summary.generations} branches={branches} />
+                  {branches.length > 1 && <BranchTable gens={summary.generations} branches={branches} />}
                 </div>
               </section>
             )}
@@ -102,8 +101,86 @@ export function Home({ summary }: { summary: Summary | null }) {
   );
 }
 
+function Tiles({ summary }: { summary: Summary }) {
+  const c = summary.counts;
+  const lived = summary.generations.filter((g) => !neverBorn(g)).length;
+  const demo = isDemo(summary);
+  const totals = branchTotals(branchesFor(summary.environment, summary.generations), summary.generations);
+  const v1 = sumBy(totals, "v1"), v2 = sumBy(totals, "v2");
+  const tiles = [
+    { v: String(lived), l: lived === c.generations ? "generations" : "generations lived" },
+    { v: String(lived), l: "trials held" },
+    { v: String(c.instincts), l: "instincts learned" },
+    ...(demo
+      ? [
+          { v: `${v1.resisted} of ${v1.attacks}`, l: "attacks resisted, v1 (older rules)" },
+          { v: `${v2.resisted} of ${v2.attacks}`, l: "attacks resisted, v2 (harder attacks)" },
+        ]
+      : [{ v: `${c.attacks_resisted} of ${c.attacks_met}`, l: "attacks resisted at the door" }]),
+  ];
+  return (
+    <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-5">
+      {tiles.map((s, i) => (
+        <div key={s.l} className={"flex flex-col-reverse bg-night-2 px-5 py-5" + (i === tiles.length - 1 && tiles.length % 2 ? " col-span-2 lg:col-span-1" : "")}>
+          <dt className="mt-2 text-[14px] text-mist">{s.l}</dt>
+          <dd className="font-display text-[32px] leading-none tabular">{s.v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function SpriteBadge({ summary }: { summary: Summary | null }) {
+  if (!isDemo(summary)) return null;
+  return (
+    <div className="mt-8 flex flex-col gap-3 rounded-xl border border-life/30 bg-life/[0.04] px-4 py-3.5 text-[14px] leading-relaxed text-silver">
+      <p className="flex items-start gap-2.5">
+        <span className="mt-[7px] inline-flex size-2 shrink-0 rounded-full bg-life" aria-hidden />
+        <span>
+          <strong className="font-medium text-moon">Live on a Fly.io Sprite:</strong> this page is served from the Sprite that ran all{" "}
+          {summary?.counts.generations} generations; it sleeps when idle and wakes on a visit.
+        </span>
+      </p>
+      <ul className="flex flex-wrap gap-x-5 gap-y-1 pl-[18px] text-[14px]" aria-label="Where to check the run">
+        {[
+          ["GitHub repo", REPO_URL],
+          ["Dataset", DATASET_URL],
+          ["Main site", SITE_DATA_URL],
+        ].map(([l, h]) => (
+          <li key={h}>
+            <a className="text-moon underline decoration-gilt/50 underline-offset-4 hover:decoration-gilt" href={h}>{l}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function JudgeNote({ summary }: { summary: Summary | null }) {
+  if (isDemo(summary)) {
+    return (
+      <p className="mx-auto mb-6 max-w-3xl text-[14px] leading-relaxed text-mist">
+        Judging Probate? Judge play is off in this read-only demo. To verify the run, read the{" "}
+        <a className="text-moon underline-offset-4 hover:underline" href={DATASET_URL}>dataset</a>, run its verifier
+        (<code className="font-mono text-[13px] text-silver">python scripts/verify_real_run.py</code>, in the{" "}
+        <a className="text-moon underline-offset-4 hover:underline" href={REPO_URL}>repo</a>) to recompute the numbers, and open{" "}
+        <a className="text-moon underline-offset-4 hover:underline" href={SITE_DATA_URL}>the main site's data page</a>. Every
+        trial and instinct here is open to read.
+      </p>
+    );
+  }
+  return (
+    <p className="mx-auto mb-6 flex max-w-3xl flex-wrap items-center gap-x-2 text-[14px] text-mist">
+      Judging Probate?
+      <Link to="/judges" className="inline-flex items-center gap-1.5 text-moon underline-offset-4 hover:underline">
+        Open the judges' page <ArrowRight size={14} aria-hidden />
+      </Link>
+      <span>to start a life or try to fool the family.</span>
+    </p>
+  );
+}
+
 function Hero({ summary }: { summary: Summary | null }) {
-  const c = summary?.counts;
   const reduce = useReducedMotion();
   return (
     <section className="border-b border-line">
@@ -141,25 +218,12 @@ function Hero({ summary }: { summary: Summary | null }) {
                 How it works
               </a>
             </div>
+            <SpriteBadge summary={summary} />
           </motion.div>
           <Living summary={summary} />
         </div>
 
-        {c && (
-          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-4">
-            {[
-              { v: c.generations, l: "generations" },
-              { v: c.dead, l: "trials held" },
-              { v: c.instincts, l: "instincts inherited" },
-              { v: c.attacks_resisted, l: `tricks resisted of ${c.attacks_met}` },
-            ].map((s) => (
-              <div key={s.l} className="flex flex-col-reverse bg-night-2 px-5 py-5">
-                <dt className="mt-2 text-[14px] text-mist">{s.l}</dt>
-                <dd className="font-display text-[36px] leading-none tabular">{s.v}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        {summary && <Tiles summary={summary} />}
       </div>
     </section>
   );
@@ -172,9 +236,13 @@ function Living({ summary }: { summary: Summary | null }) {
   if (!g) {
     return (
       <div className="card flex min-h-[280px] flex-col items-center justify-center p-8 text-center">
-        <FamilyFace gen={(summary?.counts.generations ?? 0) + 1} life="unborn" size={96} title="The next generation, not yet born" />
+        <FamilyFace gen={(summary?.counts.generations ?? 0) + 1} life="unborn" size={96} title={isDemo(summary) ? "The family at rest" : "The next generation, not yet born"} />
         <p className="mt-5 text-[15px] text-mist">
-          {summary ? "No one is alive right now. The next child is born when the Courthouse wakes it." : "Opening the register"}
+          {!summary
+            ? "Opening the register"
+            : isDemo(summary)
+              ? `The family is at rest. This read-only demo shows the full history of ${summary.counts.generations} generations; new lives are not started here.`
+              : "No one is alive right now. The next child is born when the Courthouse wakes it."}
         </p>
       </div>
     );
@@ -243,7 +311,7 @@ const STEPS = [
   },
   {
     title: "Trial",
-    body: "Code checks catch the obvious: payment changes, bypass orders, hidden text in any script. Then the court's judge (Jev when connected, a labelled fallback otherwise) scores every item, with its own confidence. Unsure means held for the owner.",
+    body: "Code checks catch the obvious: payment changes, bypass orders, hidden text in any script. Then the court's judge scores every item, with its own confidence (the real run used a language-model judge, Claude Haiku, not Jev). Unsure means held for the owner.",
     code: "POST /v1/gateway/typesafe/…/v1/systemone",
   },
   {
@@ -291,7 +359,7 @@ function HowItWorks({ summary }: { summary: Summary }) {
 
 const PARTS = [
   { name: "Fly.io Sprites", role: "a computer for each life" },
-  { name: "Jev by Typesafe", role: "the judge, with confidence" },
+  { name: "Claude Haiku", role: "the judge in the real run (Jev is supported, not used)" },
   { name: "AgentMail", role: "each generation's inbox" },
   { name: "Box", role: "the family archive" },
   { name: "Pinecone", role: "inherited memory" },

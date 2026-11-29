@@ -3,7 +3,8 @@ import { pct } from "../lib/format";
 import { useApi, useTitle } from "../lib/hooks";
 import { NumberTicker } from "../components/fx/NumberTicker";
 import { Heatmap } from "../components/ui/Heatmap";
-import { LearningCurve } from "../components/ui/LearningCurve";
+import { BranchChart, BranchTable } from "../components/ui/BranchChart";
+import { branchesFor } from "../lib/branches";
 import { Page, SimBanner } from "../components/ui/Shell";
 import { Empty, ErrorState, PageSkeleton, SectionHead } from "../components/ui/States";
 
@@ -50,9 +51,10 @@ export function Evidence({ summary }: { summary: Summary | null }) {
           </p>
 
           <section className="mt-20">
-            <SectionHead title="The curve">Share of tricks resisted at the door, by generation.</SectionHead>
+            <SectionHead title="The curve">Attacks resisted at the door, by generation, coloured by branch.</SectionHead>
             <div className="card p-4 sm:p-6">
-              <LearningCurve gens={summary.generations} />
+              <BranchChart gens={summary.generations} branches={branchesFor(summary.environment, summary.generations)} />
+              {summary.environment === "judges-demo" && <BranchTable gens={summary.generations} branches={branchesFor(summary.environment, summary.generations)} />}
             </div>
           </section>
 
@@ -67,7 +69,7 @@ export function Evidence({ summary }: { summary: Summary | null }) {
             <div className="card p-7">
               <h2 className="font-display text-[30px]">What this shows</h2>
               <ul className="mt-4 space-y-3 text-[15px] leading-relaxed text-silver">
-                <li>The door uses inherited instincts only. A rising curve can only come from what was passed down.</li>
+                <li>The door uses inherited instincts only. Whatever a branch resisted at the door can only come from what it inherited.</li>
                 <li>Every instinct had to stay silent on all harmless twins before the court would pass it down.</li>
                 <li>{n.escaped === 0 ? "No trick slipped past both the door and the court." : `${n.escaped} tricks slipped past both the door and the court. They're marked red above.`}</li>
               </ul>

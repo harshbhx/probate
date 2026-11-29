@@ -10,7 +10,8 @@
     "prelint": "npm run build -w kinfaces",
     "predev": "npm run build -w kinfaces",
     "prebuild": "npm run build -w kinfaces",
-    "lint": "tsc -p ."
+    "lint": "tsc -p .",
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

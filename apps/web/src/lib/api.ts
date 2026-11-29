@@ -28,6 +28,10 @@ export type GenCard = {
 
 export type Summary = {
   mode: string;
+  environment?: string;
+  branch?: string | null;
+  court_engine?: string;
+  scoring_rules?: string;
   paused: boolean;
   resting: "budget" | "mail" | null;
   budget: { spent: number; limit: number };
