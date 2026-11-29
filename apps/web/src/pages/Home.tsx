@@ -7,6 +7,8 @@ import { TracingBeam } from "../components/fx/TracingBeam";
 import { SpotlightCard } from "../components/fx/SpotlightCard";
 import { RunLife } from "../components/ui/RunLife";
 import { Lineage, VisitorLives } from "../components/ui/Lineage";
+import { GenerationSlider } from "../components/ui/GenerationSlider";
+import { Integrations } from "../components/ui/Integrations";
 import { BranchChart, BranchTable } from "../components/ui/BranchChart";
 import { Page, SimBanner } from "../components/ui/Shell";
 import { Empty, PageSkeleton, SectionHead } from "../components/ui/States";
@@ -73,6 +75,14 @@ export function Home({ summary }: { summary: Summary | null }) {
 
             <VisitorLives gens={summary.visitor_lives ?? []} />
 
+            <section aria-labelledby="genslide" className="mt-24 scroll-mt-28">
+              <h2 id="genslide" className="font-display text-[32px] leading-tight">Slide through the generations</h2>
+              <p className="mb-6 mt-2 max-w-2xl text-mist">
+                Drag the handle or use the arrow keys, Home and End. Each mark is one generation, coloured by branch.
+              </p>
+              <GenerationSlider gens={summary.generations.filter((g) => g.kind !== "visitor")} branches={branches} />
+            </section>
+
             {summary.generations.some((g) => g.attacks_met > 0) && (
               <section className="mt-28" aria-labelledby="curve">
                 <div className="max-w-3xl">
@@ -96,7 +106,7 @@ export function Home({ summary }: { summary: Summary | null }) {
             )}
 
             <HowItWorks summary={summary} />
-            <BuiltOn />
+            <Integrations />
           </>
         )}
       </Page>
@@ -372,27 +382,3 @@ function HowItWorks({ summary }: { summary: Summary }) {
   );
 }
 
-const PARTS = [
-  { name: "Fly.io Sprites", role: "a computer for each life" },
-  { name: "Claude Haiku (Anthropic)", role: "the brain and the language-model judge in the real run (not Jev)" },
-  { name: "AgentMail", role: "each generation's inbox" },
-  { name: "Box", role: "the family archive" },
-  { name: "Cloudflare", role: "Workers AI fallback and the owner-domain sender" },
-];
-
-function BuiltOn() {
-  return (
-    <section className="mt-32" aria-labelledby="built">
-      <h2 id="built" className="font-display text-[32px] leading-tight">What the family runs on</h2>
-      <p className="mt-2 text-mist">Every outside call goes through the Sprites connector gateway. No keys live on a generation.</p>
-      <ul className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-3">
-        {PARTS.map((p) => (
-          <li key={p.name} className="bg-night px-5 py-6">
-            <div className="text-[17px] text-moon">{p.name}</div>
-            <div className="mt-1 text-[14px] text-mist">{p.role}</div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}

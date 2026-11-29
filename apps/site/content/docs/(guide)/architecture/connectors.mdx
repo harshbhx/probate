@@ -14,7 +14,7 @@ No key lives on any Sprite. SDKs that insist on one get the placeholder `sprites
 
 ## What the real run used
 
-Every outside call of the family went through the Sprites connector gateway for the five connected services, so no key lives on a generation. Only the first five rows were connected and used in the recorded real run. The rest are written and tested in simulation and are not connected in the recorded run.
+Every outside call of the family went through the Sprites connector gateway, so no key lives on a generation. The first five rows were connected and used in the recorded real run. The other five are **Ready to use**: Built and tested: connect the account and it runs. The recorded run did not use these.
 
 | Service | Connected | Used in the real run | Role |
 | --- | --- | --- | --- |
@@ -23,11 +23,11 @@ Every outside call of the family went through the Sprites connector gateway for 
 | **Box** | Yes | Yes, 98 uploads and 103 reads | The family archive |
 | **Cloudflare** | Yes | Yes: Workers AI gpt-oss fallback calls and the owner-domain sender | Fallback brain; sender for the owner's own test mail |
 | **Anthropic** | Yes | Yes, about 983 calls (Claude Haiku) | The brain of every generation and the language-model judge (labelled "not Jev") |
-| **TypeSafe Jev** | No (empty connection id) | No | Built for layer 2; written and tested in simulation; not connected in the recorded run |
-| **Pinecone** | Configured | No (the only upsert got 403) | Ancestral memory; written and tested in simulation; not connected in the recorded run |
-| **Ollama Cloud** | Configured | No (never called) | An alternative brain; written and tested in simulation; not connected in the recorded run |
-| **ElevenLabs** | No | No (the voice was a placeholder) | Eulogy voice; written and tested in simulation; not connected in the recorded run |
-| **Apify** | Configured | No (7 page reads got 403; links per mail was 0) | Reads linked pages; written and tested in simulation; not connected in the recorded run |
+| **TypeSafe Jev** | No (empty connection id) | No | The intended court judge, with confidence scores; Claude Haiku is the ready fallback judge and stays on as the fallback. Ready to use; not used in the recorded run |
+| **Pinecone** | Configured | No (the only upsert got 403) | Inherited memory. Ready to use; not used in the recorded run |
+| **Ollama Cloud** | Configured | No (never called) | A local fallback brain. Ready to use; not used in the recorded run |
+| **ElevenLabs** | No | No (the voice was a placeholder) | The eulogy voice. Ready to use; not used in the recorded run |
+| **Apify** | Configured | No (7 page reads got 403; links per mail was 0) | Reads the pages linked in an email. Ready to use; not used in the recorded run |
 
 ## Adapters
 

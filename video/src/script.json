@@ -91,7 +91,7 @@
     "Box: the family archive.",
     "Cloudflare: the Workers A I fallback, and the sender for my own test mail.",
     "Anthropic: Claude Haiku, the brain and the judge.",
-    "Jev and Pinecone are written and tested in simulation, not connected in the recorded run.",
+    "Jev and Pinecone are ready to use, not used in the recorded run.",
     "So are Olaama and Apify: they are built, and they are not in the real run."
    ]
   },

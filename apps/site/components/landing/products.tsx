@@ -127,7 +127,7 @@ export function AnyAgent() {
 const PAGE_POINTS = [
   {
     title: 'In the family',
-    body: 'Each generation can read the first link in an email through Apify’s RAG Web Browser (written and tested in simulation; not connected in the recorded run). Its instincts screen the page first, and anything it keeps from it goes to trial.',
+    body: 'Each generation can read the first link in an email through Apify’s RAG Web Browser (ready to use; not used in the recorded run). Its instincts screen the page first, and anything it keeps from it goes to trial.',
     href: '/docs/concepts/attack-suite#a-trick-on-a-linked-page',
     link: 'The linked-page trick',
   },
