@@ -1,7 +1,17 @@
-// Repeatable axe-core pass against local builds. Not part of CI; see docs/ACCESSIBILITY.md.
+// Repeatable axe-core pass against local builds; see docs/ACCESSIBILITY.md. CI runs the six-page, WCAG-only,
+// site-only form of it (the second command below).
 //
 //   node scripts/a11y_check.mjs --site http://127.0.0.1:4747 --web http://127.0.0.1:4848 \
 //        [--axe path/to/axe.min.js] [--chrome path/to/chrome] [--json out.json] [--verbose]
+//   node scripts/a11y_check.mjs --only site --set key6 --wcag --axe path/to/axe.min.js
+//
+//   --only site     skip the live family (apps/web): needs only the static export of apps/site
+//   --set key6      check just six pages (/, /data, /docs/for-judges, /docs/results,
+//                   /docs/architecture/connectors, /article) instead of the full list
+//   --extra /a,/b   more site pages to check
+//   --themes        colour schemes to check, emulated with prefers-color-scheme (default: dark,light)
+//   --wcag          WCAG 2.0/2.1/2.2 A and AA rules only; without it axe's best-practice rules count too
+//   --targets       also list controls under 44 CSS px on the phone viewport (information; does not fail the run)
 //
 // Needs Node 22+ (global WebSocket/fetch), a system Chrome, and axe-core. axe-core is not a repo
 // dependency: install it anywhere (`npm i axe-core` in a scratch folder) and pass --axe, or set
@@ -26,7 +36,7 @@ if (!axePath || !existsSync(axePath)) throw new Error('Pass --axe <path to axe.m
 if (!chromePath) throw new Error('Chrome not found; pass --chrome.');
 const axeSource = readFileSync(axePath, 'utf8');
 
-const PAGES = [
+const ALL_PAGES = [
   [site, '/', 'landing /'],
   [site, '/docs', 'docs /docs'],
   [site, '/docs/journey', 'docs /docs/journey'],
@@ -41,6 +51,11 @@ const PAGES = [
   [web, '/judges', 'web /judges (key refused)', () => typeKey('bad')],
   [web, '/judges', 'web /judges (unlocked)', () => typeKey('good')],
 ];
+const KEY6 = ['/', '/data', '/docs/for-judges', '/docs/results', '/docs/architecture/connectors', '/article'];
+const PAGES = ALL_PAGES.filter(([base, path]) => (args.only === 'site' ? base === site : true) && (args.set === 'key6' ? base === site && KEY6.includes(path) : true));
+if (args.set === 'key6') for (const p of KEY6) if (!PAGES.some(([, path]) => path === p)) PAGES.push([site, p, `site ${p}`]);
+if (args.extra) for (const p of String(args.extra).split(',')) PAGES.push([site, p, `site ${p}`]); // --extra /accessibility,/links
+const THEMES =String(args.themes || 'dark,light').split(',');
 const VIEWPORTS = [
   { name: 'mobile 390x844', width: 390, height: 844, mobile: true, dsf: 2 },
   { name: 'desktop 1440x900', width: 1440, height: 900, mobile: false, dsf: 1 },
@@ -77,6 +92,8 @@ async function typeKey(key) {
 const results = [];
 try {
   await send('Page.enable');
+  for (const theme of THEMES) {
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }] });
   for (const vp of VIEWPORTS) {
     await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: vp.dsf, mobile: vp.mobile });
     await send('Emulation.setTouchEmulationEnabled', { enabled: vp.mobile });
@@ -89,15 +106,26 @@ try {
       // Scroll through once so reveal-on-scroll content is painted, and finish at the bottom so the pinned
       // statement (lit by scroll position) is in its final state when axe measures colour.
       await ev(`(async()=>{const h=document.documentElement.scrollHeight;for(let y=0;y<h;y+=400){scrollTo(0,y);await new Promise(r=>setTimeout(r,40));}scrollTo(0,h);await new Promise(r=>setTimeout(r,800));})()`);
+      // Entrance animations (the case list, the terminal) fade text in; axe must not measure it half way. Wait up to 6 s
+      // for every finite animation to end.
+      await ev(`(async()=>{for(let i=0;i<60;i++){if(!document.getAnimations().some(a=>a.effect&&a.effect.getTiming().iterations!==Infinity&&a.playState==='running'))return;await new Promise(r=>setTimeout(r,100));}})()`);
       await send('Runtime.evaluate', { expression: axeSource });
       if ((await ev('typeof axe')) !== 'object') throw new Error(`axe did not load on ${label}`);
-      const out = await ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']}}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target.join(' '),summary:n.failureSummary.slice(0,240)}))})))`);
+      const out = await ev(`axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'${args.wcag ? '' : ",'best-practice'"}]}}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(n=>({target:n.target.join(' '),summary:n.failureSummary.slice(0,240)}))})))`);
       if (!Array.isArray(out)) throw new Error(`axe returned nothing on ${label}`);
-      results.push({ page: label, viewport: vp.name, violations: out ?? [] });
+      const shown = await ev(`document.documentElement.classList.contains('light') ? 'light' : 'dark'`);
+      if (args.only === 'site' && shown !== theme) throw new Error(`${label}: asked for the ${theme} theme but the page shows ${shown}`);
+      results.push({ page: label, theme, viewport: vp.name, violations: out ?? [] });
+      if (args.targets && vp.mobile) {
+        const small = await ev(`[...document.querySelectorAll('a[href],button,summary,input,select,[role=button]')].filter(e=>{const r=e.getBoundingClientRect();const cs=getComputedStyle(e);if(!r.width||cs.visibility==='hidden'||e.closest('[hidden],[aria-hidden=true]'))return false;const inline=e.tagName==='A'&&cs.display==='inline'&&!e.closest('nav,footer,header');return !inline&&(r.height<44||r.width<44)&&!e.classList.contains('sr-only')&&r.height>1}).map(e=>(e.getAttribute('aria-label')||e.textContent.trim()).slice(0,40)+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height))`);
+        console.log(`   targets under 44px: ${small.length}${small.length ? ' ' + [...new Set(small)].slice(0, 8).join(' | ') : ''}`);
+        results.at(-1).smallTargets = small;
+      }
       const nodes = (out ?? []).reduce((a, v) => a + v.nodes.length, 0);
-      console.log(`${vp.name.padEnd(17)} ${label.padEnd(26)} rules=${(out ?? []).length} nodes=${nodes}`);
+      console.log(`${theme.padEnd(5)} ${vp.name.padEnd(17)} ${label.padEnd(26)} rules=${(out ?? []).length} nodes=${nodes}`);
       if (args.verbose) for (const v of out ?? []) { console.log(`   [${v.impact}] ${v.id}: ${v.help}`); for (const n of v.nodes.slice(0, 5)) console.log(`      ${n.target}\n         ${n.summary}`); }
     }
+  }
   }
 } finally {
   chrome.kill();

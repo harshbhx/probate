@@ -10,6 +10,7 @@
 
 @import '@probate/tokens/theme.css';
 @import '@probate/tokens/base.css';
+@import './themes.css';
 
 /* Fallback faces sized to match the web fonts (metrics from the font files), so the swap when Geist and Newsreader
    arrive moves no line of text. */

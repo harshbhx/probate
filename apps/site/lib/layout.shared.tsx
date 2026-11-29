@@ -1,5 +1,6 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { Seal } from '@/components/seal';
+import { ThemeToggle } from '@/components/chrome/theme-toggle';
 import { githubUrl, liveUrl } from './shared';
 
 export function baseOptions(): BaseLayoutProps {
@@ -12,7 +13,8 @@ export function baseOptions(): BaseLayoutProps {
         </span>
       ),
     },
-    themeSwitch: { enabled: false },
+    // Our own switch (light or dark), with a 44 px target on phones.
+    themeSwitch: { component: <ThemeToggle /> },
     githubUrl: githubUrl || undefined,
     links: [
       { text: 'Docs', url: '/docs', active: 'nested-url' },

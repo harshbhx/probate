@@ -16,13 +16,17 @@ import { LifeStory, LineageFilm, TryCourt, VerdictStack } from '@/components/lan
 import { LinksHub } from '@/components/landing/links-hub';
 import { AnyAgent, InTheBox, PagesOnTrial } from '@/components/landing/products';
 import { SeeItLive } from '@/components/data/see-it-live';
-import { githubUrl, liveUrl } from '@/lib/shared';
+import { JsonLd } from '@/components/json-ld';
+import { githubUrl, liveUrl, siteUrl } from '@/lib/shared';
+import { datasetLd, softwareLd } from '@/lib/structured-data';
 
 // Night Court v7 landing page: one lit courtroom, then the story in order (a day, a will, a trial, a child).
 // Section order and rules: docs/04-DESIGN.md section 10a and 12.
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={datasetLd(siteUrl)} />
+      <JsonLd data={softwareLd(siteUrl)} />
       <Hero />
       <BuiltOn />
       <TextReveal
