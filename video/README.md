@@ -1,5 +1,7 @@
 # The Probate launch video
 
+**Watch it: [https://youtu.be/Fv2qa6PdnJU](https://youtu.be/Fv2qa6PdnJU)** (YouTube, with English captions and chapters).
+
 Four minutes and 48 seconds (4:48), 1920 x 1080, built in React with [Remotion](https://www.remotion.dev). Every picture is a component in `src/` drawn for this video with the site's own tokens (Night Court v3), fonts (Newsreader, Geist) and family faces (kinfaces). Each scene is a small world that a camera moves through: it pushes in on the detail being spoken about and travels to the next thing. The film never cuts: every scene change is one camera move or one shape, chosen for what it means. The narration is one file, spoken by a cast of four voices, and the camera, pictures, captions and sound are all cued to it.
 
 This folder is not an npm workspace: it has its own `npm install`, so the sites' lockfile and CI do not carry Remotion.

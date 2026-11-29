@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://fly.io/hacksgiving/"><img alt="Fly.io Hacksgiving 2026" src="https://img.shields.io/badge/Fly.io-Hacksgiving_2026-d9b46a?style=flat-square&labelColor=0e1014&logo=flydotio&logoColor=white"></a>
+  <a href="https://youtu.be/Fv2qa6PdnJU"><img alt="Watch the launch film" src="https://img.shields.io/badge/watch-the_film_(4%3A48)-ff6b6b?style=flat-square&labelColor=0e1014&logo=youtube&logoColor=white"></a>
   <a href="https://probate.dualmindlab.tech/docs/for-judges"><img alt="For judges" src="https://img.shields.io/badge/for_judges-start_here-d9b46a?style=flat-square&labelColor=0e1014&logo=bookstack&logoColor=white"></a>
   <a href="https://probate.dualmindlab.tech"><img alt="Live site" src="https://img.shields.io/badge/live_site-probate.dualmindlab.tech-d9b46a?style=flat-square&labelColor=0e1014&logo=cloudflare&logoColor=white"></a>
   <a href="https://github.com/harshbhx/probate/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/harshbhx/probate/ci.yml?branch=main&label=ci&style=flat-square&labelColor=0e1014"></a>
@@ -563,11 +564,12 @@ docs/                     specs: overview, tech spec, court spec, attack suite, 
 
 | | |
 | --- | --- |
+| **The film** | [Watch the launch film on YouTube](https://youtu.be/Fv2qa6PdnJU) (4:48), with [captions, chapters and a transcript](video-captions); made in code in [`video/`](video/README.md) |
 | **Start here** | [For judges](apps/site/content/docs/%28guide%29/for-judges.mdx), and [every claim and how to check it](apps/site/content/docs/%28guide%29/proof.mdx) |
 | **Live site** | [probate.dualmindlab.tech](https://probate.dualmindlab.tech) and the live Courthouse at [probate-courthouse-bonez.sprites.app](https://probate-courthouse-bonez.sprites.app) (judge play needs the key in the submission text) |
 | **Docs** | [Guide, run it, reference, project](apps/site/content/docs), with an [API reference](apps/site/content/docs/%28reference%29/reference/api) built from [`openapi.json`](apps/site/openapi.json) |
 | **Datasets** | [real run](https://huggingface.co/datasets/harshbhx/probate-real-run), [attack suite](https://huggingface.co/datasets/harshbhx/probate-attack-suite), [simulated runs](https://huggingface.co/datasets/harshbhx/probate-simulated-runs) (labelled simulated) |
-| **Releases** | [v0.1.0](https://github.com/harshbhx/probate/releases/tag/v0.1.0), [v0.2.0](https://github.com/harshbhx/probate/releases/tag/v0.2.0), [changelog](CHANGELOG.md) |
+| **Releases** | [v0.1.0](https://github.com/harshbhx/probate/releases/tag/v0.1.0), [v0.2.0](https://github.com/harshbhx/probate/releases/tag/v0.2.0), [v1.0.0](https://github.com/harshbhx/probate/releases/tag/v1.0.0), [changelog](CHANGELOG.md) |
 | **For AI agents** | An [ARD manifest](apps/site/app/.well-known/ard.json/route.ts), two Agent Skills and four WebMCP tools: [what each one does](apps/site/content/docs/%28reference%29/reference/agents.mdx) |
 | **Speed and accessibility** | <a href="https://probate.dualmindlab.tech/accessibility"><img alt="Accessibility: axe-core 0 violations, Lighthouse 100" src="https://img.shields.io/badge/accessibility-axe_0_%C2%B7_Lighthouse_100-5be3a9?style=flat-square&labelColor=0e1014&logo=w3c&logoColor=white"></a> PageSpeed 100 in every category on mobile and desktop ([report](https://pagespeed.web.dev/analysis/https-probate-dualmindlab-tech/vpe78glfex2y2g3pr7glw7)); every page checked with axe: [what was found](docs/ACCESSIBILITY.md) |
 | **Six products** | [How to try each in a minute](apps/site/content/docs/%28guide%29/products.mdx) |

@@ -15,7 +15,8 @@ export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:300
 
 // The submission links. Fill these in once each exists (or set them when building); every
 // place that shows them hides a link until it has an address.
-export const videoUrl = process.env.NEXT_PUBLIC_VIDEO_URL ?? '';
+// The launch film on YouTube (4:48, with captions and chapters).
+export const videoUrl = process.env.NEXT_PUBLIC_VIDEO_URL || 'https://youtu.be/Fv2qa6PdnJU';
 // The write-up lives on this site (/article) unless it is published elsewhere too.
 export const articleUrl = process.env.NEXT_PUBLIC_ARTICLE_URL || '/article';
 export const postUrl = process.env.NEXT_PUBLIC_POST_URL ?? '';

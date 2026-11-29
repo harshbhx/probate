@@ -26,6 +26,7 @@ DATA = ROOT / "datasets" / "probate-real-run" / "data" / "generations.jsonl"
 OUT_PDF = ROOT / "docs" / "fact-sheet.pdf"
 
 LIVE = "https://probate-courthouse-bonez.sprites.app"
+FILM = "https://youtu.be/Fv2qa6PdnJU"
 SITE = "https://probate.dualmindlab.tech"
 REPO = "https://github.com/harshbhx/probate"
 HF = "https://huggingface.co/datasets/harshbhx/probate-real-run"
@@ -119,7 +120,7 @@ ul {{ margin: 0.5mm 0 1mm 4mm; padding: 0; }}
 
 <h2>Links</h2>
 <ul>
-<li>Live demo (read-only Courthouse; wakes in a moment if asleep): {e(LIVE)}</li>
+<li>Live Courthouse: {e(LIVE)} &nbsp; The film (4:48): {e(FILM)}</li>
 <li>Site and docs: {e(SITE)} &nbsp; Repository: {e(REPO)}</li>
 <li>Dataset, release beta-3: {e(HF)}</li>
 <li>Notebook that verifies and explores it (Colab): {e(COLAB)}</li>

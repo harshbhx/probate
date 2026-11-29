@@ -41,7 +41,7 @@ export const GROUPS: Group[] = [
       { icon: Trophy, label: 'Start here, judges', note: 'What to open and try in five minutes', href: '/docs/for-judges' },
       { icon: Gavel, label: 'Try the court', note: 'Real code checks on real test emails', href: '/#will' },
       { icon: Terminal, label: 'Run it in your browser', note: 'A GitHub Codespace simulates a family in a minute', href: 'https://codespaces.new/harshbhx/probate?quickstart=1' },
-      { icon: Play, label: 'The 90-second video', note: 'One generation fooled, the next one not', href: videoUrl },
+      { icon: Play, label: 'The launch film', note: 'Why I built it, the real run, and how to try it (4:48)', href: videoUrl },
     ],
   },
   {
