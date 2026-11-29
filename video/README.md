@@ -1,6 +1,6 @@
 # The Probate launch video
 
-A little over three minutes (3:06), 1920 x 1080, built in React with [Remotion](https://www.remotion.dev). Every picture is a component in `src/` drawn for this video with the site's own tokens (Night Court v3), fonts (Newsreader, Geist) and family faces (kinfaces). Each scene is a small world that a camera moves through: it pushes in on the detail being spoken about and travels to the next thing. The film never cuts: every scene change is one camera move or one shape, chosen for what it means. The narration is one file, and the camera, pictures, captions and sound are all cued to it.
+Three and a half minutes (3:36), 1920 x 1080, built in React with [Remotion](https://www.remotion.dev). Every picture is a component in `src/` drawn for this video with the site's own tokens (Night Court v3), fonts (Newsreader, Geist) and family faces (kinfaces). Each scene is a small world that a camera moves through: it pushes in on the detail being spoken about and travels to the next thing. The film never cuts: every scene change is one camera move or one shape, chosen for what it means. The narration is one file, and the camera, pictures, captions and sound are all cued to it.
 
 This folder is not an npm workspace: it has its own `npm install`, so the sites' lockfile and CI do not carry Remotion.
 
@@ -27,7 +27,7 @@ npm run score                                   # the score, the effects and the
 npm run render
 ```
 
-The script asks Sarvam for one narration line at a time and records how long each really is (`src/voice.json`). The camera, captions and pictures are cued to those lengths, and each scene lasts as long as its narration (never less than its pictures need). `--only run,close` redoes some scenes. `SARVAM_MODEL`, `SARVAM_SPEAKER` and `SARVAM_PACE` override `src/script.json` (now `bulbul:v4-flash`, `shubh_en_narration`, pace 1.24).
+The script asks Sarvam for one narration line at a time and records how long each really is (`src/voice.json`). The camera, captions and pictures are cued to those lengths, and each scene lasts as long as its narration (never less than its pictures need). `--only run,close` redoes some scenes. `SARVAM_MODEL`, `SARVAM_SPEAKER` and `SARVAM_PACE` override `src/script.json` (now `bulbul:v4-flash`, `shubh_en_narration`, pace 1.3).
 
 Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A Mem Guard", "Olaama" for Ollama, which the voice otherwise reads as "Olia"); the captions show them as written (`SAY` in `src/ui.tsx`). A scene can set its own `"pace"` if one ever needs it.
 
@@ -46,10 +46,12 @@ Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A
 | 5 | One life | Fly.io Sprites make it possible: a whole computer is created, the Sprite travels its day along an arc from birth to midnight, is deleted into pixels, and Fly's 404 becomes a certificate of death. Then the day itself: one day by design, a setting, five minutes in the recorded runs, and 49 short lives back to back | `scenes/Life.tsx` |
 | 6 | The trial | Three will items leave the will, pass under layer one's scanner (one is flagged), are scored by layer two, and meet three fates: inherited, quarantined behind bars, held | `scenes/Trial.tsx` |
 | 7 | Instincts | A conviction's words fall into one gem, the gem opens into the real question, five children are born holding it; then the gate at work: three emails arrive, two pass, the match is turned away | `scenes/Instinct.tsx` |
-| 8 | The real run | 49 faces sealed as the count rolls; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; then 149 claims turning green as the verifier recomputes them, beside three limits said plainly | `scenes/Run.tsx` |
-| 9 | The tools | A generation's Sprite inside the ring of Sprites connectors; seven spokes light as each is named: Fly.io Sprites, AgentMail, Box, Cloudflare, Anthropic (used in the recorded runs), then Jev and Pinecone, Ollama and Apify (ready to use; not used in the recorded run) | `scenes/Tools.tsx` |
-| 10 | Written down | The landing page, the data page and the docs, as they really look | `scenes/Docs.tsx` |
-| 11 | Close | The two sentences, the mark, "Built by Harsh Bhanushali", the links | `scenes/Close.tsx` |
+| 8 | The real run | 49 faces sealed as the count rolls, with generation 42's empty place (Fly's free plan allows three Sprites); 0, 5 and 10 of 12; then 149 claims turning green as the verifier recomputes them, beside three limits said plainly | `scenes/Run.tsx` |
+| 9 | I tried to break it | 24 unseen expert attacks: 15 blocked, the 9 that got through named by family; 0 of 12 harmless twins blocked; two judge models on the same 41 attacks; the 39 public red- and blue-team findings by severity, 30 fixed; and hidden text, which still mostly gets through | `scenes/RedTeam.tsx` |
+| 10 | The tools | A generation's Sprite inside the ring of Sprites connectors; the five used in the recorded run light as they are named, then the four built but not connected | `scenes/Tools.tsx` |
+| 11 | Built along the way | kinfaces (a line of twelve faces, a parent and child ringed), the packages (probate-court-checks, probate-memory-court, Page Court, probate-mcp and probate-client), and the Hugging Face collection | `scenes/Built.tsx` |
+| 12 | Written down | The landing page, the data page and the docs, as they really look | `scenes/Docs.tsx` |
+| 13 | Close | The two sentences, the mark, "Built by Harsh Bhanushali", the links | `scenes/Close.tsx` |
 
 ## How it moves
 
@@ -60,11 +62,13 @@ One motion language, kept everywhere (`src/lib.ts`): things that enter decelerat
 | Hook to title | A gilt ring with tick marks opens from the centre | The seal |
 | Title to why | The frame turns like a page | The family register |
 | Why to research | The frame opens in upright slats | Books on a shelf |
-| Research to life, tools to docs | The camera swings right | The next thing in a sequence |
+| Research to life, tools to built | The camera swings right | The next thing in a sequence |
 | Life to trial | The frame comes apart in blocks | The Sprite that was just deleted |
 | Trial to instinct | The next scene lands like a stamp, and the world takes the knock | The verdict stamps |
 | Instinct to run | Two doors close on a gilt edge, then open | The gate |
-| Run to tools | The camera drops | A new chapter |
+| Run to red team | The frame tears open in uneven bands, a red edge on each | Trying to break it |
+| Red team to tools | The camera drops | A new chapter |
+| Built to docs | The frame turns like a page | Writing it down |
 | Docs to close | Pull back | Stepping away to the whole |
 
 Inside a scene: headlines rise from behind their own baseline, cards draw their outline before they fill, joints and rings mark where things connect or land, and anything that lands hard (a stamp, the 404) gives the world a small knock. Nothing loops.
