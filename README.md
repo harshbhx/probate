@@ -7,17 +7,36 @@
 
 <p align="center">
   <a href="https://github.com/harshbhx/probate/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/harshbhx/probate/ci.yml?branch=main&label=ci&style=flat-square&labelColor=0e1014"></a>
-  <a href="https://fly.io/hacksgiving/"><img alt="Fly.io Hacksgiving 2026" src="https://img.shields.io/badge/Fly.io-Hacksgiving_2026-d9b46a?style=flat-square&labelColor=0e1014"></a>
-  <img alt="More than 500 tests passing" src="https://img.shields.io/badge/tests-500%2B_passing-5be3a9?style=flat-square&labelColor=0e1014">
-  <a href="https://pagespeed.web.dev/analysis/https-probate-dualmindlab-tech/vpe78glfex2y2g3pr7glw7"><img alt="PageSpeed 100, mobile and desktop" src="https://img.shields.io/badge/PageSpeed-100_mobile_and_desktop-5be3a9?style=flat-square&labelColor=0e1014"></a>
-  <a href="https://apify.com/harsh_bhanu/page-court"><img alt="Page Court on the Apify Store" src="https://img.shields.io/badge/Apify_Store-Page_Court-d9b46a?style=flat-square&labelColor=0e1014"></a>
-  <a href="https://huggingface.co/datasets/harshbhx/probate-attack-suite"><img alt="Datasets on Hugging Face" src="https://img.shields.io/badge/datasets-Hugging_Face-d9b46a?style=flat-square&labelColor=0e1014"></a>
-  <a href="https://colab.research.google.com/github/harshbhx/probate/blob/main/notebooks/verify-and-explore.ipynb"><img alt="Open in Colab: verify the dataset and explore it" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
-  <a href="https://codespaces.new/harshbhx/probate?quickstart=1"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg"></a>
-  <a href="https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/harshbhx/probate"><img alt="Archived in Software Heritage" src="https://archive.softwareheritage.org/badge/origin/https://github.com/harshbhx/probate/"></a>
-  <a href="https://m8ven.ai/mcp/harshbhx-probate-8fckms?s=readme"><img alt="M8ven Score" src="https://m8ven.ai/badge/mcp/harshbhx-probate-8fckms?v=407667d7562dfb4cb61ccd36ab1f3430"></a>
+  <a href="https://github.com/harshbhx/probate/actions"><img alt="More than 800 automated tests" src="https://img.shields.io/badge/tests-800%2B-5be3a9?style=flat-square&labelColor=0e1014&logo=pytest&logoColor=white"></a>
+  <a href="https://github.com/harshbhx/probate/blob/main/datasets/probate-real-run/README.md"><img alt="Every number recomputes: run the verifier" src="https://img.shields.io/badge/verifier-all_claims_hold-5be3a9?style=flat-square&labelColor=0e1014&logo=checkmarx&logoColor=white"></a>
+  <a href="https://probate.dualmindlab.tech/accessibility"><img alt="Accessibility: axe-core 0 violations, Lighthouse 100" src="https://img.shields.io/badge/accessibility-axe_0_%C2%B7_Lighthouse_100-5be3a9?style=flat-square&labelColor=0e1014&logo=w3c&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-959ca8?style=flat-square&labelColor=0e1014"></a>
   <a href="https://github.com/harshbhx/probate/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/harshbhx/probate?style=flat-square&labelColor=0e1014&color=959ca8"></a>
+</p>
+
+<p align="center">
+  <a href="https://fly.io/hacksgiving/"><img alt="Fly.io Hacksgiving 2026" src="https://img.shields.io/badge/Fly.io-Hacksgiving_2026-d9b46a?style=flat-square&labelColor=0e1014&logo=flydotio&logoColor=white"></a>
+  <a href="https://probate.dualmindlab.tech"><img alt="Live site" src="https://img.shields.io/badge/live_site-probate.dualmindlab.tech-d9b46a?style=flat-square&labelColor=0e1014&logo=cloudflare&logoColor=white"></a>
+  <a href="https://probate-courthouse-bonez.sprites.app"><img alt="Live demo on a Sprite" src="https://img.shields.io/badge/live_demo-on_a_Fly_Sprite-d9b46a?style=flat-square&labelColor=0e1014&logo=flydotio&logoColor=white"></a>
+  <a href="https://probate.dualmindlab.tech/article"><img alt="Read the article: My agent dies every night" src="https://img.shields.io/badge/article-My_agent_dies_every_night-d9b46a?style=flat-square&labelColor=0e1014&logo=readthedocs&logoColor=white"></a>
+  <a href="https://probate.dualmindlab.tech/data"><img alt="The data page" src="https://img.shields.io/badge/data-49_generations-d9b46a?style=flat-square&labelColor=0e1014&logo=chartdotjs&logoColor=white"></a>
+  <a href="https://probate.dualmindlab.tech/docs/for-judges"><img alt="For judges" src="https://img.shields.io/badge/for_judges-start_here-d9b46a?style=flat-square&labelColor=0e1014&logo=bookstack&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <a href="https://huggingface.co/collections/harshbhx/probate"><img alt="Hugging Face collection" src="https://img.shields.io/badge/Hugging_Face-collection-ffcc4d?style=flat-square&labelColor=0e1014&logo=huggingface&logoColor=white"></a>
+  <a href="https://huggingface.co/datasets/harshbhx/probate-real-run"><img alt="Dataset beta-3" src="https://img.shields.io/badge/dataset-real_run_beta--3-ffcc4d?style=flat-square&labelColor=0e1014&logo=huggingface&logoColor=white"></a>
+  <a href="https://pypi.org/project/probate-court-checks/"><img alt="probate-court-checks on PyPI" src="https://img.shields.io/pypi/v/probate-court-checks?style=flat-square&labelColor=0e1014&label=PyPI&logo=pypi&logoColor=white&color=6aa9ff"></a>
+  <a href="https://www.npmjs.com/package/kinfaces"><img alt="kinfaces on npm" src="https://img.shields.io/npm/v/kinfaces?style=flat-square&labelColor=0e1014&label=npm&logo=npm&logoColor=white&color=6aa9ff"></a>
+  <a href="https://apify.com/harsh_bhanu/page-court"><img alt="Page Court on the Apify Store" src="https://img.shields.io/badge/Apify_Store-Page_Court-6aa9ff?style=flat-square&labelColor=0e1014&logo=apify&logoColor=white"></a>
+  <a href="https://github.com/harshbhx/probate/pkgs/container/probate"><img alt="Docker image" src="https://img.shields.io/badge/docker-ghcr.io%2Fharshbhx%2Fprobate-6aa9ff?style=flat-square&labelColor=0e1014&logo=docker&logoColor=white"></a>
+</p>
+
+<p align="center">
+  <a href="https://colab.research.google.com/github/harshbhx/probate/blob/main/notebooks/verify-and-explore.ipynb"><img alt="Open in Colab: verify the dataset and explore it" src="https://img.shields.io/badge/Open_in-Colab-f9ab00?style=flat-square&labelColor=0e1014&logo=googlecolab&logoColor=white"></a>
+  <a href="https://codespaces.new/harshbhx/probate?quickstart=1"><img alt="Open in GitHub Codespaces" src="https://img.shields.io/badge/Open_in-Codespaces-7f8cff?style=flat-square&labelColor=0e1014&logo=github&logoColor=white"></a>
+  <a href="https://github.com/harshbhx/probate/blob/main/CITATION.cff"><img alt="Cite this repository" src="https://img.shields.io/badge/cite-CITATION.cff-959ca8?style=flat-square&labelColor=0e1014&logo=zenodo&logoColor=white"></a>
+  <a href="https://m8ven.ai/mcp/harshbhx-probate-8fckms?s=readme"><img alt="M8ven Score" src="https://m8ven.ai/badge/mcp/harshbhx-probate-8fckms?v=407667d7562dfb4cb61ccd36ab1f3430"></a>
 </p>
 
 <div align="center">
