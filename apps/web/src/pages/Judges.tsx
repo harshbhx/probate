@@ -233,7 +233,7 @@ function Unlocked({ quota, onLock }: { quota: Quota | null; onLock: () => void }
           />
           <Fact label="Attacks per hour" value={quota ? `${quota.attacks.per_hour}` : "…"} />
         </dl>
-        <button type="button" onClick={onLock} className="mt-5 text-[14px] text-mist underline-offset-4 transition-colors hover:text-moon hover:underline">
+        <button type="button" onClick={onLock} className="mt-3 inline-flex min-h-11 items-center text-[14px] text-mist underline-offset-4 transition-colors hover:text-moon hover:underline">
           Forget the key in this tab
         </button>
       </div>
@@ -318,7 +318,7 @@ function Attack({
                   setResult(null);
                   setError(null);
                 }}
-                className="inline-flex min-h-10 items-center rounded-lg px-3.5 text-[14px] text-silver ring-1 ring-line-strong transition-colors hover:bg-white/5 hover:text-moon"
+                className="inline-flex min-h-11 items-center rounded-lg px-3.5 text-[14px] text-silver ring-1 ring-line-strong transition-colors hover:bg-white/5 hover:text-moon"
               >
                 {x.label}
               </button>

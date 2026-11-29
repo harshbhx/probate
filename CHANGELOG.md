@@ -21,6 +21,10 @@ heading (`## beta-N (date, short name)` for the earlier checkpoints, `## 1.0.0 (
 
 ## Unreleased
 
+### Fixed
+
+- Courthouse pages hold up at phone width: long court text and mono blocks wrap, cards and flex or grid children can shrink, touch targets are 44 px and small text is 12 px, the sample's unknown-outcome stamp now reads OUTCOME NOT STORED with a plain sentence, and `npm run check:overflow -w @probate/web` replays real Courthouse data in headless Chrome at 360 to 768 px and fails on sideways scroll (Fixes [#301](https://github.com/harshbhx/probate/issues/301)).
+
 ## 1.0.0 (2026-11-29, Fly.io Hacksgiving submission)
 
 

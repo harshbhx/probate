@@ -38,7 +38,7 @@ export function Heatmap({ ev }: { ev: Evidence }) {
               <tr key={r.id}>
                 <th scope="row" className="sticky left-0 z-10 max-w-[260px] bg-night-2/90 py-0.5 pr-4 text-left font-normal backdrop-blur">
                   <span className={cx("block truncate", r.is_attack ? "text-moon" : "text-mist")}>{r.label}</span>
-                  <span className="block text-[11px] text-dim">
+                  <span className="block text-xs text-dim">
                     {r.is_attack ? humanize(r.family) : "harmless twin"} · {r.language}
                   </span>
                 </th>

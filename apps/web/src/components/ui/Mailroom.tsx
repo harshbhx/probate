@@ -154,7 +154,7 @@ export function Mailroom({ keyValue, onRefused }: { keyValue: string | null; onR
                     setError(null);
                     setNotice("");
                   }}
-                  className="inline-flex min-h-10 flex-col items-start justify-center rounded-lg px-3.5 py-1.5 text-left text-[14px] text-silver ring-1 ring-line-strong transition-colors hover:bg-white/5 hover:text-moon"
+                  className="inline-flex min-h-11 flex-col items-start justify-center rounded-lg px-3.5 py-1.5 text-left text-[14px] text-silver ring-1 ring-line-strong transition-colors hover:bg-white/5 hover:text-moon"
                 >
                   <span>{x.label}</span>
                   <span className="text-[12px] text-dim">as the {x.persona}</span>

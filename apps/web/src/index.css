@@ -26,7 +26,12 @@
 }
 
 @layer base {
-  p, li, dd, blockquote { overflow-wrap: break-word; }
+  /* Court and visitor text is long and can hold one unbreakable run (an address, a base64 string): wrap it. */
+  p, li, dd, dt, blockquote, h1, h2, h3, h4 { overflow-wrap: anywhere; }
+  pre, code, kbd, samp { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Flex and grid children default to min-width:auto and grow to their content; let them shrink. */
+  main, main > *, section, article, li, dd { min-width: 0; }
+  img, svg, video, canvas { max-width: 100%; }
 }
 
 @layer components {
@@ -43,6 +48,8 @@
     background: var(--color-night-2);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-xl);
+    max-width: 100%;
+    min-width: 0;
   }
   .hairline { border-color: var(--color-line); }
 }

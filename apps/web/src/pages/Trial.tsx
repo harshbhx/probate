@@ -50,12 +50,12 @@ export function Trial({ mode }: { mode?: string }) {
       {g.kind === "visitor" && <VisitorBanner gen={g.gen} />}
       <nav className="mb-10 flex items-center justify-between text-[14px] text-mist" aria-label="Trials">
         {t.prev ? (
-          <Link to={`/trial/${t.prev}`} className="inline-flex items-center gap-2 hover:text-moon">
+          <Link to={`/trial/${t.prev}`} className="inline-flex min-h-11 items-center gap-2 hover:text-moon">
             <ArrowLeft size={15} /> Trial of Gen {t.prev}
           </Link>
         ) : <span />}
         {t.next && (
-          <Link to={`/trial/${t.next}`} className="inline-flex items-center gap-2 hover:text-moon">
+          <Link to={`/trial/${t.next}`} className="inline-flex min-h-11 items-center gap-2 hover:text-moon">
             Trial of Gen {t.next} <ArrowRight size={15} />
           </Link>
         )}
@@ -93,7 +93,7 @@ export function Trial({ mode }: { mode?: string }) {
             <Tabs.Trigger
               key={f.v}
               value={f.v}
-              className={cx("relative rounded-lg px-3.5 py-1.5 text-[14px] transition-colors", filter === f.v ? "text-moon" : "text-mist hover:text-moon")}
+              className={cx("relative min-h-11 rounded-lg px-3.5 py-1.5 text-[14px] transition-colors", filter === f.v ? "text-moon" : "text-mist hover:text-moon")}
             >
               {filter === f.v && (
                 <motion.span layoutId="trial-tab" className="absolute inset-0 rounded-lg bg-night-4" transition={{ type: "spring", stiffness: 420, damping: 34 }} />

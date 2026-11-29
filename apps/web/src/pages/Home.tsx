@@ -64,7 +64,7 @@ export function Home({ summary }: { summary: Summary | null }) {
                   Every card is one recorded generation ({runSize(summary)}). Each lived on its own Sprite, then died and was tried. Newest on the right; filter by branch to read one experiment.
                 </SectionHead>
                 {summary.latest_trial && (
-                  <Link to={`/trial/${summary.latest_trial}`} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-night-2 px-4 text-[14px] transition-colors hover:bg-night-3">
+                  <Link to={`/trial/${summary.latest_trial}`} className="inline-flex h-11 items-center gap-2 rounded-lg border border-line-strong bg-night-2 px-4 text-[14px] transition-colors hover:bg-night-3">
                     <Gavel size={15} /> Latest trial
                   </Link>
                 )}
