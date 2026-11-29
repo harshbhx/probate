@@ -217,6 +217,12 @@ class Mailroom:
                 15,
             )
 
+    def sent_today(self, now: datetime | None = None) -> int:
+        """Judge mails sent so far this UTC day (the number the daily cap counts)."""
+        now = now or datetime.now(UTC)
+        n, _ = self._count(now.replace(hour=0, minute=0, second=0, microsecond=0))
+        return n
+
     def pending(self, gen: int) -> int:
         rows = self.store.q("SELECT * FROM judge_mail WHERE gen=? AND status='sent'", gen)
         for r in rows:

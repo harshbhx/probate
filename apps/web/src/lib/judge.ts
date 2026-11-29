@@ -3,6 +3,8 @@
 // the Courthouse's own /api routes as the X-Probate-Key header. It is not an admin credential.
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
+import { normalizeKey } from "./playstatus";
+
 const STORAGE = "probate.judge.key";
 export const KEY_HEADER = "X-Probate-Key";
 
@@ -109,7 +111,7 @@ export function useAccess(): {
 
   const unlock = useCallback(
     async (k: string) => {
-      const trimmed = k.trim();
+      const trimmed = normalizeKey(k);
       if (!trimmed) return;
       setAccess("checking");
       const a = await check(trimmed);

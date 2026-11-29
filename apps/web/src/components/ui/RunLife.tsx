@@ -113,9 +113,40 @@ function Body({
   const mins = life >= 90 ? `${Math.round(life / 60)} minutes` : `${life} seconds`;
   const left = useSecondsLeft(live.seconds_left, `${live.gen?.gen}`);
   const wait = useSecondsLeft(live.retry_after, `cool-${live.last_life?.gen}`);
+
+  return (
+    <>
+      {notice && live.state !== "idle" && (
+        <p role="alert" className="mb-4 rounded-lg border border-amber/25 bg-amber/[0.06] px-3.5 py-2.5 text-[14px] text-amber">{notice}</p>
+      )}
+      <Stage live={live} summary={summary} starting={starting} notice={notice} start={start} life={life} mins={mins} left={left} wait={wait} />
+    </>
+  );
+}
+
+function Stage({
+  live,
+  summary,
+  starting,
+  notice,
+  start,
+  life,
+  mins,
+  left,
+  wait,
+}: {
+  live: Live;
+  summary: Summary | null;
+  starting: boolean;
+  notice: string | null;
+  start: () => void;
+  life: number;
+  mins: string;
+  left: number | null;
+  wait: number | null;
+}) {
   const g = live.gen;
   const card = summary?.living && g && summary.living.gen === g.gen ? summary.living : null;
-
   switch (live.state) {
     case "waking":
       return (
