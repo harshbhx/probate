@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -52,6 +53,13 @@ class Settings:
         default_factory=lambda: Path(_env("PROBATE_DATA_DIR", str(REPO_ROOT / ".data")))
     )
     sprites_token: str = field(default_factory=lambda: _env("PROBATE_SPRITES_TOKEN"))
+    # This Courthouse's own Sprite name. A Sprite's hostname is its name, so no setting is needed.
+    courthouse_sprite: str = field(
+        default_factory=lambda: _env("PROBATE_COURTHOUSE_SPRITE") or socket.gethostname()
+    )
+    # 1 (default): while a demo life runs, hold one exec session open on the Courthouse's own Sprite
+    # so the platform does not pause it between requests (see courthouse/keepawake.py).
+    keep_awake: bool = field(default_factory=lambda: _env("PROBATE_KEEP_AWAKE", "1") == "1")
     admin_token: str = field(default_factory=lambda: _env("PROBATE_ADMIN_TOKEN", "dev-admin"))
     connections: dict = field(
         default_factory=lambda: json.loads(_env("PROBATE_CONNECTIONS", "{}") or "{}")
@@ -186,15 +194,16 @@ class Settings:
     )
     # A trial that is still running is allowed this long after the life ended (the hard timeout is
     # measured from the end of the life and extends while a trial makes progress, up to this cap).
+    # 20 minutes: a slow Courthouse must not lose a verdict a judge is waiting for.
     demo_trial_cap_seconds: int = field(
-        default_factory=lambda: int(_env("PROBATE_DEMO_TRIAL_CAP_SECONDS", "360"))
+        default_factory=lambda: int(_env("PROBATE_DEMO_TRIAL_CAP_SECONDS", "1200"))
     )
     # What the Judges page tells a judge to expect (honest estimates, not limits).
     demo_birth_expected_seconds: int = field(
         default_factory=lambda: int(_env("PROBATE_DEMO_BIRTH_EXPECTED_SECONDS", "75"))
     )
     demo_trial_expected_seconds: int = field(
-        default_factory=lambda: int(_env("PROBATE_DEMO_TRIAL_EXPECTED_SECONDS", "150"))
+        default_factory=lambda: int(_env("PROBATE_DEMO_TRIAL_EXPECTED_SECONDS", "180"))
     )
     # A real birth spends time creating the Sprite and installing code before the life starts.
     demo_birth_allowance: int = field(

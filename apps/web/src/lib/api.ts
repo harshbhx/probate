@@ -169,6 +169,7 @@ export type Live = {
   /** The true stage: "waking: installing, about 40 s", "living: 80 s left", "on trial, about 90 s", "verdict ready". */
   stage?: { key: string; label: string; eta_seconds: number | null } | null;
   expected_wait?: { birth_seconds: number; life_seconds: number; trial_seconds: number; total_seconds: number } | null;
+  trial_note?: string | null;
   message?: string | null;
   /** Why no life may start: "total", "daily", "daily_count", "judge_daily" or "mail". */
   budget?: { spent: number; limit: number; reason: string | null };

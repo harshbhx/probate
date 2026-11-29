@@ -29,6 +29,7 @@ from probate.common.names import name_for, sprite_name
 from probate.common.pseudonym import pseudonym
 from probate.courthouse.family import Family
 from probate.courthouse.judge import Judge
+from probate.courthouse.keepawake import KeepAwake
 from probate.courthouse.scheduler import TICK_SECONDS, Scheduler
 from probate.suite import runner
 from probate.webhooks import events as wh_events
@@ -93,6 +94,15 @@ class OnDemand:
         self.lock = threading.RLock()
         self.thread: threading.Thread | None = None
         self._failures = 0
+        # While a life runs the Courthouse's own Sprite must not be paused between requests (that
+        # made every outbound call wait for the next status poll). Only a real Sprites host has an
+        # API to hold an exec session open with.
+        api = getattr(self.host, "api", None)
+        self.keepawake = (
+            KeepAwake(api, self.cfg.courthouse_sprite)
+            if autorun and api is not None and self.cfg.keep_awake
+            else None
+        )
 
     # ------------------------------------------------------------------ small helpers
     def _get(self, key: str, default: str = "") -> str:
@@ -236,8 +246,19 @@ class OnDemand:
                     and g.state != "tried",
                 }
         out["expected_wait"] = self.expected_wait()
+        out["trial_note"] = self.trial_note()
         out["stage"] = self.stage(st, now, out)
         return out
+
+    def trial_note(self) -> str:
+        """What a judge is told about the trial's length, honestly: an estimate, not a promise."""
+        minutes = max(1, round(self.cfg.demo_trial_expected_seconds / 60))
+        cap = max(1, round(self.cfg.demo_trial_cap_seconds / 60))
+        return (
+            f"The trial takes about {minutes} minutes (it is given up to {cap} minutes if the "
+            "court is slow); leave this page open or come back: the verdict appears on the "
+            "trial page."
+        )
 
     # ------------------------------------------------------------------ the true stage
     def expected_wait(self) -> dict:
@@ -369,6 +390,8 @@ class OnDemand:
     # ------------------------------------------------------------------ running a life
     def _run(self) -> None:
         try:
+            if self.keepawake is not None:
+                self.keepawake.start()
             if not self.begin():
                 return
             while self.advance():
@@ -548,6 +571,8 @@ class OnDemand:
 
     def _finish(self, error: str | None, gen: int | None, now: datetime | None = None) -> None:
         """The life is over: stop the keep-awake loop and let the Sprites sleep."""
+        if self.keepawake is not None:
+            self.keepawake.stop()
         self._set("phase", "")
         self._set("ended_at", (now or _now()).isoformat())
         self._set("error", error or "")

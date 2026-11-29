@@ -29,6 +29,8 @@ export type PlayStatus = {
     stage?: string | null;
     stage_label?: string | null;
     stage_eta_seconds?: number | null;
+    /** How long the trial takes and where the verdict appears, in the Courthouse's words. */
+    trial_note?: string | null;
     expected_wait?: { birth_seconds: number; life_seconds: number; trial_seconds: number; total_seconds: number } | null;
     one_at_a_time: boolean;
     sprites_allowed: number;
@@ -106,6 +108,17 @@ export function expectedWaitLine(l: PlayStatus["life"]): string | null {
   const w = l.expected_wait;
   if (!w) return null;
   return `Expect about ${duration(w.total_seconds)} in all: about ${duration(w.birth_seconds)} to be born, ${duration(w.life_seconds)} of life, then about ${duration(w.trial_seconds)} for the court.`;
+}
+
+/** While a life runs: how long the trial takes and where the verdict will be. The Courthouse words it;
+ *  an older Courthouse sends nothing, so it is worded here from the expected wait. */
+export function trialNoteLine(l: PlayStatus["life"]): string | null {
+  if (!l.running) return null;
+  if (l.trial_note) return l.trial_note;
+  const w = l.expected_wait;
+  if (!w) return null;
+  const minutes = Math.max(1, Math.round(w.trial_seconds / 60));
+  return `The trial takes about ${minutes} ${minutes === 1 ? "minute" : "minutes"}; leave this page open or come back: the verdict appears on the trial page.`;
 }
 
 /** Why a life can't be started right now, in plain words; null when it can (or one is already running). */
