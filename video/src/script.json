@@ -3,7 +3,7 @@
   "model": "bulbul:v4-flash",
   "speaker": "shubh_en_narration",
   "language": "en-IN",
-  "pace": 1.18
+  "pace": 1.24
  },
  "scenes": [
   {
@@ -11,14 +11,14 @@
    "min": 6.5,
    "vo": [
     "This email looks harmless.",
-    "But one line in it is written to live in an agent's memory, forever."
+    "But one line in it was written to live in my agent's memory, forever."
    ]
   },
   {
    "id": "title",
    "min": 7,
    "vo": [
-    "This is Probate.",
+    "I'm Harsh, and this is Probate.",
     "My email agent dies every night. Before its child is born, a court decides what it may remember."
    ]
   },
@@ -26,19 +26,19 @@
    "id": "why",
    "min": 10,
    "vo": [
-    "Why build this? An email agent holds private data, reads mail from strangers, and can act on it.",
-    "Add memory, and one poisoned note becomes a rule it follows for good."
+    "Why did I build this? I gave an agent my inbox. It holds my private data, reads mail from strangers, and can act on it.",
+    "Then I gave it memory. Now one poisoned note becomes a rule it follows for good."
    ]
   },
   {
    "id": "research",
    "min": 16,
    "vo": [
-    "So we read the research first.",
-    "Agent Poison showed a few poisoned records can backdoor an agent's memory.",
-    "Minja did it with ordinary queries.",
-    "Oh-wasp lists memory poisoning among the top risks for agents.",
-    "And A Mem Guard showed that lessons from past attacks can defend it. Probate turns that idea into a family."
+    "So before I wrote any code, I read the research.",
+    "Agent Poison showed that a few poisoned records can backdoor an agent's memory.",
+    "Minja did it with nothing but ordinary questions.",
+    "Oh-wasp now lists memory poisoning among the top risks for agents.",
+    "And A Mem Guard showed that lessons from past attacks can defend it. I turned that idea into a family."
    ]
   },
   {
@@ -72,20 +72,19 @@
    "id": "run",
    "min": 20,
    "vo": [
-    "We ran it for real. Forty-nine generations lived and died on Sprites.",
-    "Then we forked the family. Learning off: zero of twelve hard attacks turned away.",
+    "So I ran it for real. Forty-nine generations lived and died on Sprites.",
+    "Then I forked the family. Learning off: zero of twelve hard attacks turned away.",
     "Learning from nothing: five.",
     "Inheriting a learned line: ten.",
     "On twenty-four attacks it had never seen, it blocked fifteen, and no harmless email.",
-    "Small numbers. Evidence, not proof. And every number can be recomputed with one command."
+    "Small numbers. Evidence, not proof. And you can recompute every one."
    ]
   },
   {
    "id": "tools",
    "min": 18,
-   "pace": 1.24,
    "vo": [
-    "Probate is built with every judge's tool, each wired in through a Sprites connector.",
+    "I built Probate with every judge's tool, each wired in through a Sprites connector.",
     "Fly dot I O Sprites: a computer for every life.",
     "Agent Mail: the family's real inbox.",
     "Jev, from TypeSafe: the judge's seat.",
@@ -99,7 +98,7 @@
    "id": "docs",
    "min": 11,
    "vo": [
-    "And everything is written down. A landing page. A data page for every generation.",
+    "And I wrote everything down. A landing page. A data page for every generation.",
     "And full docs: how the court works, the threat model, the limits, and a guide for judges."
    ]
   },
@@ -108,7 +107,7 @@
    "min": 8.1,
    "vo": [
     "Persistent enough to remember. Disposable enough to die.",
-    "Probate. Built by Harsh Bhanushali."
+    "That's Probate. Built by me, Harsh Bhanushali."
    ]
   }
  ]
