@@ -23,6 +23,7 @@ heading (`## beta-N (date, short name)` for the earlier checkpoints, `## 1.0.0 (
 
 ### Added
 
+- The site's `/links` page is now a wide hub: a left rail with live Sprite status (read from the Courthouse's public `/api/summary`, with a calm fallback) and a group index with counts, three large featured tiles, a filter box, a four-column grid of 81 links and routes in six groups, each with its own hand-drawn inline SVG icon, and a QR and share strip.
 - A "Start here" hub at `/start` on the Courthouse (nav "Start", footer, and a Start button on phones): three big actions, every important link in five groups with copy and open buttons, a live Sprite status strip read from the Courthouse's own public API (it says "Waking the Sprite" instead of an error when the Sprite is cold, and shows no mail numbers), a QR code of the hub address made at build time, and the same list as `/links.json`. The site's `/links` page now shows the same groups with a "Live on the Sprite" chip.
 
 ### Fixed

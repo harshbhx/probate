@@ -154,7 +154,8 @@ const origin = (u) => {
     return '';
   }
 };
-const live = origin(process.env.NEXT_PUBLIC_LIVE_URL);
+// The /links page reads the Courthouse's public summary; the demo Sprite is the fallback when no live URL is set.
+const live = origin(process.env.NEXT_PUBLIC_LIVE_URL) || 'https://probate-courthouse-bonez.sprites.app';
 const hashes = [...KEEP_INLINE.keys()].sort().map((h) => `'sha256-${h}'`);
 const csp = [
   `default-src 'self'`,
