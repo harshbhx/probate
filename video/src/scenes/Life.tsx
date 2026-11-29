@@ -150,10 +150,13 @@ export const Life: React.FC<{ s: SceneScript }> = ({ s }) => {
       <svg style={box(0, 0)} width={1920} height={1080} overflow="visible">
         {Array.from({ length: 49 }, (_, i) => {
           const x0 = 300 + i * 27, p = prog(frame, within(s, 3, 0.78) + i * 0.022, 0.35);
-          return <path key={i} d={`M ${x0} 1000 a 12 12 0 0 1 24 0`} fill="none" stroke={C.life} strokeWidth={2.5} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />;
+          // generation 42 never lived: its place stays an empty dashed arc
+          return i === 41
+            ? <path key={i} d={`M ${x0} 1000 a 12 12 0 0 1 24 0`} fill="none" stroke={C.amber} strokeWidth={2.5} strokeDasharray="3 4" opacity={p} />
+            : <path key={i} d={`M ${x0} 1000 a 12 12 0 0 1 24 0`} fill="none" stroke={C.life} strokeWidth={2.5} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />;
         })}
       </svg>
-      <div style={{ ...box(300, 1016, 1320), display: "flex", justifyContent: "space-between", ...fade(frame, within(s, 3, 0.86)) }}><Label>26 November</Label><Label color={C.life}>49 lives, each really created and really deleted</Label><Label>28 November</Label></div>
+      <div style={{ ...box(300, 1016, 1320), display: "flex", justifyContent: "space-between", ...fade(frame, within(s, 3, 0.86)) }}><Label>26 November</Label><Label color={C.life}>48 lives, each really created and deleted; one never born</Label><Label>28 November</Label></div>
       <Node x={P(1).x} y={P(1).y} at={d + 1.1} size={14} color={C.line2} />
     </Stage>
   );
