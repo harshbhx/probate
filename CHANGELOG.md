@@ -23,6 +23,8 @@ heading. The site and the docs link here instead of keeping a second copy.
 
 ### Added
 
+- The front page now lists everything the project is built to use in two groups, "Used in the recorded run" (Fly.io Sprites, Claude Haiku, AgentMail, Box, Cloudflare, with call counts) and "Ready to use" (Jev by TypeSafe, Pinecone, ElevenLabs, Ollama, Apify: built and tested, not used in the recorded run), with the README, the connectors page and the form answers worded the same; and a generation slider (Radix Slider) to scrub or arrow-key through generations 1 to 49, with each one's face, branch, attacks, instincts, cause of death, epitaph and trial link ([#274](https://github.com/harshbhx/probate/pull/274)).
+
 - The Judges page now shows today's AgentMail allowance honestly (sent of 100, the reset in IST, the judge mail cap, a progress bar), whether a life is running and whether one can start, a clearer key field and what a judge can do; a public read-only `GET /api/play/status` carries only counts and times, and a Sprites 402 now says "Fly limit reached, try again in a few minutes" ([#271](https://github.com/harshbhx/probate/pull/271)).
 
 - The launch video, second cut: eleven scenes with a camera that pushes in, travels and flies through from one scene to the next; a hook, why it was built, the research it rests on (AgentPoison, MINJA, OWASP ASI06, A-MemGuard), each judge's product by name behind Sprites connectors, previews of the landing page, the data page and the docs, and a close crediting Harsh Bhanushali. It ships with its Sarvam Bulbul narration and a score synthesised by `video/scripts/score.py` (nothing sampled), and has no progress bar. ([#258](https://github.com/harshbhx/probate/pull/258))

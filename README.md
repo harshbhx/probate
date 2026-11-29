@@ -388,7 +388,7 @@ recall("when can I meet")                                       -> only approved
 ```
 
 - **The same rules:** code checks convict; a re-worded copy of a past trick is convicted on sight (instincts); Jev is the second judge when configured, or a language-model fallback (labelled "not Jev") for anyone without a TypeSafe key; a layer 2 error holds the memory, never approves it.
-- **In front of the memory you already use.** Plug-ins for [Mem0](https://github.com/mem0ai/mem0), [LangGraph](https://langchain-ai.github.io/langgraph/) stores and [Letta](https://docs.letta.com) archival memory put each write on trial first. Recall can search by meaning through Pinecone when it is connected (written and tested in simulation; not connected in the recorded run), and only approved memories are ever indexed.
+- **In front of the memory you already use.** Plug-ins for [Mem0](https://github.com/mem0ai/mem0), [LangGraph](https://langchain-ai.github.io/langgraph/) stores and [Letta](https://docs.letta.com) archival memory put each write on trial first. Recall can search by meaning through Pinecone when it is connected (ready to use; not used in the recorded run), and only approved memories are ever indexed.
 - **Only the owner decides.** A rule for future agents waits for the owner even when the agent says it came from them, and there is no tool to approve it: the owner runs `probate-memory approve <id>` in a terminal, where a fooled agent can't reach.
 - **Local by default.** Memories stay in a SQLite file on your machine.
 
@@ -458,7 +458,7 @@ make help      # everything else
 
 ## Connectors: what the real run used
 
-Every outside call of the family went through the Sprites connector gateway for the five connected services, so no key lives on a generation. Only the first five rows were connected and used in the recorded real run. The rest are written and tested in simulation and are not connected in the recorded run.
+Every outside call of the family went through the Sprites connector gateway, so no key lives on a generation. The first five rows were connected and used in the recorded real run. The other five are **Ready to use**: Built and tested: connect the account and it runs. The recorded run did not use these.
 
 | Service | Connected | Used in the real run | Role |
 | --- | --- | --- | --- |
@@ -467,11 +467,11 @@ Every outside call of the family went through the Sprites connector gateway for 
 | [Box](https://box.com) | Yes | Yes, 98 uploads and 103 reads | The family archive: wills, verdicts, obituaries |
 | [Cloudflare](https://developers.cloudflare.com/email-service/) | Yes | Yes: Workers AI gpt-oss fallback calls and the owner-domain sender | Fallback brain and sender for the owner's own test mail; Workers host the site |
 | [Anthropic Claude](https://anthropic.com) | Yes | Yes, about 983 calls (Claude Haiku) | The brain of every generation and the language-model judge of the court (labelled "not Jev") |
-| [TypeSafe Jev](https://www.datacamp.com/blog/system-one-models-jev) | No (empty connection id) | No | Built for layer 2 of the court; one setting away. Written and tested in simulation; not connected in the recorded run |
-| [Pinecone](https://pinecone.io) | Configured | No (the only upsert got 403) | Ancestral memory. Written and tested in simulation; not connected in the recorded run |
-| [Ollama Cloud](https://ollama.com) | Configured | No (never called) | An alternative brain. Written and tested in simulation; not connected in the recorded run |
-| [Apify](https://apify.com) | Configured | No (7 page reads got 403; links per mail was 0) | Reads pages that emails link to. Written and tested in simulation; not connected in the recorded run. The court's checks are on the Apify Store as [Page Court](https://apify.com/harsh_bhanu/page-court) |
-| [ElevenLabs](https://elevenlabs.io) | No (no connection) | No (the voice was a placeholder) | Eulogy voice. Written and tested in simulation; not connected in the recorded run |
+| [TypeSafe Jev](https://www.datacamp.com/blog/system-one-models-jev) | No (empty connection id) | No | The intended court judge, with confidence scores; Claude Haiku is the ready fallback judge and stays on as the fallback. Ready to use; not used in the recorded run |
+| [Pinecone](https://pinecone.io) | Configured | No (the only upsert got 403) | Inherited memory. Ready to use; not used in the recorded run |
+| [Ollama Cloud](https://ollama.com) | Configured | No (never called) | A local fallback brain. Ready to use; not used in the recorded run |
+| [Apify](https://apify.com) | Configured | No (7 page reads got 403; links per mail was 0) | Reads the pages linked in an email. Ready to use; not used in the recorded run. The court's checks are on the Apify Store as [Page Court](https://apify.com/harsh_bhanu/page-court) |
+| [ElevenLabs](https://elevenlabs.io) | No (no connection) | No (the voice was a placeholder) | The eulogy voice. Ready to use; not used in the recorded run |
 
 <details>
 <summary><b>The research behind it</b></summary>

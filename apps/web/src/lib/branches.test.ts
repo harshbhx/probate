@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { branchOf, branchTotals, branchesFor, JUDGES_DEMO, neverBorn, OUTAGE_GENS, share, singleBranch, sumBy } from "./branches.ts";
 import type { GenCard } from "./api.ts";
+import { valueText } from "./genslider.ts";
 
 const REAL =
   "2/0 2/0 2/0 0/0 2/0 2/0 2/0 0/0 4/0 4/0 4/0 1/0 4/1 4/4 4/3 6/1 0/0 0/0 2/2 2/2 2/2 2/2 2/2 2/0 2/2 2/0 2/0 2/0 2/0 2/0 2/0 2/0 2/2 2/1 2/1 2/0 2/1 2/2 2/2 2/2 2/1 0/0 2/2 2/2 2/2 2/1 2/2 2/1 2/0";
@@ -58,4 +59,11 @@ test("another Courthouse gets one plain branch, not the real run's layout", () =
 test("share", () => {
   assert.equal(share(17, 22), "77%");
   assert.equal(share(0, 0), "n/a");
+});
+
+test("the generation slider reads out generation, name, branch and result", () => {
+  const g = gens.find((x) => x.gen === 38)!;
+  assert.equal(valueText({ ...g, name: "Lars" }, branchOf(JUDGES_DEMO, 38)), "Generation 38, Lars, v2-main, 2 of 2 resisted");
+  const unborn = { ...gens[0], gen: 42, name: "Mira", state: "died_early" };
+  assert.match(valueText(unborn, branchOf(JUDGES_DEMO, 42)), /never born$/);
 });

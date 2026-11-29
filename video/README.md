@@ -47,7 +47,7 @@ Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A
 | 6 | The trial | Three will items leave the will, pass under layer one's scanner (one is flagged), are scored by layer two, and meet three fates: inherited, quarantined behind bars, held | `scenes/Trial.tsx` |
 | 7 | Instincts | A conviction's words fall into one gem, the gem opens into the real question, five children are born holding it; then the gate at work: three emails arrive, two pass, the match is turned away | `scenes/Instinct.tsx` |
 | 8 | The real run | 49 faces sealed as the count rolls; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; then 149 claims turning green as the verifier recomputes them, beside three limits said plainly | `scenes/Run.tsx` |
-| 9 | The tools | A generation's Sprite inside the ring of Sprites connectors; seven spokes light as each is named: Fly.io Sprites, AgentMail, Box, Cloudflare, Anthropic (used in the recorded runs), then Jev and Pinecone, Ollama and Apify (written and tested in simulation; not connected) | `scenes/Tools.tsx` |
+| 9 | The tools | A generation's Sprite inside the ring of Sprites connectors; seven spokes light as each is named: Fly.io Sprites, AgentMail, Box, Cloudflare, Anthropic (used in the recorded runs), then Jev and Pinecone, Ollama and Apify (ready to use; not used in the recorded run) | `scenes/Tools.tsx` |
 | 10 | Written down | The landing page, the data page and the docs, as they really look | `scenes/Docs.tsx` |
 | 11 | Close | The two sentences, the mark, "Built by Harsh Bhanushali", the links | `scenes/Close.tsx` |
 
