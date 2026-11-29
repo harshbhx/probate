@@ -122,6 +122,7 @@ CREATE TABLE IF NOT EXISTS judge_mail (
   persona     TEXT NOT NULL,
   subject     TEXT NOT NULL,
   excerpt     TEXT NOT NULL,
+  text        TEXT NOT NULL DEFAULT '',      -- the full text the judge sent (older rows: '')
   text_len    INTEGER NOT NULL,
   message_id  TEXT NOT NULL DEFAULT '',
   gen         INTEGER,

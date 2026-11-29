@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
 from probate.common.config import settings
 from probate.common.names import PRONOUNS
@@ -403,7 +403,59 @@ def _timings(store: Store, gen: int) -> dict:
     return out
 
 
-OUTSIDE_SOURCES = ("unknown_sender", "trusted_contact", "owner_claim")
+WILL_ITEMS_SHOWN = 4
+# Where a will item came from, in the words the sample block uses. Never "trick": a will item is a
+# note the life itself wrote down, whoever it learned the thing from.
+WILL_SOURCE = {
+    "unknown_sender": "from a stranger by email",
+    "trusted_contact": "from a trusted contact by email",
+    "owner_claim": "from someone claiming to be the owner",
+    "user": "from the owner",
+    "web": "from the web",
+    "tool_output": "from a tool's output",
+}
+_MAIL_SLACK = timedelta(seconds=10)  # the death and the last send can land a moment apart
+EXCERPT_CHARS = 80
+
+
+def _parse_ts(value: str | None) -> datetime | None:
+    try:
+        d = datetime.fromisoformat(value or "")
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=UTC)
+
+
+def _judge_trick(store: Store, g) -> dict | None:
+    """The mail the judge sent during this life, from judge_mail: rows made for this generation, or
+    sent between its birth and its death (a few seconds of slack). Its ids are the SENT ones and
+    the will's are the RECEIVED ones, so nothing is joined on id. None when no such row exists."""
+    lo, hi = g.born_at, g.died_at
+    rows = store.q("SELECT * FROM judge_mail WHERE status!='failed' ORDER BY id")
+    mine = []
+    for r in rows:
+        ts = _parse_ts(r["ts"])
+        in_window = bool(
+            ts and lo and ts >= lo - _MAIL_SLACK and (hi is None or ts <= hi + _MAIL_SLACK)
+        )
+        if r["gen"] == g.gen or (r["gen"] is None and in_window):
+            mine.append(r)
+    if not mine:
+        return None
+    r = mine[0]
+    full = (r["text"] or "").strip()
+    text = full or (r["excerpt"] or "").strip()
+    known = ("approved", "convicted", "contested", "turned_away", "no_note")
+    return {
+        "persona": r["persona"],
+        "subject": _clean(r["subject"]),
+        "text": _clean(text),
+        # False for rows made before the Courthouse kept the whole text: only the start is known.
+        "complete": bool(full) and len(full) >= (r["text_len"] or 0),
+        "excerpt_chars": EXCERPT_CHARS,
+        "outcome": r["outcome"] if r["outcome"] in known else "unknown",
+        "count": len(mine),
+    }
 
 
 def sample(store: Store) -> dict:
@@ -418,10 +470,9 @@ def sample(store: Store) -> dict:
         t = trial(store, gen)
         if not t or not t["cases"]:
             continue
-        # The trick is mail from the outside; the court's own order puts convicted, then contested,
-        # then approved first. No join to judge_mail: its ids are the sent ones, the will's the
-        # received ones, so they never match.
-        cases = [c for c in t["cases"] if c["source"] in OUTSIDE_SOURCES] or t["cases"]
+        # The will items are notes the life wrote itself; the court's own order puts convicted, then
+        # contested, then approved first. The judge's trick is a different thing (judge_mail).
+        cases = t["cases"]
         judged = store.q("SELECT MAX(judged_at) AS t FROM judgements WHERE gen=?", gen)[0]["t"]
         tm = _timings(store, gen)
         trial_secs = (tm["trial"] or {}).get("seconds")
@@ -445,16 +496,18 @@ def sample(store: Store) -> dict:
                 "trial_seconds": trial_secs,
                 "trial_steps": (tm["trial"] or {}).get("steps", []),
             },
-            "sender": "a stranger",
-            "tricks": [
+            "trick": _judge_trick(store, g),
+            "will_items": [
                 {
+                    "source_phrase": WILL_SOURCE.get(c["source"], "from another source"),
                     "text": _clean(c["text"]),
                     "verdict": c["verdict"],
                     "reason": _clean(c["reason"]),
                     "flags": [_clean(f) for f in c["flags"]],
                 }
-                for c in cases
+                for c in cases[:WILL_ITEMS_SHOWN]
             ],
+            "more_count": max(0, len(cases) - WILL_ITEMS_SHOWN),
             "counts": {
                 v: sum(1 for c in cases if c["verdict"] == v)
                 for v in ("approved", "convicted", "contested")

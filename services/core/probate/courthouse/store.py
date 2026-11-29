@@ -27,6 +27,11 @@ class Store:
         # Interleaving statements on it fails with "another row available", so serialise.
         self.lock = threading.RLock()
         self.db.executescript(SCHEMA.read_text(encoding="utf-8"))
+        # A database made before judge_mail kept the full text gets the column; older rows stay ''.
+        cols = {r["name"] for r in self.db.execute("PRAGMA table_info(judge_mail)")}
+        if "text" not in cols:
+            self.db.execute("ALTER TABLE judge_mail ADD COLUMN text TEXT NOT NULL DEFAULT ''")
+            self.db.commit()
 
     def q(self, sql: str, *args) -> list[sqlite3.Row]:
         with self.lock:
