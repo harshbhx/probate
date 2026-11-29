@@ -89,20 +89,27 @@ def bell(m=74, v=1.0):
 
 ids = [s["id"] for s in scenes]
 # every scene change has its own sound, matched to the move in src/Launch.tsx
-INTO = {"title": "iris", "why": "tilt", "research": "through", "life": "pan", "trial": "bar", "instinct": "pan",
-        "run": "through", "tools": "tilt", "docs": "pan", "close": "pull"}
+INTO = {"title": "iris", "why": "page", "research": "spines", "life": "pan", "trial": "pixels", "instinct": "stamp",
+        "run": "doors", "tools": "tilt", "docs": "pan", "close": "pull"}
 for s in ids[1:]:
     k, t0 = INTO[s], start[s]
-    if k in ("through", "pull"): put(fx, t0 - 0.2, whoosh(0.85, 2000), 0.3)
+    if k == "pull": put(fx, t0 - 0.2, whoosh(0.85, 2000), 0.3)
     elif k in ("pan", "tilt"): put(fx, t0 - 0.05, whoosh(0.7, 3400), 0.36)
     elif k == "iris": put(fx, t0 - 0.05, whoosh(0.9, 1600), 0.26)
-    elif k == "bar": put(fx, t0, whoosh(0.7, 1300), 0.3); put(fx, t0 + 0.62, knock(0.7), 0.4)
+    elif k == "page": put(fx, t0, whoosh(0.8, 5000), 0.22); put(fx, t0 + 0.7, knock(0.4), 0.25)
+    elif k == "spines":
+        for i in range(14): put(fx, t0 + 0.05 + i * 0.03, tick(0.7), 0.12)
+        put(fx, t0, whoosh(0.8, 2400), 0.16)
+    elif k == "pixels":
+        n = int(0.9 * SR); put(fx, t0, hp(rng.standard_normal(n), 3000) * np.sin(np.pi * np.arange(n) / n) ** 2, 0.13)
+    elif k == "stamp": put(fx, t0 + 0.4, knock(1.0), 0.6)
+    elif k == "doors": put(fx, t0, whoosh(0.5, 1200), 0.25); put(fx, t0 + 0.45, knock(0.9), 0.5); put(fx, t0 + 0.5, whoosh(0.5, 1800), 0.2)
 # the opening: a line is drawn, the frame opens, a row is picked and becomes the email
 put(fx, 0.0, whoosh(0.8, 2600), 0.2); put(fx, 0.9, tick(), 0.2); put(fx, 0.95, whoosh(0.8, 1700), 0.16)
 for i in range(11): put(fx, cue("title", 1) + 1.3 + i * 0.12, tick(0.6), 0.07)
 put(fx, cue("title", 1, 0.9), pluck(81, 1), 0.1)
 moves = [cue("hook", 1, 0.02), cue("hook", 1) + 2.6, cue("title", 1) + 0.1, cue("why", 1) + 0.1,
-         *[cue("research", i) - 0.4 for i in (1, 2, 3, 4)], cue("research", 4, 0.62),
+         *[cue("research", i) - 0.4 for i in (1, 2, 3, 4)], cue("research", 4, 0.66),
          cue("life", 1) - 0.2, cue("life", 2) + 0.1, cue("life", 2, 0.55),
          *[cue("trial", i) - 0.4 for i in (1, 2, 3)], cue("trial", 3, 0.55) + 0.3,
          cue("instinct", 0, 0.3) - 0.4, cue("instinct", 1) - 0.2,
@@ -111,7 +118,9 @@ moves = [cue("hook", 1, 0.02), cue("hook", 1) + 2.6, cue("title", 1) + 0.1, cue(
          cue("docs", 0, 0.62) - 0.4, cue("docs", 1) - 0.4, cue("docs", 1, 0.72) - 0.2, cue("close", 1) - 0.2]
 for m in moves: put(fx, m, whoosh(0.9, 1500), 0.13)
 
-for i in range(4): put(fx, cue("research", i + 1) + 0.3, tick(), 0.2)
+for i in range(4): put(fx, cue("research", i + 1) - 0.2, tick(), 0.2)
+put(fx, cue("research", 1) + 1.2, pluck(88, 1), 0.1); put(fx, cue("research", 2) + 1.35, pluck(88, 1), 0.1); put(fx, cue("research", 3) + 1.5, pluck(81, 1), 0.1); put(fx, cue("research", 4) + 2.25, knock(0.6), 0.35)
+for i in range(6): put(fx, cue("research", 4, 0.66) + 0.5 + i * 0.1, tick(0.6), 0.08)
 for i in range(7): put(fx, cue("tools", i + 1) - 0.05, tick(), 0.22); put(fx, cue("tools", i + 1) - 0.05, pluck(74 + [0, 2, 3, 5, 7, 10, 12][i], 1), 0.07)
 put(fx, cue("tools", 0, 0.5) + 1.0, bell(74), 0.06)  # the ring of connectors closes
 # the trial: items slide between layers, the scanner sweeps, a tag lands, the judge's meters fill
@@ -130,7 +139,7 @@ put(fx, cue("life", 2, 0.55), knock(0.7), 0.45)
 put(fx, cue("hook", 1) + 0.9, tick(), 0.25)
 for i, (l, f) in enumerate(((1, 0.62), (2, 0.6), (3, 0.6))): put(fx, cue("run", l, f), pluck(62 + 5 * i, 1), 0.12)
 put(fx, start["title"] + 1.25, bell(74), 0.13)
-put(fx, cue("research", 4, 0.62) + 0.8, bell(77), 0.07)
+put(fx, cue("research", 4, 0.66) + 0.8, bell(77), 0.07)
 put(fx, cue("run", 5, 0.84), bell(81), 0.07)
 put(fx, cue("close", 1) + 0.95, bell(74), 0.14); put(fx, cue("close", 1) + 1.9, bell(69), 0.08)
 
