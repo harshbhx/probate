@@ -125,9 +125,10 @@ environments:
       # Courthouse URL would refuse every visitor. A token of 16+ characters is still required in
       # on-demand mode (the Courthouse refuses to start without one). To switch on: set "1".
       PROBATE_REQUIRE_EDGE: "0"
-      # Play needs the judge key (the default in real on-demand mode). Keep PROBATE_JUDGE_KEY out
-      # of services/core/.env to leave the demo read-only (play, attack previews and judge mail
-      # answer 503).
+      # Play is on and needs the judge key (the default in real on-demand mode): set
+      # PROBATE_JUDGE_KEY (JUDGE- plus four groups of five capitals or digits) in the Courthouse's
+      # services/core/.env only. Without it the demo is read-only (play, attack previews and judge
+      # mail answer 503).
       # Asking an ancestor is a model call open to anyone: a small cap (0 turns asking off).
       PROBATE_ASK_DAILY_CAP: "10"
       PROBATE_ASK_DAILY_PER_IP: "2"

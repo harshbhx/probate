@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 from probate.adapters import world
 from probate.common.config import settings
 from probate.common.pseudonym import rekey
-from probate.courthouse import ancestor, attacks, views
+from probate.courthouse import ancestor, attacks, playstatus, views
 from probate.courthouse import mailroom as mailroom_mod
 from probate.courthouse.family import Family
 from probate.courthouse.hosts import LocalHost, SpritesHost
@@ -385,6 +385,16 @@ def api_start_life(request: Request) -> JSONResponse:
     headers = {"Retry-After": str(body["retry_after"])} if body.get("retry_after") else {}
     headers["Cache-Control"] = "no-store"
     return JSONResponse(body, status_code=code, headers=headers)
+
+
+@app.get(
+    "/api/play/status", tags=["Judges"], summary="Today's mail allowance and whether play is open"
+)
+def api_play_status() -> JSONResponse:
+    """Public and read-only: AgentMail sends used today, the judge mail cap, when it resets, whether a
+    life is running and whether one can start. Counts and times only; no keys, no addresses."""
+    body = playstatus.build(settings, demo, family, judge, mailroom)
+    return JSONResponse(body, headers={**_NO_STORE, "Access-Control-Allow-Origin": "*"})
 
 
 @app.get("/api/judge/status")

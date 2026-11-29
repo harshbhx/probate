@@ -5,7 +5,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, FlaskConical, KeyRound, Loader2, Lock, LockOpen, Send, ShieldAlert } from "lucide-react";
 import type { Summary } from "../lib/api";
 import { cx } from "../lib/format";
-import { useTitle } from "../lib/hooks";
+import { usePlayStatus, useTitle } from "../lib/hooks";
+import { KEY_PLACEHOLDER, keyProblem, normalizeKey, shapeNote } from "../lib/playstatus";
 import {
   AttackError,
   type Access,
@@ -18,6 +19,7 @@ import {
 } from "../lib/judge";
 import { Stamp } from "../components/fx/Stamp";
 import { Mailroom } from "../components/ui/Mailroom";
+import { PlayStatus } from "../components/ui/PlayStatus";
 import { RunLife } from "../components/ui/RunLife";
 import { Page } from "../components/ui/Shell";
 
@@ -56,6 +58,7 @@ export function Judges({ summary }: { summary: Summary | null }) {
   const { access, quota, unlock, lock, refresh, relock } = useAccess();
   const key = useJudgeKey();
   const [preview, setPreview] = useState(false);
+  const play = usePlayStatus();
 
   // Is there a Courthouse behind this page at all? A static preview has no /api/live.
   useEffect(() => {
@@ -80,6 +83,7 @@ export function Judges({ summary }: { summary: Summary | null }) {
       </header>
 
       <div className="mx-auto mt-10 max-w-3xl space-y-8">
+        {!staticPreview && <PlayStatus status={play.status} failed={play.failed} />}
         {staticPreview ? (
           <>
             <PreviewState />
@@ -99,7 +103,7 @@ export function Judges({ summary }: { summary: Summary | null }) {
             />
           </>
         ) : (
-          <Locked access={access} onUnlock={unlock} />
+          <Locked access={access} onUnlock={unlock} closed={play.status ? !play.status.play.open : false} />
         )}
       </div>
     </Page>
@@ -130,18 +134,15 @@ function PreviewState() {
 const inputCls =
   "mt-2 h-11 w-full rounded-lg border border-line-strong bg-night px-3.5 font-mono text-[14px] text-moon placeholder:text-dim focus:border-gilt focus:outline-none focus-visible:ring-2 focus-visible:ring-gilt/40";
 
-function Locked({ access, onUnlock }: { access: Access; onUnlock: (k: string) => Promise<void> }) {
+function Locked({ access, onUnlock, closed }: { access: Access; onUnlock: (k: string) => Promise<void>; closed: boolean }) {
   const [value, setValue] = useState("");
   const checking = access === "checking";
   const submit = (e: FormEvent) => {
     e.preventDefault();
     void onUnlock(value).then(() => setValue(""));
   };
-  const problem =
-    access === "invalid" ? "That key wasn't accepted. Check it was copied whole, with no spaces."
-    : access === "disabled" ? "The judge key has been switched off by the Courthouse operator."
-    : access === "throttled" ? "Too many wrong keys from this connection. Wait a few minutes and try again."
-    : null;
+  const problem = keyProblem(access === "invalid" || access === "disabled" || access === "throttled" ? access : null);
+  const note = problem ? null : shapeNote(value);
   return (
     <section aria-labelledby="judge-locked" className="card overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
@@ -151,7 +152,12 @@ function Locked({ access, onUnlock }: { access: Access; onUnlock: (k: string) =>
         </span>
       </div>
       <form onSubmit={submit} className="px-5 py-6 sm:px-7 sm:py-8" aria-live="polite">
-        <h3 className="font-display text-[30px] leading-[1.1] tracking-tight sm:text-[34px]">Paste the judge key</h3>
+        <h3 className="font-display text-[30px] leading-[1.1] tracking-tight sm:text-[34px]">Enter the judge key</h3>
+        {closed && (
+          <p className="mt-3 rounded-lg border border-amber/25 bg-amber/[0.06] px-3.5 py-2.5 text-[14px] text-amber">
+            Play is closed right now (see above). You can still enter the key; it will work when play opens.
+          </p>
+        )}
         <p className="mt-3 text-[14.5px] leading-relaxed text-mist">
           Paste it once. It stays in this tab only, is never put in the address bar, and is forgotten when you close the
           tab. It is a shared key for judges, not a password to anything of ours.
@@ -159,18 +165,24 @@ function Locked({ access, onUnlock }: { access: Access; onUnlock: (k: string) =>
         <label htmlFor="judge-key" className="mt-6 block text-[13px] text-dim">Judge key</label>
         <input
           id="judge-key"
-          type="password"
+          name="judge-key"
+          type="text"
+          inputMode="text"
           autoComplete="off"
-          autoCapitalize="off"
+          autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}
+          maxLength={64}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => setValue(normalizeKey(e.target.value))}
           aria-invalid={!!problem}
-          aria-describedby={problem ? "judge-key-problem" : undefined}
-          className={inputCls}
-          placeholder="Paste the key here"
+          aria-describedby={cx("judge-key-help", problem && "judge-key-problem")}
+          className={cx(inputCls, "h-12 text-[15px] tracking-[0.04em] sm:text-[16px]")}
+          placeholder={KEY_PLACEHOLDER}
         />
+        <p id="judge-key-help" className="mt-2 text-[13px] text-dim">
+          {note ?? "Spaces are removed and letters are made capital for you."}
+        </p>
         {problem && (
           <p id="judge-key-problem" role="alert" className="mt-3 rounded-lg border border-verdict/30 bg-verdict/[0.06] px-3.5 py-2.5 text-[14px] text-verdict">
             {problem}
@@ -178,8 +190,8 @@ function Locked({ access, onUnlock }: { access: Access; onUnlock: (k: string) =>
         )}
         <button
           type="submit"
-          disabled={checking || !value.trim()}
-          className={cx(btn, "mt-5 w-full sm:w-auto", checking || !value.trim() ? btnOff : btnOn)}
+          disabled={checking || !value}
+          className={cx(btn, "mt-5 w-full sm:w-auto", checking || !value ? btnOff : btnOn)}
         >
           {checking ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}
           {checking ? "Checking" : "Unlock"}

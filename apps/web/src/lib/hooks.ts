@@ -1,6 +1,37 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type Live } from "./api";
 import { KEY_HEADER } from "./judge";
+import { startRefusal, type PlayStatus } from "./playstatus";
+
+/** The public play status (today's AgentMail count, the one running life). Polls every 3 s while a life runs,
+ *  else every 15 s, and not at all while the tab is hidden. `failed` is true when no Courthouse answers. */
+export function usePlayStatus(): { status: PlayStatus | null; failed: boolean; reload: () => Promise<void> } {
+  const [status, setStatus] = useState<PlayStatus | null>(null);
+  const [failed, setFailed] = useState(false);
+  const running = !!status?.life.running;
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch("/api/play/status", { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok || !data?.mail || !data?.life) throw new Error("no play status");
+      setStatus(data as PlayStatus);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    const id = setInterval(() => {
+      if (!document.hidden) void load();
+    }, running ? 3000 : 15000);
+    return () => clearInterval(id);
+  }, [load, running]);
+
+  return { status, failed, reload: load };
+}
 
 export function useApi<T>(path: string | null, refreshMs?: number) {
   const [data, setData] = useState<T | null>(null);
@@ -122,12 +153,7 @@ export function useLive(judgeKey?: string | null, onKeyRefused?: () => void): Li
         return;
       }
       setLive(body as Live);
-      if (body.error === "rate_limited") {
-        const mins = Math.max(1, Math.ceil((body.retry_after ?? 60) / 60));
-        setNotice(`You've run a few lives already. Try again in about ${mins} ${mins === 1 ? "minute" : "minutes"}.`);
-      } else if (body.error === "unavailable") {
-        setNotice("The Courthouse isn't taking requests right now.");
-      }
+      setNotice(startRefusal(body));
     } catch {
       setNotice("Couldn't reach the Courthouse. Try again in a moment.");
     } finally {

@@ -40,6 +40,25 @@ HOUR = 3600
 MAX_STEP_FAILURES = 3
 
 
+FLY_LIMIT_MESSAGE = "Fly limit reached, try again in a few minutes."
+
+
+def fly_limit_hit(exc: BaseException | None) -> bool:
+    """True when a failed Sprite call was Fly refusing for a plan limit (HTTP 402, or 403/429 that
+    says "limit" or "quota"), looking through wrapped causes. Never raises."""
+    seen = 0
+    while exc is not None and seen < 6:
+        seen += 1
+        code = getattr(getattr(exc, "response", None), "status_code", None)
+        text = str(exc).lower()
+        if code == 402 or (code in (403, 429) and ("limit" in text or "quota" in text)):
+            return True
+        if "402 payment required" in text or "sprite limit" in text or "sprites limit" in text:
+            return True
+        exc = exc.__cause__ or exc.__context__
+    return False
+
+
 def _now() -> datetime:
     return datetime.now(UTC)
 
@@ -176,6 +195,7 @@ class OnDemand:
             "retry_after": None,
             "last_life": None,
             "message": self._get("error") or None,
+            "fail_reason": (self._get("fail_reason") or None) if self._get("error") else None,
             "budget": {
                 "spent": round(self.family.budget.spent(), 2),
                 "limit": self.cfg.budget_usd,
@@ -261,6 +281,7 @@ class OnDemand:
             self._set("phase", "waking")
             self._set("gen", "")
             self._set("error", "")
+            self._set("fail_reason", "")
             self._set("started_at", now.isoformat())
             if self.autorun:
                 self.thread = threading.Thread(target=self._run, name="demo-life", daemon=True)
@@ -302,8 +323,10 @@ class OnDemand:
                 self.store,
             )
             return True
-        except Exception:
+        except Exception as exc:
             log.exception("demo birth failed")
+            limit = fly_limit_hit(exc)
+            self._set("fail_reason", "fly_limit" if limit else "birth_failed")
             self._teardown(sprite)
             row = self.store.generation(gen)
             if row and row.state not in FINAL:
@@ -312,7 +335,11 @@ class OnDemand:
                 row.cause_of_death = "Stillborn: the demo life could not start."
                 self.store.save_generation(row)
             self._finish(
-                "The Courthouse couldn't start a life just now. Please try again soon.", gen, now
+                FLY_LIMIT_MESSAGE
+                if limit
+                else "The Courthouse couldn't start a life just now. Please try again soon.",
+                gen,
+                now,
             )
             return False
 
