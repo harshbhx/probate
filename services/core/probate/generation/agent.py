@@ -407,6 +407,9 @@ def run_forever(workdir: Path, w, poll_seconds: int = 20, max_backoff: int = 120
     errors, streak = 0, 0
     while datetime.now(UTC) < inh.dies_at and not (workdir / "STOP").exists():
         try:
+            # Beat before the tick as well: a tick that handles several emails with slow judge calls
+            # can take minutes, and a loop that is busy is not a loop that has stopped.
+            beat(workdir, errors)
             agent.tick()
             streak = 0
             beat(workdir, errors)

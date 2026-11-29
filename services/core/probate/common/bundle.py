@@ -42,6 +42,23 @@ INSTALL = (
     "|| uv pip install --system --break-system-packages -q -e 'app/services/core'"
 )
 
+# What a generation imports from outside the standard library (checked against the code: fastapi,
+# uvicorn and the vendor SDKs belong to the Courthouse only). The old step ran
+# `pip install -e services/core`, which also pulled fastapi, uvicorn[standard] (uvloop, httptools,
+# watchfiles, websockets) and built the package on every new Sprite. A generation runs from the
+# unpacked folder (`cd services/core && python3 -m probate.generation...`), so it needs no install of
+# the package itself either.
+GENERATION_REQUIREMENTS = ("httpx>=0.27", "pydantic>=2.8", "pyyaml>=6.0")
+_GEN_PKGS = " ".join(f"'{r}'" for r in GENERATION_REQUIREMENTS)
+GENERATION_INSTALL = (
+    "set -e; mkdir -p app; tar xzf bundle.tgz -C app; rm bundle.tgz; "
+    # Already there (an image that ships them): skip the network entirely.
+    "python3 -c 'import httpx, pydantic, yaml' 2>/dev/null "
+    f"|| python3 -m pip install --user --break-system-packages -q --no-cache-dir "
+    f"--disable-pip-version-check {_GEN_PKGS} "
+    f"|| uv pip install --system --break-system-packages -q {_GEN_PKGS}"
+)
+
 
 def _redacted_owner(config: Path) -> bytes:
     """config/owner.yaml as a Sprite may see it: names and addresses, no payment destinations.

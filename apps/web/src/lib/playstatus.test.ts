@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   blockedNote,
   duration,
+  expectedWaitLine,
   HONEST_LIMIT,
   judgeLine,
   keyProblem,
@@ -64,6 +65,21 @@ test("the life line covers rest, running, waking and trial", () => {
   );
   assert.match(lifeLine(withLife({ running: true, state: "waking", gen: 50 }).life), /being born/);
   assert.match(lifeLine(withLife({ running: true, state: "on_trial", gen: 50 }).life), /on trial/);
+});
+
+test("the life line shows the true stage and an honest expected wait", () => {
+  const waking = withLife({ running: true, state: "waking", gen: 50, stage: "waking", stage_label: "waking: installing, about 40 s" }).life;
+  assert.match(lifeLine(waking), /being born \(waking: installing, about 40 s\)/);
+  const trial = withLife({ running: true, state: "on_trial", gen: 50, stage_label: "on trial, about 90 s" }).life;
+  assert.match(lifeLine(trial), /on trial, about 90 s/);
+  assert.match(lifeLine(withLife({ stage: "verdict_ready" }).life), /verdict is ready/);
+  assert.match(lifeLine(withLife({ stage: "trial_timed_out" }).life), /timed out/);
+  const wait = { birth_seconds: 75, life_seconds: 120, trial_seconds: 150, total_seconds: 345 };
+  assert.equal(
+    expectedWaitLine(withLife({ expected_wait: wait }).life),
+    "Expect about 6 minutes in all: about 75 seconds to be born, 2 minutes of life, then about 3 minutes for the court.",
+  );
+  assert.equal(expectedWaitLine(base.life), null);
 });
 
 test("durations read as seconds, minutes and hours", () => {

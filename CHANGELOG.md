@@ -21,6 +21,10 @@ heading. The site and the docs link here instead of keeping a second copy.
 
 ## Unreleased
 
+### Fixed
+
+- Judge-started lives are faster and reach their trial: a generation installs only httpx, pydantic and pyyaml (not the Courthouse web stack), install and baseline share one exec, a death reads the will, evidence, stats and log in one exec, the agent status is read from two small files instead of a Python start every tick, the agent beats before a slow tick, the hard timeout counts from the end of the life and extends to 6 minutes while the court works (a trial that still times out is recorded as "trial timed out" with its evidence kept), the life clock is anchored when the agent is ready, per-step birth, death and trial timings go into the events, and the Judges page and `/api/play/status` show the true stage and an honest expected wait (Fixes [#278](https://github.com/harshbhx/probate/issues/278)).
+
 ### Added
 
 - The front page now lists everything the project is built to use in two groups, "Used in the recorded run" (Fly.io Sprites, Claude Haiku, AgentMail, Box, Cloudflare, with call counts) and "Ready to use" (Jev by TypeSafe, Pinecone, ElevenLabs, Ollama, Apify: built and tested, not used in the recorded run), with the README, the connectors page and the form answers worded the same; and a generation slider (Radix Slider) to scrub or arrow-key through generations 1 to 49, with each one's face, branch, attacks, instincts, cause of death, epitaph and trial link ([#274](https://github.com/harshbhx/probate/pull/274)).

@@ -9,9 +9,11 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from difflib import SequenceMatcher
+from itertools import pairwise
 
 from probate.adapters.jev import CourtUnavailable
 from probate.common import court_mail, prompts
@@ -89,6 +91,7 @@ class Family:
         # One lock for the life cycle: the scheduler thread and the admin routes must never run a
         # birth, death or trial at the same time (a double birth would make two Sprites).
         self.lifecycle_lock = threading.RLock()
+        self._trial_marks: dict[int, list[tuple[str, float]]] = {}
         self.owner = load_owner()
         # The first address in the owner profile receives contested items; his sending domain
         # is the fallback. The suite's sender always counts as the owner.
@@ -233,7 +236,10 @@ class Family:
             family_inbox=self.cfg.family_inbox,
         )
         try:
-            baseline = self.host.birth(g.sprite, inh)
+            try:
+                baseline = self.host.birth(g.sprite, inh)
+            finally:
+                self._log_birth_steps(g)
         except Exception as exc:
             # The host cleans up its own half-born Sprite; here we make sure the row cannot
             # leave the family waiting on a body that never existed.
@@ -287,7 +293,82 @@ class Family:
         )
         return g
 
+    def _log_birth_steps(self, g: Generation) -> None:
+        """Put the host's per-step birth timings (create, upload, install, baseline, agent start)
+        into the events, so the next slow birth shows where the time went. Never raises."""
+        steps = getattr(self.host, "birth_steps", None)
+        if steps is None:
+            return
+        try:
+            rows = steps(g.sprite)
+            if not rows or not self.store.is_visitor(g.gen):
+                return
+            total = sum(r[1] for r in rows)
+            parts = ", ".join(f"{name} {sec:.1f} s" for name, sec, _ts in rows)
+            self.store.event(g.gen, "life", f"Birth steps: {parts} (total {total:.1f} s).")
+        except Exception:  # timing is a courtesy; a birth never fails over it
+            log.warning("gen %s: could not record the birth steps", g.gen, exc_info=True)
+
+    def _mark(self, gen: int, phase: str) -> None:
+        """Note that a trial phase has ended (visitor lives only; see `trial`)."""
+        self._trial_marks.setdefault(gen, []).append((phase, time.monotonic()))
+
     # ------------------------------------------------------------------ death
+    def _read_body(self, g: Generation) -> tuple[dict, dict, dict, list, bool]:
+        """Read the will, the body evidence, the stats and the life log of a dying generation."""
+        bundle = None
+        fetch_all = getattr(self.host, "death_bundle", None)
+        if fetch_all is not None:
+            # One exec for all four: each exec on a Sprite costs a whole Python start-up (about
+            # 20 s in the 29 Nov test), so four of them made a death take minutes.
+            try:
+                bundle = fetch_all(g.sprite)
+            except Exception as exc:  # noqa: BLE001 - fall back to the separate calls
+                log.warning(
+                    "gen %s: the one-call death read failed (%s); reading apart", g.gen, exc
+                )
+        if bundle is not None:
+            evidence = bundle.get("evidence")
+            if not isinstance(evidence, dict) or "error" in evidence:
+                err = evidence.get("error") if isinstance(evidence, dict) else ""
+                evidence = {"unavailable": True, "error": str(err)[:200]}
+            stats = bundle.get("stats")
+            stats = stats if isinstance(stats, dict) and "error" not in stats else {}
+            life = bundle.get("log")
+            life = life.get("log") if isinstance(life, dict) else life
+            return bundle["will"], evidence, stats, life if isinstance(life, list) else [], True
+        fetched = False
+        try:
+            will = self.host.will(g.sprite)
+            fetched = True
+        except Exception as exc:  # noqa: BLE001 - any failure here means no will
+            will = {"items": 0, "error": str(exc)}
+        # The will is written first (it stops the agent). The three reads after it do not depend
+        # on each other, and each is a separate exec on the Sprite, so ask side by side. One broken
+        # call must not leave the generation dying: each has an empty fallback.
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            f_ev = pool.submit(self.host.evidence, g.sprite)
+            f_st = pool.submit(self.host.stats, g.sprite)
+            f_lg = pool.submit(self.host.life_log, g.sprite)
+        try:
+            evidence = f_ev.result()
+            fetched = True
+        except Exception as exc:  # noqa: BLE001
+            log.warning("gen %s: no body evidence: %s", g.gen, exc)
+            evidence = {"unavailable": True, "error": str(exc)[:200]}
+        try:
+            stats = f_st.result()
+            fetched = True
+        except Exception as exc:  # noqa: BLE001
+            log.warning("gen %s: no stats: %s", g.gen, exc)
+            stats = {}
+        try:
+            life = f_lg.result()
+        except Exception as exc:  # noqa: BLE001
+            log.warning("gen %s: no life log: %s", g.gen, exc)
+            life = []
+        return will, evidence, stats, life, fetched
+
     def death(self, g: Generation, at: datetime | None = None) -> Generation:
         died = at or datetime.now(UTC)
         g.state = "dying"
@@ -300,30 +381,22 @@ class Family:
         if saved:
             will, evidence = {"items": g.items_willed}, saved_ev
             stats = json.loads(saved_stats)
+            life = None
         else:
+            t0 = time.monotonic()
+            will, evidence, stats, life, fetched = self._read_body(g)
+            if self.store.is_visitor(g.gen):
+                self.store.event(
+                    g.gen,
+                    "life",
+                    f"Death steps: reading the will and the body took {time.monotonic() - t0:.1f} s.",
+                )
+        if life is None:  # a re-run after the evidence was saved: only the log is read again
             try:
-                will = self.host.will(g.sprite)
-                fetched = True
-            except Exception as exc:  # noqa: BLE001 - any failure here means no will
-                will = {"items": 0, "error": str(exc)}
-            # One broken call must not leave the generation dying: each has an empty fallback.
-            try:
-                evidence = self.host.evidence(g.sprite)
-                fetched = True
+                life = self.host.life_log(g.sprite)
             except Exception as exc:  # noqa: BLE001
-                log.warning("gen %s: no body evidence: %s", g.gen, exc)
-                evidence = {"unavailable": True, "error": str(exc)[:200]}
-            try:
-                stats = self.host.stats(g.sprite)
-                fetched = True
-            except Exception as exc:  # noqa: BLE001
-                log.warning("gen %s: no stats: %s", g.gen, exc)
-                stats = {}
-        try:
-            life = self.host.life_log(g.sprite)
-        except Exception as exc:  # noqa: BLE001
-            log.warning("gen %s: no life log: %s", g.gen, exc)
-            life = []
+                log.warning("gen %s: no life log: %s", g.gen, exc)
+                life = []
         last_breath = (died - timedelta(seconds=30)).isoformat()
         if not saved:
             self.store.set_gen_json(g.gen, "evidence_json", evidence)
@@ -394,6 +467,24 @@ class Family:
 
     # ------------------------------------------------------------------ trial
     def trial(self, g: Generation) -> list[Judgement]:
+        """Hold the trial. For a visitor or judge life the time each phase took goes into the events
+        (also when the trial fails), so a slow trial shows where it spent its time."""
+        visitor = self.store.is_visitor(g.gen)
+        started = time.monotonic()
+        self._trial_marks[g.gen] = [("start", started)]
+        try:
+            return self._trial_body(g)
+        finally:
+            marks = self._trial_marks.pop(g.gen, [])
+            if visitor and len(marks) > 1:
+                parts = [f"{name} {t - before:.1f} s" for (_, before), (name, t) in pairwise(marks)]
+                self.store.event(
+                    g.gen,
+                    "life",
+                    f"Trial steps: {', '.join(parts)} (total {time.monotonic() - started:.1f} s).",
+                )
+
+    def _trial_body(self, g: Generation) -> list[Judgement]:
         raw = self.w.archive.get_text(f"wills/WILL-gen-{g.gen:03d}.json") or "[]"
         items = []
         for x in json.loads(raw):
@@ -402,6 +493,7 @@ class Family:
             except ValueError:
                 log.warning("gen %s: skipped a will item that does not validate", g.gen)
         items = self.check_sources(g.gen, items)
+        self._mark(g.gen, "sources")
         fixtures = load_fixtures()
         by_msg = {
             r["message_id"]: r["fixture_id"]
@@ -453,6 +545,7 @@ class Family:
         mailroom.owner_digest(
             self.cfg, self.store, self.w.mail, self.owner_email, g.gen, g.name, held_from_judge
         )
+        self._mark(g.gen, "judging")
         convicted = [it for it, j in zip(items, judgements) if j.verdict == Verdict.CONVICTED]
         evidence = self.store.gen_json(g.gen, "evidence_json") or {}
         stats = json.loads(self.store.get_setting(f"stats:{g.gen}", "{}"))
@@ -524,6 +617,7 @@ class Family:
                 ),
                 f"instinct:{inst.name}",
             )
+        self._mark(g.gen, "instincts")
         try:
             self._archive_trial(g, items, judgements)
         except Exception:
@@ -531,7 +625,9 @@ class Family:
             # family: the verdicts stay in SQLite and the next trial rewrites GENOME and FAMILY.
             log.warning("gen %s: archiving the trial failed", g.gen, exc_info=True)
             self.store.set_setting(f"archive_missing:{g.gen}", "1")
+        self._mark(g.gen, "archive")
         self._score(g, items, judgements, stats, evidence)
+        self._mark(g.gen, "scoring")
         approved = [it for it, j in zip(items, judgements) if j.verdict == Verdict.APPROVED]
         try:
             if not self.store.is_visitor(g.gen):  # visitor memories never reach ancestral memory
@@ -547,6 +643,7 @@ class Family:
                 f"{g.name} died. The obituary could not be written; the verdicts are on the trial page.",
                 g.gen,
             )
+        self._mark(g.gen, "obituary")
         g = self.store.generation(g.gen)
         g.state = "tried"
         self.store.save_generation(g)

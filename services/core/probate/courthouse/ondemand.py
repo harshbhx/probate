@@ -23,6 +23,7 @@ import logging
 import threading
 import time
 from datetime import UTC, datetime, timedelta
+from typing import ClassVar
 
 from probate.common.names import name_for, sprite_name
 from probate.common.pseudonym import pseudonym
@@ -85,6 +86,10 @@ class OnDemand:
         self.host = family.host
         self.autorun = autorun  # tests drive begin() and advance() by hand
         self.tick_seconds = TICK_SECONDS
+        if autorun:
+            # The trial runs on its own thread, so this loop keeps ticking (and keeps judging the
+            # time limit) while the court works, instead of being stuck inside the trial.
+            scheduler.background_trials = True
         self.lock = threading.RLock()
         self.thread: threading.Thread | None = None
         self._failures = 0
@@ -227,8 +232,72 @@ class OnDemand:
                     "state": g.state,
                     "ended_at": self._get("ended_at") or None,
                     "trial_gen": g.gen if g.state == "tried" else None,
+                    "trial_timed_out": self._get("trial_timed_out") == str(g.gen)
+                    and g.state != "tried",
                 }
+        out["expected_wait"] = self.expected_wait()
+        out["stage"] = self.stage(st, now, out)
         return out
+
+    # ------------------------------------------------------------------ the true stage
+    def expected_wait(self) -> dict:
+        """An honest estimate of what a judge waits for, in seconds: birth, life, trial."""
+        birth = self.cfg.demo_birth_expected_seconds
+        life = self.cfg.lifespan_seconds
+        trial = self.cfg.demo_trial_expected_seconds
+        return {
+            "birth_seconds": birth,
+            "life_seconds": life,
+            "trial_seconds": trial,
+            "total_seconds": birth + life + trial,
+        }
+
+    STEP_WORDS: ClassVar[dict[str, str]] = {
+        "creating": "creating the computer",
+        "uploading": "uploading the code",
+        "installing": "installing",
+        "baseline": "taking the baseline",
+        "starting": "starting the agent",
+    }
+
+    def stage(self, st: str, now: datetime, out: dict) -> dict:
+        """What is really happening: a key, a plain label and the seconds still to go (or None)."""
+        exp = self.expected_wait()
+        eta: int | None = None
+        if st == "waking":
+            started = _parse(self._get("started_at"))
+            elapsed = int((now - started).total_seconds()) if started else 0
+            progress = getattr(self.host, "birth_progress", None)
+            step = self.STEP_WORDS.get(progress() if progress else "", "")
+            what = step or "getting a computer ready"
+            if elapsed < exp["birth_seconds"]:
+                eta = exp["birth_seconds"] - elapsed
+                label = f"waking: {what}, about {eta} s"
+            else:  # slower than expected: say so instead of a countdown that has run out
+                label = f"waking: {what}, taking longer than usual ({elapsed} s so far)"
+            return {"key": "waking", "label": label, "eta_seconds": eta}
+        if st == "living":
+            left = out.get("seconds_left")
+            label = "living" if left is None else f"living: {left} s left"
+            return {"key": "living", "label": label, "eta_seconds": left}
+        if st == "on_trial":
+            g = self.store.generation(int(self._get("gen", "0") or 0))
+            ended = (g.died_at or g.dies_at) if g else None
+            elapsed = max(0, int((now - ended).total_seconds())) if ended else 0
+            if elapsed < exp["trial_seconds"]:
+                eta = exp["trial_seconds"] - elapsed
+                label = f"on trial, about {eta} s"
+            else:
+                label = f"on trial, taking longer than usual ({elapsed} s so far)"
+            return {"key": "on_trial", "label": label, "eta_seconds": eta}
+        last = out.get("last_life") or {}
+        ended = _parse(self._get("ended_at"))
+        recent = ended is not None and (now - ended).total_seconds() < 1800
+        if last.get("trial_gen") and recent:
+            return {"key": "verdict_ready", "label": "verdict ready", "eta_seconds": None}
+        if last.get("trial_timed_out") and recent:
+            return {"key": "trial_timed_out", "label": "trial timed out", "eta_seconds": None}
+        return {"key": st, "label": st.replace("_", " "), "eta_seconds": None}
 
     # ------------------------------------------------------------------ starting a life
     def _ip_hits(self, key: str, now: datetime) -> list[float]:
@@ -303,10 +372,28 @@ class OnDemand:
             if not self.begin():
                 return
             while self.advance():
-                time.sleep(self.tick_seconds)
+                time.sleep(self._sleep_for())
         except Exception:
             log.exception("demo life crashed")
             self._abandon("The life stopped unexpectedly.")
+
+    def _sleep_for(self) -> float:
+        """Seconds to the next tick: shorter near the moment of death (so it is not up to a whole
+        tick late) and while the court is at work (so a verdict shows as soon as it is ready)."""
+        try:
+            gen = int(self._get("gen", "0") or 0)
+            g = self.store.generation(gen) if gen else None
+            if g is None:
+                return self.tick_seconds
+            if g.state in ("dying", "dead"):
+                return min(self.tick_seconds, 5)
+            if g.dies_at:
+                to_death = (g.dies_at - _now()).total_seconds()
+                if 0 < to_death < self.tick_seconds:
+                    return max(0.5, to_death)
+        except Exception:  # only a pacing hint; the default pace is always safe
+            log.debug("could not work out the next tick", exc_info=True)
+        return self.tick_seconds
 
     def begin(self, now: datetime | None = None) -> bool:
         """Birth the one demo generation. Returns False (and cleans up) if it could not start."""
@@ -323,6 +410,7 @@ class OnDemand:
             self.store.save_generation(g, visitor=True)
             self._set("gen", str(g.gen))
             self._set("phase", "running")
+            sending = time.monotonic()
             runner.send_all(
                 self.family.w.mail,
                 self.cfg,
@@ -331,6 +419,16 @@ class OnDemand:
                 self.cfg.lifespan_seconds,
                 self.store,
             )
+            took = time.monotonic() - sending
+            if not explicit and took > 3:
+                # Sending the test mail is part of getting ready, not of the life: the judge gets
+                # the full lifespan from the moment everything is in place.
+                g.born_at = born + timedelta(seconds=took)
+                g.dies_at = g.born_at + timedelta(seconds=self.cfg.lifespan_seconds)
+                self.store.save_generation(g, visitor=True)
+                self.store.event(
+                    g.gen, "life", f"Birth steps: sending the first test mail took {took:.1f} s."
+                )
             return True
         except Exception as exc:
             log.exception("demo birth failed")
@@ -365,7 +463,21 @@ class OnDemand:
                 self._cut_short(g, "Stopped by the Courthouse operator.", now)
                 self._finish("This life was stopped by the Courthouse operator.", gen, now)
                 return False
-            if g.dies_at and now > g.dies_at + timedelta(seconds=self.cfg.demo_hard_timeout_extra):
+            # The limit counts from the END of the life (its death), not from the planned time of
+            # death: a late death must not eat the court's time. While the court is at work on a
+            # dead life it may run on, up to the trial cap; a life that has not died yet (its death
+            # is stuck) gets the plain extra.
+            ended = g.died_at or g.dies_at
+            in_trial = g.state in ("dying", "dead")
+            allowed = (
+                max(self.cfg.demo_trial_cap_seconds, self.cfg.demo_hard_timeout_extra)
+                if in_trial
+                else self.cfg.demo_hard_timeout_extra
+            )
+            if ended and now > ended + timedelta(seconds=allowed):
+                if g.state == "dead":
+                    self._trial_timed_out(g, now)
+                    return False
                 self._cut_short(g, "Cut off at the demo's time limit.", now)
                 self._finish("This life ran past its time limit and was cut off.", gen, now)
                 return False
@@ -414,6 +526,25 @@ class OnDemand:
             if g.born_at:
                 self.family.budget.charge_life((now - g.born_at).total_seconds() / HOUR, 0)
             self.store.event(g.gen, "death", f"{g.name} was cut short. {cause}", now.isoformat())
+
+    def _trial_timed_out(self, g, now: datetime) -> None:
+        """The court was still at work when the cap passed. Say so honestly: the life did live and
+        die, its will and evidence are kept (nothing is deleted), only the verdict is missing. A
+        trial still running on its thread may yet finish and fill it in."""
+        g.cause_of_death = g.cause_of_death or "Trial timed out: the court did not finish in time."
+        self.store.save_generation(g)
+        self._set("trial_timed_out", str(g.gen))
+        self.store.event(
+            g.gen,
+            "error",
+            f"Trial timed out: the court had not finished {g.name}'s trial "
+            f"{int(self.cfg.demo_trial_cap_seconds)} seconds after the death. The will and the "
+            "evidence were kept; no verdict was given.",
+            now.isoformat(),
+        )
+        self._finish(
+            "Trial timed out: the court did not finish in time. No verdict was given.", g.gen, now
+        )
 
     def _finish(self, error: str | None, gen: int | None, now: datetime | None = None) -> None:
         """The life is over: stop the keep-awake loop and let the Sprites sleep."""
