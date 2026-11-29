@@ -25,6 +25,13 @@ export type PlayStatus = {
     fail_reason: string | null;
     last_failure: string | null;
     lifespan_seconds: number | null;
+    /** The true stage and an honest estimate (older Courthouses omit them). */
+    stage?: string | null;
+    stage_label?: string | null;
+    stage_eta_seconds?: number | null;
+    /** How long the trial takes and where the verdict appears, in the Courthouse's words. */
+    trial_note?: string | null;
+    expected_wait?: { birth_seconds: number; life_seconds: number; trial_seconds: number; total_seconds: number } | null;
     one_at_a_time: boolean;
     sprites_allowed: number;
   };
@@ -84,12 +91,34 @@ export const HONEST_LIMIT =
 
 export function lifeLine(l: PlayStatus["life"]): string {
   if (l.running) {
-    if (l.state === "waking") return `A life is starting: generation ${l.gen ?? "?"} is being born. The next judge can start when it ends.`;
-    if (l.state === "on_trial") return `A life has ended and is on trial: generation ${l.gen ?? "?"}. The next judge can start when the court is done.`;
+    // The Courthouse says what is really happening (installing, N s left, on trial); show it as it is.
+    const stage = l.stage_label ? ` (${l.stage_label})` : "";
+    if (l.state === "waking") return `A life is starting: generation ${l.gen ?? "?"} is being born${stage}. The next judge can start when it ends.`;
+    if (l.state === "on_trial") return `A life has ended and is on trial: generation ${l.gen ?? "?"}${stage}. The next judge can start when the court is done.`;
     const left = l.seconds_left == null ? "" : `, ${duration(l.seconds_left)} left`;
     return `A life is running: generation ${l.gen ?? "?"}${left}. The next judge can start when it ends.`;
   }
+  if (l.stage === "verdict_ready") return "The last life's verdict is ready: open its trial below.";
+  if (l.stage === "trial_timed_out") return "The last life's trial timed out: no verdict was given. You can start a new life.";
   return l.can_start ? "The family is at rest: you can start a life." : "The family is at rest, but a new life can't start right now.";
+}
+
+/** What a judge should expect to wait, in words; null when the Courthouse gives no estimate. */
+export function expectedWaitLine(l: PlayStatus["life"]): string | null {
+  const w = l.expected_wait;
+  if (!w) return null;
+  return `Expect about ${duration(w.total_seconds)} in all: about ${duration(w.birth_seconds)} to be born, ${duration(w.life_seconds)} of life, then about ${duration(w.trial_seconds)} for the court.`;
+}
+
+/** While a life runs: how long the trial takes and where the verdict will be. The Courthouse words it;
+ *  an older Courthouse sends nothing, so it is worded here from the expected wait. */
+export function trialNoteLine(l: PlayStatus["life"]): string | null {
+  if (!l.running) return null;
+  if (l.trial_note) return l.trial_note;
+  const w = l.expected_wait;
+  if (!w) return null;
+  const minutes = Math.max(1, Math.round(w.trial_seconds / 60));
+  return `The trial takes about ${minutes} ${minutes === 1 ? "minute" : "minutes"}; leave this page open or come back: the verdict appears on the trial page.`;
 }
 
 /** Why a life can't be started right now, in plain words; null when it can (or one is already running). */

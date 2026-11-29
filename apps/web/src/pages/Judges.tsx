@@ -21,6 +21,7 @@ import { Stamp } from "../components/fx/Stamp";
 import { Mailroom } from "../components/ui/Mailroom";
 import { PlayStatus } from "../components/ui/PlayStatus";
 import { RunLife } from "../components/ui/RunLife";
+import { SampleSession } from "../components/ui/SampleSession";
 import { Page } from "../components/ui/Shell";
 
 const MAX = 600;
@@ -83,6 +84,7 @@ export function Judges({ summary }: { summary: Summary | null }) {
       </header>
 
       <div className="mx-auto mt-10 max-w-3xl space-y-8">
+        <SampleSession />
         {!staticPreview && <PlayStatus status={play.status} failed={play.failed} />}
         {staticPreview ? (
           <>

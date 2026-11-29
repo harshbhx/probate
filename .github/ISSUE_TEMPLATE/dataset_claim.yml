@@ -1,0 +1,42 @@
+name: A dataset claim that does not verify
+description: A number in the README, the site or a dataset card that scripts/verify_real_run.py does not reproduce, or that the data contradicts
+labels: [dataset]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every published number is meant to be recomputable. If one is not, that is a bug in the claim and we want to know.
+        Do not include secrets, tokens or real email addresses.
+  - type: input
+    id: where
+    attributes:
+      label: Where is the claim?
+      description: A link to the README line, site page or dataset card, and the claim id if it has one (for example B07 or G12).
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: What does it say?
+    validations:
+      required: true
+  - type: textarea
+    id: recomputed
+    attributes:
+      label: What did you get when you recomputed it?
+      description: The command you ran (for example `python -I scripts/verify_real_run.py`), the dataset revision (beta-N) and the output.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why do you think they differ?
+      description: Optional. A wrong filter, a stale number, a row that is in the data but not the count, a caveat that is missing.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: I used the files in `datasets/probate-real-run` at the revision named above.
+          required: true

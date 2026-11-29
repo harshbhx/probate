@@ -22,11 +22,13 @@ const at = (i: number, r: number) => ({ x: HX + r * Math.cos(rad(i)), y: HY + r 
 
 export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
-  const first = cue(s, 1), last = cue(s, 7);
-  const out = within(s, 7, 0.55);
+  const first = cue(s, 1);
+  // each card lights as its name is spoken: five in one list (line 1), then the four not connected (line 2)
+  const named = [0.22, 0.41, 0.52, 0.565, 0.7].map((f) => within(s, 1, f)).concat([within(s, 2, 0.0), within(s, 2, 0.15)]);
+  const out = within(s, 2, 0.6);
   const ring = prog(frame, within(s, 0, 0.5), 1.1, inOut);
   // the camera rides down the fan, a step ahead of the voice
-  const ride = TOOLS.map((_, i) => ({ t: cue(s, i + 1) + 0.25, x: 1190, y: HY + (at(i, REACH).y - HY) * 0.82, s: 1.12 }));
+  const ride = TOOLS.map((_, i) => ({ t: named[i] + 0.25, x: 1190, y: HY + (at(i, REACH).y - HY) * 0.82, s: 1.12 }));
   return (
     <Stage
       cam={[
@@ -34,7 +36,8 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
         { t: within(s, 0, 0.42), x: HX + 80, y: HY, s: 1.4 },
         { t: within(s, 0, 0.42) + 1.5, x: 1070, y: 575, s: 0.72 },
         { t: first - 0.5, x: 1080, y: 575, s: 0.74 },
-        ...ride,
+        ride[0],
+        { ...ride[6], t: named[6] + 0.6 },
         { t: out, x: 1190, y: ride[6].y, s: 1.12 },
         { t: out + 1.4, x: 1070, y: 575, s: 0.72 },
       ]}
@@ -71,7 +74,7 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
       </In>
 
       {TOOLS.map((tool, i) => {
-        const t0 = cue(s, i + 1);
+        const t0 = named[i];
         const on = prog(frame, t0 - 0.05, 0.4);
         const a = at(i, RING), b = at(i, REACH);
         const x = b.x + 26, y = b.y - CH / 2;

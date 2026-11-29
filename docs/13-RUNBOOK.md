@@ -232,7 +232,7 @@ Learning off applies to the whole Courthouse while it is set, so never leave it 
 
 Set `PROBATE_MODE=on_demand` in `services/core/.env` and run `make deploy`. The default (`continuous`) is unchanged.
 
-**What changes.** Nothing free-runs: `PROBATE_RUN_CLOCK` is ignored, no generation is born by itself, and nothing calls `cli status` on a timer, so nothing keeps a Sprite awake. The Courthouse serves every public read route from SQLite, so the site works with nothing running. When a visitor presses "Run a life" (`POST /api/lives`), the Courthouse births one generation with a short life, ticks it (the only keep-awake loop, every 15 s), kills it, holds the trial, and stops ticking. Then everything can sleep again.
+**What changes.** Nothing free-runs: `PROBATE_RUN_CLOCK` is ignored, no generation is born by itself, and nothing calls `cli status` on a timer, so nothing keeps a Sprite awake. The Courthouse serves every public read route from SQLite, so the site works with nothing running. When a visitor presses "Run a life" (`POST /api/lives`), the Courthouse births one generation with a short life, ticks it (every 15 s; while it runs a `keep-awake` thread also holds an exec session open on the Courthouse's own Sprite, because measured on 2026-11-29 the Courthouse is paused between inbound requests and its outbound calls then wait for the next status poll; `PROBATE_KEEP_AWAKE=0` turns it off), kills it, holds the trial, and stops ticking. Then everything can sleep again.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |

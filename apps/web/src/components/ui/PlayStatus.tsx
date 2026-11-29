@@ -6,10 +6,12 @@ import {
   blockedNote,
   HONEST_LIMIT,
   duration,
+  expectedWaitLine,
   judgeLine,
   lifeLine,
   mailHeadline,
   mailPercent,
+  trialNoteLine,
   type PlayStatus as Status,
 } from "../../lib/playstatus";
 
@@ -75,6 +77,8 @@ export function PlayStatus({ status, failed }: { status: Status | null; failed: 
           {life.running ? <Gavel size={18} className="mt-0.5 shrink-0 text-life" aria-hidden /> : <Moon size={18} className="mt-0.5 shrink-0 text-mist" aria-hidden />}
           <div className="min-w-0 text-[15px] leading-relaxed text-moon">
             <p>{lifeLine(life)}</p>
+            {expectedWaitLine(life) && <p className="mt-1 text-[13.5px] text-mist">{expectedWaitLine(life)}</p>}
+            {trialNoteLine(life) && <p className="mt-1 text-[13.5px] text-mist">{trialNoteLine(life)}</p>}
             {blocked && <p className="mt-1 text-[14px] text-amber">{blocked}</p>}
             {life.last_failure && !life.running && <p className="mt-1 text-[14px] text-amber">{life.last_failure}</p>}
             <p className="mt-1 text-[13px] text-mist">

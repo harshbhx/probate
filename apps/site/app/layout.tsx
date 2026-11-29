@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   title: { default: `${appName}: ${tagline}`, template: `%s · ${appName}` },
   description:
     'Probate is a personal email agent that lives one day at a time on its own Fly.io Sprite. When it dies, a court tries its will, and only what is approved passes to its child.',
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/favicon.svg', apple: '/icon-192.png' },
+  manifest: '/manifest.webmanifest',
   // The link preview for every page that does not set its own (the article has one).
   openGraph: {
     siteName: appName,
@@ -19,7 +20,12 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: ['/og.png'] },
 };
 
-export const viewport: Viewport = { themeColor: '#0A0E17' };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f7f5f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#0A0E17' },
+  ],
+};
 
 export default function Layout({ children }: LayoutProps<'/'>) {
   return (

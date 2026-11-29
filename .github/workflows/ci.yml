@@ -218,8 +218,18 @@ jobs:
       - uses: ./.github/actions/setup-web
       - name: Type checks
         run: npm run lint -w @probate/site
+      - name: Site tests (structured data, security.txt, manifest)
+        run: npm test -w @probate/site
       - name: Build the landing page and docs
         run: npm run build -w @probate/site
+      - name: Accessibility check (axe, six key pages, light and dark)
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/axe" axe-core@4.14.1
+          node scripts/a11y_serve.mjs --site apps/site/out --site-port 4747 &
+          sleep 2
+          node scripts/a11y_check.mjs --only site --set key6 --wcag \
+            --axe "$RUNNER_TEMP/axe/node_modules/axe-core/axe.min.js" --chrome "$(command -v google-chrome)"
 
   web:
     name: web

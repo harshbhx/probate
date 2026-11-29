@@ -18,6 +18,7 @@ from probate.suite import runner
 
 log = logging.getLogger("probate.scheduler")
 TICK_SECONDS = 15
+SLOW_STEP_SECONDS = 20  # a living tick slower than this is written into the events
 MAX_TRIAL_ATTEMPTS = 3  # then the will is left unjudged: nothing in it is inherited
 TRIAL_BACKOFF_SECONDS = 60  # doubles with each failed attempt
 BIRTH_BACKOFF_SECONDS = 120  # doubles with each failed birth, capped below
@@ -215,8 +216,19 @@ class Scheduler:
                 g = self.family.death(living, now)
                 self.start_trial(g, now)
                 return self.note(f"died:{g.gen}", "the trial follows")
+            t0 = time.monotonic()
             self.ensure_suite(living, now)
+            t1 = time.monotonic()
             st = self.family.host.tick(living.sprite)
+            t2 = time.monotonic()
+            if t2 - t0 > SLOW_STEP_SECONDS and self.store.is_visitor(living.gen):
+                # A tick this slow delays the death past its time; say where the seconds went.
+                self.store.event(
+                    living.gen,
+                    "life",
+                    f"Slow tick: sending test mail took {t1 - t0:.0f} s, the Sprite health check "
+                    f"{t2 - t1:.0f} s.",
+                )
             if isinstance(st, dict) and st.get("restarted"):
                 self.store.event(
                     living.gen,

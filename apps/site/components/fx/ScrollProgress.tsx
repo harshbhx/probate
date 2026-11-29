@@ -15,9 +15,17 @@ export function ScrollProgress() {
     const measure = () => {
       max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     };
+    // A page can mark the part that is being read (data-read-region, the article's text): the line then runs from
+    // its top to its end instead of over the whole document, footer included.
     const paint = () => {
       raf = 0;
-      el.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / max))})`;
+      const region = document.querySelector('[data-read-region]');
+      let p = window.scrollY / max;
+      if (region) {
+        const r = region.getBoundingClientRect();
+        p = -r.top / Math.max(1, r.height - window.innerHeight * 0.6);
+      }
+      el.style.transform = `scaleX(${Math.min(1, Math.max(0, p))})`;
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(paint);
@@ -41,7 +49,7 @@ export function ScrollProgress() {
       ref={bar}
       aria-hidden
       style={{ transform: 'scaleX(0)' }}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gilt transition-transform duration-150 ease-out motion-reduce:hidden"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-gilt transition-transform duration-150 ease-out motion-reduce:transition-none print:hidden"
     />
   );
 }

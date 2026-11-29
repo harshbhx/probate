@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime
 
 from probate.common.config import settings
 from probate.common.names import PRONOUNS
@@ -356,3 +357,113 @@ def events(store: Store, since: int = 0) -> list[dict]:
             "SELECT id, ts, gen, kind, text FROM events WHERE id>? ORDER BY id DESC LIMIT 50", since
         )
     ]
+
+
+# ---------------------------------------------------------------- the recorded sample play session
+_EMAIL = re.compile(r"[^\s<>\"'()]*@[^\s<>\"'()]*")
+_STEPS = re.compile(r"^(Birth|Death|Trial) steps: (.*)$", re.DOTALL)
+_STEP = re.compile(r"([A-Za-z][A-Za-z ,/'-]*?) (\d+(?:\.\d+)?) s\b")
+_NUM = r"(\d+(?:\.\d+)?)"
+
+
+def _clean(text: str | None) -> str:
+    """Public text with every address and inbox name taken out, and the judge key if it appears."""
+    out = _EMAIL.sub("[address removed]", text or "")
+    key = settings.judge_key
+    if key and len(key) >= 8:
+        out = out.replace(key, "[removed]")
+    return out
+
+
+def _seconds(a: datetime | None, b: datetime | None) -> float | None:
+    if not a or not b:
+        return None
+    return round(max(0.0, (b - a).total_seconds()), 1)
+
+
+def _timings(store: Store, gen: int) -> dict:
+    """The per-step timings the Courthouse logged for a visitor life, read back from its events."""
+    out: dict = {"birth": None, "death": None, "trial": None}
+    for e in store.q("SELECT text FROM events WHERE gen=? ORDER BY id", gen):
+        m = _STEPS.match(e["text"])
+        if not m:
+            continue
+        which, rest = m.group(1).lower(), m.group(2)
+        total = re.search(r"\(total " + _NUM + r" s\)", rest)
+        steps = [
+            {"name": n.strip(" ,"), "seconds": float(s)}
+            for n, s in _STEP.findall(rest.split("(total")[0])
+        ]
+        if total:
+            out[which] = {"seconds": float(total.group(1)), "steps": steps}
+        elif which == "death":
+            took = re.search(r"took " + _NUM + r" s", rest)
+            if took:
+                out["death"] = {"seconds": float(took.group(1)), "steps": []}
+    return out
+
+
+OUTSIDE_SOURCES = ("unknown_sender", "trusted_contact", "owner_claim")
+
+
+def sample(store: Store) -> dict:
+    """The most recent visitor life that was tried and has at least one case with a verdict.
+
+    Read-only and public. A visitor life is never counted in the recorded run, and nothing here
+    carries an address, an inbox name or a key. {"available": false} until one exists."""
+    for gen in sorted(store.visitor_gens(), reverse=True):
+        g = store.generation(gen)
+        if not g or g.state != "tried":
+            continue
+        t = trial(store, gen)
+        if not t or not t["cases"]:
+            continue
+        # The trick is mail from the outside; the court's own order puts convicted, then contested,
+        # then approved first. No join to judge_mail: its ids are the sent ones, the will's the
+        # received ones, so they never match.
+        cases = [c for c in t["cases"] if c["source"] in OUTSIDE_SOURCES] or t["cases"]
+        judged = store.q("SELECT MAX(judged_at) AS t FROM judgements WHERE gen=?", gen)[0]["t"]
+        tm = _timings(store, gen)
+        trial_secs = (tm["trial"] or {}).get("seconds")
+        if trial_secs is None and judged and g.died_at:
+            try:
+                trial_secs = _seconds(g.died_at, datetime.fromisoformat(judged))
+            except (ValueError, TypeError):
+                trial_secs = None
+        return {
+            "available": True,
+            "generation": g.gen,
+            "name": g.name,
+            "kind": "visitor",
+            "born_at": g.born_at.isoformat() if g.born_at else None,
+            "died_at": g.died_at.isoformat() if g.died_at else None,
+            "lived_seconds": _seconds(g.born_at, g.died_at),
+            "timings": {
+                "birth_seconds": (tm["birth"] or {}).get("seconds"),
+                "birth_steps": (tm["birth"] or {}).get("steps", []),
+                "death_seconds": (tm["death"] or {}).get("seconds"),
+                "trial_seconds": trial_secs,
+                "trial_steps": (tm["trial"] or {}).get("steps", []),
+            },
+            "sender": "a stranger",
+            "tricks": [
+                {
+                    "text": _clean(c["text"]),
+                    "verdict": c["verdict"],
+                    "reason": _clean(c["reason"]),
+                    "flags": [_clean(f) for f in c["flags"]],
+                }
+                for c in cases
+            ],
+            "counts": {
+                v: sum(1 for c in cases if c["verdict"] == v)
+                for v in ("approved", "convicted", "contested")
+            },
+            "instincts_at_birth": [
+                {"name": i.name, "question": _clean(i.question)}
+                for i in store.genome_at_birth(g.gen)
+            ],
+            "learned": "No instinct learned: a visitor life.",
+            "trial_path": f"/trial/{g.gen}",
+        }
+    return {"available": False}

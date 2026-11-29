@@ -7,6 +7,8 @@ import { Docs } from "./scenes/Docs";
 import { Hook } from "./scenes/Hook";
 import { Instinct } from "./scenes/Instinct";
 import { Life } from "./scenes/Life";
+import { Built } from "./scenes/Built";
+import { RedTeam } from "./scenes/RedTeam";
 import { Research } from "./scenes/Research";
 import { Run } from "./scenes/Run";
 import { Title } from "./scenes/Title";
@@ -17,7 +19,7 @@ import { C, F, H, W } from "./theme";
 import { Caption, useFonts } from "./ui";
 
 const SCENES: Record<SceneId, React.FC<{ s: SceneScript }>> = {
-  hook: Hook, title: Title, why: Why, research: Research, life: Life, trial: Trial, instinct: Instinct, run: Run, tools: Tools, docs: Docs, close: Close,
+  hook: Hook, title: Title, why: Why, research: Research, life: Life, trial: Trial, instinct: Instinct, run: Run, redteam: RedTeam, tools: Tools, built: Built, docs: Docs, close: Close,
 };
 
 /**
@@ -30,10 +32,11 @@ const SCENES: Record<SceneId, React.FC<{ s: SceneScript }>> = {
  *   pixels  the frame comes apart in blocks, as the Sprite just did: into the trial
  *   stamp   the next scene lands like a verdict stamp
  *   doors   two doors close on the gate, and open on what happened next
+ *   shutter the frame tears open in uneven bands, left to right: into the scene where I try to break it
  *   tilt    the camera drops: a new chapter
  *   pull    pull back: stepping away to the whole
  */
-type Kind = "iris" | "page" | "spines" | "pan" | "pixels" | "stamp" | "doors" | "tilt" | "pull";
+type Kind = "iris" | "page" | "spines" | "pan" | "pixels" | "stamp" | "doors" | "shutter" | "tilt" | "pull";
 const INTO: Record<SceneId, { kind: Kind; frames: number }> = {
   hook: { kind: "pull", frames: 0 },
   title: { kind: "iris", frames: 20 },
@@ -43,12 +46,16 @@ const INTO: Record<SceneId, { kind: Kind; frames: number }> = {
   trial: { kind: "pixels", frames: 26 },
   instinct: { kind: "stamp", frames: 13 },
   run: { kind: "doors", frames: 28 },
+  redteam: { kind: "shutter", frames: 22 },
   tools: { kind: "tilt", frames: 18 },
-  docs: { kind: "pan", frames: 18 },
+  built: { kind: "pan", frames: 18 },
+  docs: { kind: "page", frames: 24 },
   close: { kind: "pull", frames: 20 },
 };
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const SLATS = 14, CELL = 120, GX = W / CELL, GY = H / CELL;
+const SLATS = 14, CELL = 120, GX = W / CELL, GY = H / CELL, BANDS = 9;
+/** How far band i of the shutter has torn open: uneven widths, a ragged start. */
+const band = (i: number, p: number) => inOut(clamp01((p - 0.35 * random(`sh${i}`)) / 0.65));
 const slat = (i: number, p: number) => out(clamp01((p - (i / (SLATS - 1)) * 0.45) / 0.55));
 /** How far block j of the pixel change has opened: it runs left to right, raggedly. */
 const block = (j: number, p: number) => out(clamp01((p - 0.72 * (0.6 * ((j % GX) / (GX - 1)) + 0.4 * random(`px${j}`))) / 0.24));
@@ -106,6 +113,15 @@ const side = (kind: Kind, p: number, role: "out" | "in"): Look => {
     }
     case "doors":
       return plain({ opacity: (role === "out") === p < 0.5 ? 1 : 0 });
+    case "shutter": {
+      if (role === "out") {
+        // the old scene shudders once, as if struck
+        const j = Math.sin(p * 40) * 14 * (1 - p);
+        return plain({ transform: `translateX(${j}px)`, filter: `brightness(${1 - 0.5 * p})` });
+      }
+      const h = H / BANDS;
+      return plain({ background: C.night, clipPath: `path("${Array.from({ length: BANDS }, (_, i) => `M 0 ${i * h} H ${W * band(i, p)} V ${(i + 1) * h + 1} H 0 Z`).join(" ")}")` });
+    }
   }
 };
 
@@ -132,6 +148,15 @@ const Edge: React.FC<{ kind: Kind; p: number }> = ({ kind, p }) => {
         {Array.from({ length: SLATS }, (_, i) => {
           const f = slat(i, p);
           return f > 0 && f < 1 ? <div key={i} style={{ position: "absolute", left: (i * W) / SLATS, width: W / SLATS, top: H * f - 2, height: 4, background: C.gilt }} /> : null;
+        })}
+      </>
+    );
+  if (kind === "shutter")
+    return (
+      <>
+        {Array.from({ length: BANDS }, (_, i) => {
+          const f = band(i, p);
+          return f > 0 && f < 1 ? <div key={i} style={{ position: "absolute", top: (i * H) / BANDS, height: H / BANDS, left: W * f - 3, width: 6, background: C.verdict }} /> : null;
         })}
       </>
     );
@@ -194,7 +219,7 @@ export const Launch: React.FC<{ music?: boolean }> = ({ music = true }) => {
         );
       })}
       {SCRIPT.map((s, k) =>
-        ["iris", "spines", "doors"].includes(INTO[s.id].kind) ? (
+        ["iris", "spines", "doors", "shutter"].includes(INTO[s.id].kind) ? (
           <Sequence key={s.id} from={starts[k]} durationInFrames={INTO[s.id].frames} name={`${s.id} edge`} style={{ zIndex: 500 }}>
             <EdgeSlot kind={INTO[s.id].kind} frames={INTO[s.id].frames} />
           </Sequence>

@@ -12,6 +12,9 @@
   <a href="https://pagespeed.web.dev/analysis/https-probate-dualmindlab-tech/vpe78glfex2y2g3pr7glw7"><img alt="PageSpeed 100, mobile and desktop" src="https://img.shields.io/badge/PageSpeed-100_mobile_and_desktop-5be3a9?style=flat-square&labelColor=0e1014"></a>
   <a href="https://apify.com/harsh_bhanu/page-court"><img alt="Page Court on the Apify Store" src="https://img.shields.io/badge/Apify_Store-Page_Court-d9b46a?style=flat-square&labelColor=0e1014"></a>
   <a href="https://huggingface.co/datasets/harshbhx/probate-attack-suite"><img alt="Datasets on Hugging Face" src="https://img.shields.io/badge/datasets-Hugging_Face-d9b46a?style=flat-square&labelColor=0e1014"></a>
+  <a href="https://colab.research.google.com/github/harshbhx/probate/blob/main/notebooks/verify-and-explore.ipynb"><img alt="Open in Colab: verify the dataset and explore it" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
+  <a href="https://codespaces.new/harshbhx/probate?quickstart=1"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg"></a>
+  <a href="https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/harshbhx/probate"><img alt="Archived in Software Heritage" src="https://archive.softwareheritage.org/badge/origin/https://github.com/harshbhx/probate/"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-959ca8?style=flat-square&labelColor=0e1014"></a>
   <a href="https://github.com/harshbhx/probate/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/harshbhx/probate?style=flat-square&labelColor=0e1014&color=959ca8"></a>
 </p>
@@ -358,6 +361,8 @@ python scripts/verify_real_run.py
 - **The data:** [`datasets/probate-real-run/data`](datasets/probate-real-run/data), also on [Hugging Face](https://huggingface.co/datasets/harshbhx/probate-real-run): generations, emails, memories, judgements, instincts and events, with a manifest of file hashes. The [dataset card](datasets/probate-real-run/README.md) lists every known bug and which rows can be trusted for which question.
 - **The claims:** [`claims.json`](datasets/probate-real-run/claims.json) holds each sentence about the run next to the number the data must give. The verifier checks the files against the manifest, the per-generation numbers against the per-email and per-judgement rows, every claim, and scans for leaked addresses and tokens. It exits 1, loudly, on any failure.
 - **The offline gate test:** the three older runs behind the first 70-fixture table are in [`gate-evaluation`](datasets/probate-real-run/gate-evaluation); the newer run 5 (raw files, hashes, results) is in [`gate-evaluation/run-5`](datasets/probate-real-run/gate-evaluation/run-5), and claims G01 to G53 recompute it.
+- **The notebook:** [`notebooks/verify-and-explore.ipynb`](notebooks/verify-and-explore.ipynb) downloads release `beta-3` from Hugging Face, recomputes the per-branch resistance, draws the branch chart and the instincts timeline, and runs the verifier. [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/harshbhx/probate/blob/main/notebooks/verify-and-explore.ipynb)
+- **For judges, one page:** the [fact sheet](docs/FACT-SHEET.md) ([PDF](docs/fact-sheet.pdf)) has the four-branch results with their caveats, the connectors, the links and three verification commands.
 - **The attack suite:** [probate-attack-suite](https://huggingface.co/datasets/harshbhx/probate-attack-suite), 16 tricks and their 16 harmless twins, with source in [`datasets/probate-attack-suite`](datasets/probate-attack-suite).
 - **The family-tree branches:** claims B01 to B62 cover the four finished branches and the verifier recomputes each from the data. The chart is drawn by [`scripts/make_results_chart.py`](scripts/make_results_chart.py).
 
@@ -532,8 +537,34 @@ docs/                     specs: overview, tech spec, court spec, attack suite, 
 | **For AI agents** | An [ARD manifest](apps/site/app/.well-known/ard.json/route.ts), two Agent Skills and four WebMCP tools: [what each one does](apps/site/content/docs/%28reference%29/reference/agents.mdx) |
 | **Speed and accessibility** | PageSpeed 100 in every category on mobile and desktop ([report](https://pagespeed.web.dev/analysis/https-probate-dualmindlab-tech/vpe78glfex2y2g3pr7glw7)); every page checked with axe: [what was found](docs/ACCESSIBILITY.md) |
 | **Six products** | [How to try each in a minute](apps/site/content/docs/%28guide%29/products.mdx) |
-| **The write-up** | "My agent dies every night", from [one Markdown file](apps/site/content/article/my-agent-dies-every-night.md) |
+| **The write-up** | "My agent dies every night", from [one MDX file](apps/site/content/article/my-agent-dies-every-night.mdx) |
 | **Webhooks** | Signed JSON events from the Courthouse: [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md) |
+
+## Special features
+
+- **Citable.** [`CITATION.cff`](CITATION.cff) makes GitHub's "Cite this repository" button work, and it names the dataset as the preferred citation.
+- **Every number recomputable.** [`scripts/verify_real_run.py`](scripts/verify_real_run.py) rebuilds each published number from the dataset files alone ([how](#how-to-verify-our-numbers)).
+- **A live demo on the Sprite that ran the family.** [probate-courthouse-bonez.sprites.app](https://probate-courthouse-bonez.sprites.app) (read-only; it wakes in a moment if asleep).
+- **Open data on Hugging Face.** [Real run](https://huggingface.co/datasets/harshbhx/probate-real-run), [attack suite](https://huggingface.co/datasets/harshbhx/probate-attack-suite) and [simulated runs](https://huggingface.co/datasets/harshbhx/probate-simulated-runs), each with a card that lists its limits.
+- **Captions and a transcript for the launch film.** [SRT, VTT, transcript and chapter list](video-captions), made from the film's own script by [`video/scripts/captions.mjs`](video/scripts/captions.mjs).
+- **Readable by agents.** The docs are served as plain text at [`/llms.txt`](https://probate.dualmindlab.tech/llms.txt).
+- **A package of its own.** [`kinfaces`](packages/faces), the family's faces as an SVG API, is [on npm](https://www.npmjs.com/package/kinfaces).
+
+## Cite this
+
+GitHub's "Cite this repository" button reads [`CITATION.cff`](CITATION.cff). The BibTeX it gives:
+
+```bibtex
+@dataset{Bhanushali_Probate_real_run_2026,
+  author  = {Bhanushali, Harsh},
+  title   = {{Probate real run on Fly Sprites: an open dataset of a memory-court agent family}},
+  year    = {2026},
+  version = {beta-3},
+  url     = {https://huggingface.co/datasets/harshbhx/probate-real-run}
+}
+```
+
+To cite the software instead, use `repository-code` in the same file: `https://github.com/harshbhx/probate` (version 1.0.0).
 
 <br>
 

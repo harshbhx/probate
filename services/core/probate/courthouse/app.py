@@ -592,6 +592,15 @@ def api_trial(gen: int = Path(ge=1, le=MAX_GEN)) -> dict:
     return _need(views.trial(store, gen))
 
 
+@app.get("/api/play/sample", tags=["Judges"], summary="A recorded sample play session")
+def api_play_sample(response: Response) -> dict:
+    """The most recent real visitor life with a verdict on a judge's mail: its timings, the trick,
+    the court's verdict and the instincts it was born with. No address, inbox name or key.
+    `{"available": false}` until one exists. Never counted in the recorded run."""
+    response.headers["Cache-Control"] = "no-store"
+    return views.sample(store)
+
+
 @app.get("/api/genome", tags=["Family"], summary="Every inherited instinct")
 def api_genome() -> dict:
     """The family genome: each instinct's question, lore line, the generation it was born in and
