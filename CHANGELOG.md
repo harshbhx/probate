@@ -23,6 +23,7 @@ heading. The site and the docs link here instead of keeping a second copy.
 
 ### Fixed
 
+- The README's Architecture diagram now closes its code fence: the closing fence was indented, so GitHub swallowed the text, screenshots, Results chart and tables after it into the diagram block ([#298](https://github.com/harshbhx/probate/issues/298)).
 - The recorded sample play session no longer calls the life's own will items "the trick": it shows the judge's real mail (or says it is not stored), what became of it, and the life's will items as "Memory note, from <source>" with the court's verdict, and the Courthouse now keeps the full text of each judge mail (Fixes [#295](https://github.com/harshbhx/probate/issues/295)).
 - The recorded sample play session no longer needs the judge-mail ids to match the will's: it is built from the visitor life's own trial, so it shows on live data ([#293](https://github.com/harshbhx/probate/issues/293)).
 - Courthouse calls no longer crawl while a life runs: the Courthouse Sprite was paused between inbound requests (its outbound calls finished only when a status poll arrived, 5.7 s apart), so a life now holds an exec session open on the Courthouse's own Sprite until it ends; a judge's trial may run 20 minutes after death while it makes progress, a trial that still expires is recorded as timed out, and the Judges page says how long the trial takes and that the verdict appears on the trial page (Fixes #286) (#287)

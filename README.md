@@ -202,7 +202,7 @@ flowchart LR
     GW --> AP["Cloudflare: Workers AI fallback, owner sender"]
     CH --> J["Layer 2 judge"]
     CH --> BX["Box: wills, verdicts, genome"]
-    ```
+```
 
 The Courthouse is the one Sprite that never dies. Each generation lives on a fresh Sprite of its own. Keys live only in the connector gateway, so neither the Courthouse nor any generation holds one. The brain never leaves a generation stuck: if the main model fails, the next one in `PROBATE_BRAIN_FALLBACKS` takes over and the log says which answered. More in [the architecture docs](apps/site/content/docs/%28guide%29/architecture/overview.mdx).
 
