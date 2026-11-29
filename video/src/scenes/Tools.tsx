@@ -4,7 +4,7 @@ import { useCurrentFrame } from "remotion";
 import { cue, fade, prog, within } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Beam, box, Card, Face, In, Label, Line, Seal, Stage } from "../ui";
+import { Beam, box, Card, Face, In, Label, Line, Node, Pulse, Seal, Stage } from "../ui";
 
 const ROWS = [
   { name: "Fly.io Sprites", role: "A computer for every life, and the Courthouse itself." },
@@ -42,7 +42,8 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
       }
     >
       {/* one generation's Sprite */}
-      <In at={0.5} x={150} y={430} w={420} h={300}>
+      <Pulse x={570} y={580} r={10} at={within(s, 0, 0.5)} grow={4} />
+      <In at={0.5} x={150} y={430} w={420} h={300} from="left">
         <Card x={0} y={0} w={420} h={300}>
           <div style={{ padding: "30px 34px" }}>
             <Face k="12-alive-happy" size={110} />
@@ -67,7 +68,9 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
         return (
           <React.Fragment key={r.name}>
             <Beam d={`M 722 ${y + 48} H 860`} at={at - 0.25} dur={0.45} color={C.gilt} />
-            <In at={within(s, 0, 0.6) + i * 0.1} x={872} y={y} w={940} h={96} dim={0.34 + 0.66 * on}>
+            <Node x={720} y={y + 48} at={at - 0.3} />
+            <Node x={866} y={y + 48} at={at + 0.15} size={12} />
+            <In at={within(s, 0, 0.6) + i * 0.08} x={872} y={y} w={940} h={96} dim={0.34 + 0.66 * on} from="right">
               <div style={{ height: 96, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 28, padding: "0 30px", border: `2px solid ${on > 0.5 ? C.gilt : C.line2}`, borderRadius: 16, background: C.night2 }}>
                 <span style={{ width: 300, flex: "none", font: `400 40px/1 ${F.serif}`, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{r.name}</span>
                 <span style={{ font: `400 25px/32px ${F.sans}`, color: C.silver }}>{r.role}</span>

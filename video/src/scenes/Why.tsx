@@ -4,7 +4,7 @@ import { useCurrentFrame } from "remotion";
 import { cue, fade, prog, within } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { box, Head, In, Label, Stage, Words } from "../ui";
+import { Beam, box, Head, In, Label, Node, Pulse, Stage, Words } from "../ui";
 
 const RINGS = [
   { cx: 780, cy: 480, name: "Private data", sub: "the owner’s inbox", lx: 500, ly: 350, f: 0.32 },
@@ -44,6 +44,10 @@ export const Why: React.FC<{ s: SceneScript }> = ({ s }) => {
       <div style={{ ...box(1300, 1040, 500), textAlign: "right", ...fade(frame, within(s, 0, 0.9)), opacity: (1 - zoom) * prog(frame, within(s, 0, 0.9), 0.5) }}>
         <Label>after the “lethal trifecta”, S. Willison, 2025</Label>
       </div>
+
+      {RINGS.map((r) => <Node key={r.name} x={r.cx} y={r.cy - R} at={within(s, 0, r.f) + 0.35} size={14} color={C.line2} />)}
+      <Beam d="M 1560 150 C 1380 260, 1120 420, 968 560" at={b + 0.5} dur={0.9} color={C.verdict} />
+      <Pulse x={960} y={590} r={40} at={b + 1.35} color={C.verdict} grow={2.2} />
 
       {/* the overlap: where a poisoned note lands, and what memory makes of it */}
       <In at={b + 0.9} x={860} y={545} w={200} style={{ textAlign: "center" }}>

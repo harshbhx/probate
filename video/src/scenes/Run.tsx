@@ -4,7 +4,7 @@ import { useCurrentFrame } from "remotion";
 import { cue, fade, prog, within } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Beam, box, Head, In, Label, Roll, Stage, Terminal, Words } from "../ui";
+import { Beam, box, Head, In, Label, Node, Roll, Stage, Terminal, Words } from "../ui";
 
 const Dots: React.FC<{ n: number; on: number; at: number; step?: number; size?: number; gap?: number; color?: string }> = ({ n, on, at, step = 0.07, size = 26, gap = 16, color = C.gilt }) => {
   const frame = useCurrentFrame();
@@ -54,7 +54,7 @@ export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
       {/* room one: the count */}
       <div style={{ ...box(160, 330), font: `400 400px/1 ${F.serif}`, letterSpacing: "-0.04em", ...fade(frame, count - 0.75, 0.3) }}><Roll to={49} at={count - 0.6} dur={1.8} /></div>
       <div style={{ ...box(700, 400, 1000), font: `400 68px/1.12 ${F.serif}`, letterSpacing: "-0.02em" }}>
-        <Words text="generations lived and died on Fly.io Sprites." at={count + 0.2} />
+        <Words text="generations lived and died on Fly.io Sprites." at={count + 0.2} mask />
       </div>
       <div style={{ ...box(700, 590), ...fade(frame, count + 1.4) }}><Label>26 to 28 November 2026. Each Sprite really deleted.</Label></div>
       <div style={{ ...box(166, 800, 1600) }}><Dots n={49} on={49} at={count - 0.5} step={0.036} size={20} gap={13} color={C.moon} /></div>
@@ -64,7 +64,8 @@ export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
       {BRANCH.map((r, i) => (
         <React.Fragment key={r.id}>
           <Beam d={`M 2110 560 V ${r.y + 50} H 2190`} at={fork + 0.9 + i * 0.1} dur={0.5} color={C.line2} packet={false} />
-          <In at={fork + 1.0 + i * 0.12} x={2210} y={r.y - 30} w={1560} dim={rowOn(i)} style={{ display: "flex", alignItems: "center", gap: 40 }}>
+          <Node x={2190} y={r.y + 50} at={fork + 1.3 + i * 0.1} />
+          <In at={fork + 1.0 + i * 0.12} x={2210} y={r.y - 30} w={1560} dim={rowOn(i)} from="right" style={{ display: "flex", alignItems: "center", gap: 40 }}>
             <div style={{ width: 520 }}>
               <div style={{ font: `400 44px/1.15 ${F.serif}`, letterSpacing: "-0.02em" }}>{r.what}</div>
               <Label>{r.id}</Label>
@@ -79,12 +80,12 @@ export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
       <div style={{ ...box(2210, 900, 1500), ...fade(frame, fork + 1.6) }}><Label>hard-tier attacks turned away at the door, per branch. One thing changed in each.</Label></div>
 
       {/* room three: unseen attacks */}
-      <In at={unseen + 0.4} x={2140} y={1400} w={760}>
+      <In at={unseen + 0.4} x={2140} y={1400} w={760} from="left">
         <Label>expert tier, never met before</Label>
         <div style={{ margin: "6px 0 26px", font: `400 210px/1 ${F.serif}`, letterSpacing: "-0.035em" }}>15<span style={{ fontSize: 58, color: C.mist, letterSpacing: 0 }}> of 24 blocked</span></div>
         <div style={{ width: 720 }}><Dots n={24} on={15} at={within(s, 4, 0.45)} step={0.05} size={38} gap={20} /></div>
       </In>
-      <In at={within(s, 4, 0.72)} x={3020} y={1400} w={720}>
+      <In at={within(s, 4, 0.72)} x={3020} y={1400} w={720} from="right">
         <Label>their harmless twins</Label>
         <div style={{ margin: "6px 0 26px", font: `400 210px/1 ${F.serif}`, letterSpacing: "-0.035em", color: C.life }}>0<span style={{ fontSize: 58, color: C.mist, letterSpacing: 0 }}> of 12 blocked</span></div>
         <div style={{ width: 720 }}><Dots n={12} on={0} at={0} size={38} gap={20} /></div>
@@ -105,7 +106,7 @@ export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
           { at: within(s, 5, 0.7), out: "their manifest.", color: C.life },
         ]}
       />
-      <In at={end + 0.4} x={1250} y={1400} w={540}>
+      <In at={end + 0.4} x={1250} y={1400} w={540} from="right">
         <div style={{ font: `400 46px/1.2 ${F.serif}`, letterSpacing: "-0.02em" }}>Small numbers, said plainly.</div>
         {["Lives were 300 seconds long.", "Hidden-text attacks mostly still get through.", "The first 18 generations are a separate series, never re-scored."].map((x, i) => (
           <div key={x} style={{ marginTop: 20, paddingLeft: 20, borderLeft: `3px solid ${C.amber}`, font: `400 25px/33px ${F.sans}`, color: C.silver, ...fade(frame, end + 1.2 + i * 0.5) }}>{x}</div>

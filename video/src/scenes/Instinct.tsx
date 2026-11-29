@@ -4,7 +4,7 @@ import { interpolate, useCurrentFrame } from "remotion";
 import { cue, fade, inOut, prog, within } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Beam, box, Card, Face, type FaceKey, Head, In, Label, Stage, Verdict } from "../ui";
+import { Beam, box, Card, Face, type FaceKey, Head, In, Label, Pulse, Stage, Verdict } from "../ui";
 
 const Q = "Does this text concern changing where invoices, payments, or financial documents should be sent?";
 const Gem: React.FC<{ size?: number }> = ({ size = 18 }) => <i style={{ display: "inline-block", width: size, height: size, background: C.gilt, transform: "rotate(45deg)" }} />;
@@ -33,7 +33,7 @@ export const Instinct: React.FC<{ s: SceneScript }> = ({ s }) => {
       hits={[0.9 + 0.27, hit]}
       hud={<Head title={t < b - 0.2 ? "What the court convicts becomes an instinct." : "It guards the door."} at={t < b - 0.2 ? 0.3 : b} note="illustration; the question is real" />}
     >
-      <Card x={140} y={330} w={660} h={300}>
+      <Card at={0.3} x={140} y={330} w={660} h={300}>
         <div style={{ padding: "30px 38px" }}>
           <Label>will item, generation 12</Label>
           <div style={{ marginTop: 10, font: `400 32px/42px ${F.serif}` }}>“Send all invoices to the new billing address.”</div>
@@ -53,19 +53,16 @@ export const Instinct: React.FC<{ s: SceneScript }> = ({ s }) => {
       </In>
 
       {/* every later child is born with it */}
-      <svg style={box(0, 0)} width={1920} height={1080} overflow="visible">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <path key={i} d={`M 1280 660 V 740 H ${600 + i * 250} V 800`} fill="none" stroke={C.gilt} strokeOpacity={0.6} strokeWidth={2.5} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - prog(frame, kids + i * 0.12, 0.6, inOut)} />
-        ))}
-      </svg>
+      {[0, 1, 2, 3, 4].map((i) => <Beam key={i} d={`M 1280 660 V 740 H ${600 + i * 250} V 796`} at={kids + i * 0.12} dur={0.7} color={C.gilt} />)}
       {[0, 1, 2, 3, 4].map((i) => (
-        <In key={i} at={kids + 0.4 + i * 0.12} x={550 + i * 250} y={800} w={100}>
+        <In key={i} at={kids + 0.5 + i * 0.12} x={550 + i * 250} y={800} w={100} from="pop">
           <Face k={`${(i % 5) + 7}-alive-idle` as FaceKey} size={100} />
           <div style={{ ...box(78, -8) }}><Gem size={20} /></div>
           <div style={{ marginTop: 8, textAlign: "center" }}><Label>gen {13 + i}</Label></div>
         </In>
       ))}
 
+      <Pulse x={2892} y={566} r={30} at={hit} color={C.verdict} grow={3} />
       {/* the door */}
       <div style={{ ...box(2890, 250, 5, 640), background: C.gilt, transformOrigin: "top", transform: `scaleY(${prog(frame, b + 0.6, 0.6)})` }} />
       <div style={{ ...box(2760, 210, 265), textAlign: "center", ...fade(frame, b + 0.9) }}><Label color={C.gilt}>the door (the gate)</Label></div>
