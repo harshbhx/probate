@@ -31,7 +31,7 @@ export const typed = (frame: number, text: string, at: number, cps = 34) =>
 // --- timing: every scene lasts as long as its narration, never less than its pictures need ---
 
 const WPS = 2.45; // words a second, used until the real voice files exist
-const PAD = 0.5; // air after the last word
+const PAD = 0.45; // air after the last word
 const LEAD = 0.3; // quiet before the first word
 const GAP = 0.22; // quiet between lines; scripts/voice-sarvam.mjs uses the same number
 

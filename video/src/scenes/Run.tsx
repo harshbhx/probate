@@ -4,7 +4,7 @@ import { useCurrentFrame } from "remotion";
 import { cue, fade, prog, within } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Beam, box, Head, In, Label, Node, Roll, Stage, Terminal, Words } from "../ui";
+import { Beam, box, Face, type FaceKey, Head, In, Label, Node, Roll, Stage, Terminal, Words } from "../ui";
 
 const Dots: React.FC<{ n: number; on: number; at: number; step?: number; size?: number; gap?: number; color?: string }> = ({ n, on, at, step = 0.07, size = 26, gap = 16, color = C.gilt }) => {
   const frame = useCurrentFrame();
@@ -57,7 +57,14 @@ export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
         <Words text="generations lived and died on Fly.io Sprites." at={count + 0.2} mask />
       </div>
       <div style={{ ...box(700, 590), ...fade(frame, count + 1.4) }}><Label>26 to 28 November 2026. Each Sprite really deleted.</Label></div>
-      <div style={{ ...box(166, 800, 1600) }}><Dots n={49} on={49} at={count - 0.5} step={0.036} size={20} gap={13} color={C.moon} /></div>
+      {Array.from({ length: 49 }, (_, i) => {
+        const born = prog(frame, 0.5 + i * 0.022, 0.4), sealed = frame > (count - 0.6 + (i / 49) * 1.8) * 30;
+        return (
+          <div key={i} style={{ ...box(166 + (i % 25) * 62, 760 + Math.floor(i / 25) * 66, 52, 52), opacity: born * (sealed ? 0.7 : 1), transform: `scale(${0.6 + 0.4 * born})` }}>
+            <Face k={`${(i % 12) + 1}-${sealed ? "sealed" : "alive"}-idle` as FaceKey} size={52} />
+          </div>
+        );
+      })}
 
       {/* room two: the fork */}
       <Beam d="M 1990 560 H 2110" at={fork + 0.6} dur={0.4} color={C.line2} packet={false} />

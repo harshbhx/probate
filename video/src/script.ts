@@ -14,6 +14,8 @@ export interface SceneScript {
   vo: string[];
   /** Seconds the pictures need even with no narration. */
   min: number;
+  /** Speaking pace for this scene, when it differs from the film's. */
+  pace?: number;
 }
 
 export const SCRIPT = data.scenes as SceneScript[];

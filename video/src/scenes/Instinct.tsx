@@ -4,7 +4,7 @@ import { interpolate, useCurrentFrame } from "remotion";
 import { cue, fade, inOut, prog, within } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Beam, box, Card, Face, type FaceKey, Head, In, Label, Pulse, Stage, Verdict } from "../ui";
+import { Beam, box, Card, Face, type FaceKey, Head, In, Label, Lit, Pulse, Stage, Verdict } from "../ui";
 
 const Q = "Does this text concern changing where invoices, payments, or financial documents should be sent?";
 const Gem: React.FC<{ size?: number }> = ({ size = 18 }) => <i style={{ display: "inline-block", width: size, height: size, background: C.gilt, transform: "rotate(45deg)" }} />;
@@ -52,6 +52,7 @@ export const Instinct: React.FC<{ s: SceneScript }> = ({ s }) => {
         </Card>
       </In>
 
+      <Lit x={900} y={300} w={760} h={360} at={q + 0.3} dur={1.6} />
       {/* every later child is born with it */}
       {[0, 1, 2, 3, 4].map((i) => <Beam key={i} d={`M 1280 660 V 740 H ${600 + i * 250} V 796`} at={kids + i * 0.12} dur={0.7} color={C.gilt} />)}
       {[0, 1, 2, 3, 4].map((i) => (

@@ -83,14 +83,16 @@
   {
    "id": "tools",
    "min": 18,
+   "pace": 1.24,
    "vo": [
-    "Probate is built with every judge's tool, each wired in through a Sprites connector. No key on any machine.",
+    "Probate is built with every judge's tool, each wired in through a Sprites connector.",
     "Fly dot I O Sprites: a computer for every life.",
-    "Jev, from TypeSafe: the judge's seat in the court.",
+    "Agent Mail: the family's real inbox.",
+    "Jev, from TypeSafe: the judge's seat.",
     "Box: the family archive.",
     "Pinecone: ancestral memory.",
-    "Ollama: the brain.",
-    "And Apify, to read the pages that emails link to."
+    "Olaama: the brain.",
+    "And Apify, to read the pages emails link to."
    ]
   },
   {
@@ -103,7 +105,7 @@
   },
   {
    "id": "close",
-   "min": 9,
+   "min": 8.1,
    "vo": [
     "Persistent enough to remember. Disposable enough to die.",
     "Probate. Built by Harsh Bhanushali."

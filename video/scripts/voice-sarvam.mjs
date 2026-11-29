@@ -35,7 +35,7 @@ const voice = {
 const GAP = 0.22; // seconds of quiet between lines; lib.ts uses the same number
 const RATE = 24000;
 
-async function speak(text, speaker = voice.speaker) {
+async function speak(text, speaker = voice.speaker, pace = voice.pace) {
   for (let attempt = 1; ; attempt++) {
     const r = await fetch("https://api.sarvam.ai/text-to-speech", {
       method: "POST",
@@ -45,7 +45,7 @@ async function speak(text, speaker = voice.speaker) {
         target_language_code: voice.language,
         model: voice.model,
         speaker,
-        pace: voice.pace,
+        pace,
         speech_sample_rate: RATE,
       }),
     });
@@ -112,7 +112,8 @@ let total = 0;
 for (const scene of script.scenes) {
   if (only && !only.includes(scene.id)) continue;
   const lines = [];
-  for (const text of scene.vo) lines.push(await speak(text));
+  // a scene may set its own "pace" (the list of tools is read a little faster)
+  for (const text of scene.vo) lines.push(await speak(text, voice.speaker, process.env.SARVAM_PACE ? voice.pace : scene.pace ?? voice.pace));
   writeFileSync(join(ROOT, `public/vo/${scene.id}.wav`), wav(lines.map((l) => l.data), lines[0]));
   timings[scene.id] = { lines: lines.map((l) => Number(l.seconds.toFixed(3))) };
   const secs = lines.reduce((n, l) => n + l.seconds, 0);

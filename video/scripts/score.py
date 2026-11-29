@@ -13,7 +13,7 @@ from scipy.signal import butter, sosfilt
 
 ROOT = Path(__file__).resolve().parent.parent
 SR = 44100
-LEAD, GAP, PAD = 0.3, 0.22, 0.5  # the same numbers as src/lib.ts
+LEAD, GAP, PAD = 0.3, 0.22, 0.45  # the same numbers as src/lib.ts
 rng = np.random.default_rng(7)
 
 scenes = json.loads((ROOT / "src/script.json").read_text())["scenes"]
@@ -107,12 +107,22 @@ moves = [cue("hook", 1, 0.02), cue("hook", 1) + 2.6, cue("title", 1) + 0.1, cue(
          *[cue("trial", i) - 0.4 for i in (1, 2, 3)], cue("trial", 3, 0.55) + 0.3,
          cue("instinct", 0, 0.3) - 0.4, cue("instinct", 1) - 0.2,
          cue("run", 1) - 0.3, cue("run", 4) - 0.3, cue("run", 5) - 0.3,
-         cue("tools", 0, 0.45), cue("tools", 6, 0.75),
+         cue("tools", 0, 0.42), cue("tools", 7, 0.55),
          cue("docs", 0, 0.62) - 0.4, cue("docs", 1) - 0.4, cue("docs", 1, 0.72) - 0.2, cue("close", 1) - 0.2]
 for m in moves: put(fx, m, whoosh(0.9, 1500), 0.13)
 
 for i in range(4): put(fx, cue("research", i + 1) + 0.3, tick(), 0.2)
-for i in range(6): put(fx, cue("tools", i + 1) - 0.05, tick(), 0.22); put(fx, cue("tools", i + 1) - 0.05, pluck(74 + [0, 3, 5, 7, 10, 12][i], 1), 0.06)
+for i in range(7): put(fx, cue("tools", i + 1) - 0.05, tick(), 0.22); put(fx, cue("tools", i + 1) - 0.05, pluck(74 + [0, 2, 3, 5, 7, 10, 12][i], 1), 0.07)
+put(fx, cue("tools", 0, 0.5) + 1.0, bell(74), 0.06)  # the ring of connectors closes
+# the trial: items slide between layers, the scanner sweeps, a tag lands, the judge's meters fill
+for i in (1, 2, 3): put(fx, cue("trial", i) + (0.3 if i == 1 else 0.2 if i == 2 else -0.3), whoosh(0.9, 1100), 0.12)
+put(fx, cue("trial", 1) + 1.5, whoosh(2.4, 4200), 0.07); put(fx, cue("trial", 1) + 3.05, tick(), 0.3)
+for i in range(3): put(fx, cue("trial", 2) + 1.3 + i * 0.4, pluck([86, 74, 81][i], 1), 0.07)
+for k in range(9): put(fx, cue("trial", 3, 0.55) + 0.2 + k * 0.045, tick(0.5), 0.1)
+put(fx, cue("trial", 3, 0.55) + 0.8, pluck(86, 1), 0.1)
+# a Sprite comes apart
+n = int(1.5 * SR); put(fx, cue("life", 2, 0.3) + 0.45, hp(rng.standard_normal(n), 3500) * np.linspace(1, 0, n) ** 2 * np.minimum(1, np.arange(n) / (0.08 * SR)), 0.12)
+for i in range(0, 49, 3): put(fx, start["run"] + cue("run", 0, 0.3) - start["run"] - 0.6 + (i / 49) * 1.8, tick(0.4), 0.05)
 for f in (0.02, 0.16, 0.3): put(fx, cue("trial", 3, f) + 0.26, knock(), 0.5)
 put(fx, start["instinct"] + 0.9 + 0.26, knock(), 0.5)
 put(fx, cue("instinct", 1, 0.42), knock(0.8), 0.5)

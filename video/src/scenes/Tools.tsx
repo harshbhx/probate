@@ -1,35 +1,42 @@
-// Every judge's product, by name, and the one way Probate reaches all of them: Sprites connectors.
+// Every tool Probate reaches, by name, and the one way it reaches all of them: a generation's Sprite
+// in the middle, the ring of Sprites connectors around it, and seven spokes that light as each is named.
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { cue, fade, prog, within } from "../lib";
+import { cue, fade, inOut, prog, within } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Beam, box, Card, Face, In, Label, Line, Node, Pulse, Seal, Stage } from "../ui";
+import { Beam, box, Card, Face, In, Label, Line, Lit, Node, Pulse, Seal, Stage } from "../ui";
 
-const ROWS = [
-  { name: "Fly.io Sprites", role: "A computer for every life, and the Courthouse itself." },
-  { name: "Jev, by TypeSafe", role: "The judge’s seat: layer two of the court." },
-  { name: "Box", role: "The family archive: wills, verdicts, obituaries." },
-  { name: "Pinecone", role: "Ancestral memory, searched with citations." },
-  { name: "Ollama", role: "The brain of each generation." },
-  { name: "Apify", role: "Reads the pages that emails link to." },
+const TOOLS = [
+  { name: "Fly.io Sprites", role: "A computer for every life, and the Courthouse.", proof: "used in the recorded runs" },
+  { name: "AgentMail", role: "The family’s real inbox: mail in, replies out.", proof: "used in the recorded runs" },
+  { name: "Jev, by TypeSafe", role: "The judge’s seat: layer two of the court.", proof: "wired in" },
+  { name: "Box", role: "The family archive: wills, verdicts, obituaries.", proof: "wired in" },
+  { name: "Pinecone", role: "Ancestral memory, searched with citations.", proof: "wired in" },
+  { name: "Ollama", role: "The brain of each generation.", proof: "wired in" },
+  { name: "Apify", role: "Reads the pages that emails link to.", proof: "wired in" },
 ];
-const Y0 = 262, DY = 112;
+const HX = 520, HY = 560, RING = 300, REACH = 700, CW = 780, CH = 104;
+const rad = (i: number) => ((-54 + i * 18) * Math.PI) / 180;
+const at = (i: number, r: number) => ({ x: HX + r * Math.cos(rad(i)), y: HY + r * Math.sin(rad(i)) });
 
 export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
-  const first = cue(s, 1), last = cue(s, 6);
-  const out = cue(s, 6) + 0.5;
+  const first = cue(s, 1), last = cue(s, 7);
+  const out = within(s, 7, 0.55);
+  const ring = prog(frame, within(s, 0, 0.5), 1.1, inOut);
+  // the camera rides down the fan, a step ahead of the voice
+  const ride = TOOLS.map((_, i) => ({ t: cue(s, i + 1) + 0.25, x: 1190, y: HY + (at(i, REACH).y - HY) * 0.82, s: 1.12 }));
   return (
     <Stage
       cam={[
-        { t: 0, x: 600, y: 580, s: 1.5 },
-        { t: within(s, 0, 0.45), x: 640, y: 580, s: 1.42 },
-        { t: within(s, 0, 0.45) + 1.3, x: 960, y: 545, s: 1 },
-        { t: first, x: 975, y: 545, s: 1.05 },
-        { t: last, x: 975, y: 640, s: 1.1 },
-        { t: out, x: 975, y: 645, s: 1.1 },
-        { t: out + 1.2, x: 975, y: 625, s: 0.92 },
+        { t: 0, x: HX + 60, y: HY, s: 1.5 },
+        { t: within(s, 0, 0.42), x: HX + 80, y: HY, s: 1.4 },
+        { t: within(s, 0, 0.42) + 1.5, x: 1070, y: 575, s: 0.72 },
+        { t: first - 0.5, x: 1080, y: 575, s: 0.74 },
+        ...ride,
+        { t: out, x: 1190, y: ride[6].y, s: 1.12 },
+        { t: out + 1.4, x: 1070, y: 575, s: 0.72 },
       ]}
       hud={
         <>
@@ -37,54 +44,58 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
             <Seal size={40} drawn />
             <span style={{ font: `400 32px/1 ${F.serif}`, letterSpacing: "-0.01em" }}>Probate</span>
           </div>
-          <Line text="Built with every judge’s tool." from={0.3} to={first - 0.3} size={84} />
+          <Line text="Built with every judge’s tool." from={0.3} to={first - 0.4} size={84} />
         </>
       }
     >
-      {/* one generation's Sprite */}
-      <Pulse x={570} y={580} r={10} at={within(s, 0, 0.5)} grow={4} />
-      <In at={0.5} x={150} y={430} w={420} h={300} from="left">
-        <Card x={0} y={0} w={420} h={300}>
-          <div style={{ padding: "30px 34px" }}>
-            <Face k="12-alive-happy" size={110} />
-            <div style={{ marginTop: 14, font: `400 38px/1.15 ${F.serif}`, letterSpacing: "-0.02em" }}>A generation’s Sprite</div>
+      {/* the ring of connectors, and the spokes */}
+      <svg style={box(0, 0)} width={1920} height={1080} overflow="visible">
+        <circle cx={HX} cy={HY} r={RING} fill="none" stroke={C.gilt} strokeWidth={3.5} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ring} transform={`rotate(-150 ${HX} ${HY})`} />
+        <circle cx={HX} cy={HY} r={RING - 16} fill="none" stroke={C.gilt} strokeWidth={1.2} opacity={0.4 * ring} />
+      </svg>
+      <div style={{ ...box(HX - 200, HY - RING - 56, 400), textAlign: "center", ...fade(frame, within(s, 0, 0.62)) }}>
+        <span style={{ font: `400 34px/1.1 ${F.serif}`, color: C.gilt }}>Sprites connectors</span>
+      </div>
+      <div style={{ ...box(HX - 200, HY + RING + 18, 400), textAlign: "center", ...fade(frame, within(s, 0, 0.8)) }}><Label>the keys stay with Fly, never on a machine</Label></div>
+
+      {/* one generation's Sprite, in the middle */}
+      <Pulse x={HX} y={HY} r={RING} at={within(s, 0, 0.5) + 1.0} grow={0.25} />
+      <In at={0.45} x={HX - 190} y={HY - 130} w={380} h={260} from="pop">
+        <Card x={0} y={0} w={380} h={260}>
+          <div style={{ padding: "26px 30px" }}>
+            <Face k="12-alive-happy" size={96} />
+            <div style={{ marginTop: 12, font: `400 36px/1.15 ${F.serif}`, letterSpacing: "-0.02em" }}>A generation’s Sprite</div>
             <Label>holds no API key at all</Label>
           </div>
         </Card>
       </In>
 
-      {/* the gateway */}
-      <Beam d="M 570 580 H 720" at={within(s, 0, 0.5)} dur={0.6} color={C.gilt} />
-      <div style={{ ...box(718, 250, 5, 700), background: C.gilt, transformOrigin: "center", transform: `scaleY(${prog(frame, within(s, 0, 0.55), 0.8)})` }} />
-      <div style={{ ...box(580, 780, 280), textAlign: "center", ...fade(frame, within(s, 0, 0.7)) }}>
-        <div style={{ display: "inline-block", padding: "10px 14px", background: C.night, font: `400 30px/1.15 ${F.serif}`, color: C.gilt }}>Sprites connectors</div>
-        <div style={{ background: C.night, paddingBottom: 6 }}><Label>keys stay with Fly</Label></div>
-      </div>
-
-      {ROWS.map((r, i) => {
-        const at = cue(s, i + 1);
-        const on = prog(frame, at - 0.1, 0.4);
-        const y = Y0 + i * DY;
+      {TOOLS.map((tool, i) => {
+        const t0 = cue(s, i + 1);
+        const on = prog(frame, t0 - 0.05, 0.4);
+        const a = at(i, RING), b = at(i, REACH);
+        const x = b.x + 26, y = b.y - CH / 2;
         return (
-          <React.Fragment key={r.name}>
-            <Beam d={`M 722 ${y + 48} H 860`} at={at - 0.25} dur={0.45} color={C.gilt} />
-            <Node x={720} y={y + 48} at={at - 0.3} />
-            <Node x={866} y={y + 48} at={at + 0.15} size={12} />
-            <In at={within(s, 0, 0.6) + i * 0.08} x={872} y={y} w={940} h={96} dim={0.34 + 0.66 * on} from="right">
-              <div style={{ height: 96, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 28, padding: "0 30px", border: `2px solid ${on > 0.5 ? C.gilt : C.line2}`, borderRadius: 16, background: C.night2 }}>
-                <span style={{ width: 300, flex: "none", font: `400 40px/1 ${F.serif}`, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{r.name}</span>
-                <span style={{ font: `400 25px/32px ${F.sans}`, color: C.silver }}>{r.role}</span>
-                <span style={{ marginLeft: "auto", flex: "none", font: `400 20px/1 ${F.mono}`, color: C.life, opacity: on }}>wired in</span>
+          <React.Fragment key={tool.name}>
+            <Beam d={`M ${a.x} ${a.y} L ${b.x} ${b.y}`} at={t0 - 0.4} dur={0.55} color={C.gilt} />
+            <Node x={a.x} y={a.y} at={t0 - 0.45} size={18} />
+            <Node x={b.x} y={b.y} at={t0 + 0.1} size={14} />
+            <In at={within(s, 0, 0.55) + 1.2 + i * 0.07} x={x} y={y} w={CW} h={CH} dim={0.3 + 0.7 * on} from="right">
+              <div style={{ height: CH, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 20, padding: "0 24px", border: `2px solid ${on > 0.5 ? C.gilt : C.line2}`, borderRadius: 18, background: C.night2 }}>
+                <span style={{ width: 270, flex: "none", font: `400 38px/1 ${F.serif}`, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{tool.name}</span>
+                <span style={{ flex: 1, font: `400 22px/28px ${F.sans}`, color: C.silver }}>{tool.role}</span>
+                <span style={{ flex: "none", width: 132, textAlign: "right", font: `400 16px/20px ${F.mono}`, color: C.life, opacity: on }}>{tool.proof}</span>
               </div>
             </In>
+            <Lit x={x} y={y} w={CW} h={CH} r={18} at={t0 - 0.05} />
           </React.Fragment>
         );
       })}
 
-      <div style={{ ...box(150, 962, 1660), ...fade(frame, out + 0.6) }}>
-        <div style={{ font: `400 29px/38px ${F.sans}`, color: C.mist }}>Also in the build: AgentMail, ElevenLabs, Cloudflare, Hugging Face and Sarvam.</div>
+      <In at={out + 1.0} x={60} y={1010} w={860}>
+        <div style={{ font: `400 29px/38px ${F.sans}`, color: C.mist }}>Also in the build: ElevenLabs, Cloudflare, Hugging Face and Sarvam.</div>
         <div style={{ font: `400 29px/38px ${F.sans}`, color: C.amber }}>Said plainly: in the recorded runs, Claude Haiku stood in as judge and brain.</div>
-      </div>
+      </In>
     </Stage>
   );
 };
