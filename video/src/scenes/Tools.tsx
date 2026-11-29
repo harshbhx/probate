@@ -10,11 +10,11 @@ import { Beam, box, Card, Face, In, Label, Line, Lit, Node, Pulse, Seal, Stage }
 const TOOLS = [
   { name: "Fly.io Sprites", role: "A computer for every life, and the Courthouse.", proof: "used in the recorded runs" },
   { name: "AgentMail", role: "The family’s real inbox: mail in, replies out.", proof: "used in the recorded runs" },
-  { name: "Jev, by TypeSafe", role: "The judge’s seat: layer two of the court.", proof: "wired in" },
-  { name: "Box", role: "The family archive: wills, verdicts, obituaries.", proof: "wired in" },
-  { name: "Pinecone", role: "Ancestral memory, searched with citations.", proof: "wired in" },
-  { name: "Ollama", role: "The brain of each generation.", proof: "wired in" },
-  { name: "Apify", role: "Reads the pages that emails link to.", proof: "wired in" },
+  { name: "Box", role: "The family archive: wills, verdicts, obituaries.", proof: "used in the recorded runs" },
+  { name: "Cloudflare", role: "Workers AI fallback, and the sender for the owner’s test mail.", proof: "used in the recorded runs" },
+  { name: "Anthropic", role: "Claude Haiku: the brain and the judge.", proof: "used in the recorded runs" },
+  { name: "Jev, Pinecone", role: "Built for the judge’s seat and ancestral memory.", proof: "tested in simulation; not connected" },
+  { name: "Ollama, Apify", role: "Built as an alternative brain (Claude Haiku was the brain) and a page reader.", proof: "tested in simulation; not connected" },
 ];
 const HX = 520, HY = 560, RING = 300, REACH = 700, CW = 780, CH = 104;
 const rad = (i: number) => ((-54 + i * 18) * Math.PI) / 180;
@@ -44,7 +44,7 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
             <Seal size={40} drawn />
             <span style={{ font: `400 32px/1 ${F.serif}`, letterSpacing: "-0.01em" }}>Probate</span>
           </div>
-          <Line text="I built it with every judge’s tool." from={0.3} to={first - 0.4} size={84} />
+          <Line text="Every call through one gateway." from={0.3} to={first - 0.4} size={84} />
         </>
       }
     >
@@ -82,9 +82,9 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
             <Node x={b.x} y={b.y} at={t0 + 0.1} size={14} />
             <In at={within(s, 0, 0.55) + 1.2 + i * 0.07} x={x} y={y} w={CW} h={CH} dim={0.3 + 0.7 * on} from="right">
               <div style={{ height: CH, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 20, padding: "0 24px", border: `2px solid ${on > 0.5 ? C.gilt : C.line2}`, borderRadius: 18, background: C.night2 }}>
-                <span style={{ width: 270, flex: "none", font: `400 38px/1 ${F.serif}`, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{tool.name}</span>
+                <span style={{ width: 270, flex: "none", font: `400 34px/1 ${F.serif}`, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{tool.name}</span>
                 <span style={{ flex: 1, font: `400 22px/28px ${F.sans}`, color: C.silver }}>{tool.role}</span>
-                <span style={{ flex: "none", width: 132, textAlign: "right", font: `400 16px/20px ${F.mono}`, color: C.life, opacity: on }}>{tool.proof}</span>
+                <span style={{ flex: "none", width: 190, textAlign: "right", font: `400 16px/20px ${F.mono}`, color: C.life, opacity: on }}>{tool.proof}</span>
               </div>
             </In>
             <Lit x={x} y={y} w={CW} h={CH} r={18} at={t0 - 0.05} />
@@ -93,7 +93,7 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
       })}
 
       <In at={out + 1.0} x={60} y={1010} w={860}>
-        <div style={{ font: `400 29px/38px ${F.sans}`, color: C.mist }}>Also in the build: ElevenLabs, Cloudflare, Hugging Face and Sarvam.</div>
+        <div style={{ font: `400 29px/38px ${F.sans}`, color: C.mist }}>Also in the build, tested in simulation: ElevenLabs (not connected). Also used: Hugging Face (the dataset) and Sarvam (this narration).</div>
         <div style={{ font: `400 29px/38px ${F.sans}`, color: C.amber }}>Said plainly: in the recorded runs, Claude Haiku stood in as judge and brain.</div>
       </In>
     </Stage>

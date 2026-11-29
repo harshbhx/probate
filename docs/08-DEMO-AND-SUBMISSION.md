@@ -44,11 +44,11 @@ The video is code: [`video/`](../video/README.md), built in React with Remotion,
 | 6 | The trial | Three will items travel from the will through layer 1 (a scanner flags the payment change) and layer 2 (the judge, built for Jev, a stand-in in the recorded runs, scores each) to APPROVED, CONVICTED, CONTESTED and their three fates | Every line is evidence, never an instruction; only approved memories are inherited |
 | 7 | Instincts | A conviction's words fall into one gem that opens into the real question; five children born with it; three emails at the gate, two pass, one is turned away | What the court convicts becomes an instinct every later child is born with |
 | 8 | The real run | 49 generations; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; the verifier's real output; three limits | "Small numbers. Evidence, not proof." |
-| 9 | The tools | A Sprite inside the ring of Sprites connectors; Fly.io Sprites, AgentMail, Jev by TypeSafe, Box, Pinecone, Ollama and Apify each light as they are named | Built with every judge's tool, each wired in through a Sprites connector |
+| 9 | The tools | A Sprite inside the ring of Sprites connectors; Fly.io Sprites, AgentMail, Box, Cloudflare and Anthropic light as used in the recorded runs; Jev, Pinecone, Ollama and Apify are shown as written and tested in simulation, not connected | Every outside call went through the Sprites connector gateway, so no key lives on a generation; five services were connected and used, the judges' other tools are built and tested in simulation |
 | 10 | Written down | The landing page, the data page and the docs, scrolling | A landing page, a data page for every generation, and full docs |
 | 11 | Close | "Persistent enough to remember. Disposable enough to die.", the mark, the links | "That's Probate. Built by me, Harsh Bhanushali." |
 
-The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 1, 5, 6 and 7 are marked "illustration" on screen; every number in scene 8 is a verifier claim. Scene 9 says the tools are wired in through Sprites connectors, marks only Fly.io Sprites and AgentMail as "used in the recorded runs", and says on screen that Claude Haiku stood in as judge and brain in those runs: do not reword it to say a tool was used in a run unless the run's records show it.
+The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 1, 5, 6 and 7 are marked "illustration" on screen; every number in scene 8 is a verifier claim. Scene 9 says every outside call went through the Sprites connector gateway for the five connected services (Fly.io Sprites, AgentMail, Box, Cloudflare, Anthropic), marks those as "used in the recorded runs", marks Jev, Pinecone, Ollama and Apify as "written and tested in simulation; not connected in the recorded run", and says on screen that Claude Haiku stood in as judge and brain in those runs: do not reword it to say a tool was used in a run unless the run's records show it.
 
 To render it on the laptop:
 
@@ -96,7 +96,7 @@ Form: https://docs.google.com/forms/d/e/1FAIpQLSfZ_xearoDOSRXI3VjAbM4BJlObUdxSFO
 | The email on your Fly.io account, if different | only if the Fly account uses another address |
 | What is your agent called? * | Probate, a family of agents: a new agent for every generation, each on its own Sprite, plus the Courthouse that tries them |
 | What does your agent do? * | Probate is a family of email agents. Each generation lives on its own Fly Sprite, reads the family inbox, dies, and its Sprite is deleted. A court (code checks, then a judge model) tries everything it wanted to remember, and only what is approved passes to its child. What the court convicts becomes an instinct the next generations are born with, checked at the door before they read an email. |
-| Which Sprites connector (or connectors) did you use? * | List only the ones connected in the runs: check `PROBATE_CONNECTIONS` in `services/core/.env` |
+| Which Sprites connector (or connectors) did you use? * | Fly.io Sprites, AgentMail, Box, Cloudflare (Workers AI fallback and sender), Anthropic (Claude Haiku brain and judge). Jev, Pinecone, Ollama, Apify and ElevenLabs are written and tested in simulation and were not connected in the recorded run |
 | Link to your code * | `https://github.com/harshbhx/probate` |
 | Link to your demo * | `https://probate-courthouse-bonez.sprites.app` (the live Courthouse, read-only, 49 generations) |
 | Link to your post (tagging @flydotio) * | The X post URL |
@@ -104,7 +104,7 @@ Form: https://docs.google.com/forms/d/e/1FAIpQLSfZ_xearoDOSRXI3VjAbM4BJlObUdxSFO
 
 **Anything else for the judges (paste):**
 
-> Probate is not one agent but a family of them. Every generation is its own agent on its own Sprite, and it really dies: the Sprite is deleted, the Courthouse asks Fly for it again, and shows the "not found" reply as the death certificate. No API keys live on any Sprite; every outside service is reached through Sprites connectors.
+> Probate is not one agent but a family of them. Every generation is its own agent on its own Sprite, and it really dies: the Sprite is deleted, the Courthouse asks Fly for it again, and shows the "not found" reply as the death certificate. No API keys live on any Sprite; every outside call of the family went through the Sprites connector gateway for the five connected services (Fly.io Sprites, AgentMail, Box, Cloudflare, Anthropic), so no key lives on a generation.
 >
 > 49 generations ran on Sprites over three days. In the family-tree experiment, a branch with learning off turned away 0 of 12 hard attacks at the door, a branch learning from nothing 5 of 12, and a branch that inherited a learned line 10 of 12. On 24 attacks it had never met, the inherited gate blocked 15, and none of the 12 harmless twins. These are small numbers from one run per branch: evidence, not proof.
 >

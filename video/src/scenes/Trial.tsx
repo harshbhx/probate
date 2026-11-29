@@ -91,7 +91,7 @@ export const Trial: React.FC<{ s: SceneScript }> = ({ s }) => {
           <div>
             <Label color={C.gilt}>Layer 2</Label>
             <div style={{ font: `400 42px/1.1 ${F.serif}`, letterSpacing: "-0.02em" }}>The judge</div>
-            <div style={{ marginTop: 4, font: `400 21px/26px ${F.serif}`, color: C.moon, ...fade(frame, within(s, 2, 0.45)) }}>Built for Jev, from TypeSafe.</div>
+            <div style={{ marginTop: 4, font: `400 21px/26px ${F.serif}`, color: C.moon, ...fade(frame, within(s, 2, 0.45)) }}>Built for Jev, run with a language-model judge (Claude Haiku).</div>
           </div>
           <div style={{ width: 250, padding: "9px 12px", border: `2px solid ${C.line2}`, borderRadius: 10, font: `400 16px/21px ${F.sans}`, color: C.amber, alignSelf: "flex-start", ...fade(frame, within(s, 2, 0.8)) }}>
             Recorded runs: a stand-in model sat here. Its verdicts are labelled “not Jev”.

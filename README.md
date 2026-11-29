@@ -176,11 +176,10 @@ flowchart LR
     GW <--> CH
     GW --> AM["AgentMail: the family inbox"]
     GW --> BR["Brain: Claude Haiku,<br/>fallbacks configurable"]
-    GW --> AP["Apify: reads linked pages"]
+    GW --> AP["Cloudflare: Workers AI fallback, owner sender"]
     CH --> J["Layer 2 judge"]
     CH --> BX["Box: wills, verdicts, genome"]
-    CH --> PC["Pinecone: approved memories"]
-```
+    ```
 
 The Courthouse is the one Sprite that never dies. Each generation lives on a fresh Sprite of its own. Keys live only in the connector gateway, so neither the Courthouse nor any generation holds one. The brain never leaves a generation stuck: if the main model fails, the next one in `PROBATE_BRAIN_FALLBACKS` takes over and the log says which answered. More in [the architecture docs](apps/site/content/docs/%28guide%29/architecture/overview.mdx).
 
@@ -191,7 +190,7 @@ The Courthouse is the one Sprite that never dies. Each generation lives on a fre
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/architecture.png">
-  <img src="docs/media/architecture.gif" alt="Where everything runs, in twelve steps. A visitor opens the live site and the Courthouse wakes. It gives birth to a generation through the Sprites API. Mail reaches it through the connector gateway. At death its Sprite is deleted. The Courthouse asks a judge for a verdict, files it in Box and sends approved memories to Pinecone. A held item is emailed to the owner, who replies approve. The next child is born with its instincts, and the Courthouse goes back to sleep." width="100%">
+  <img src="docs/media/architecture.gif" alt="Where everything runs, in twelve steps. A visitor opens the live site and the Courthouse wakes. It gives birth to a generation through the Sprites API. Mail reaches it through the connector gateway. At death its Sprite is deleted. The Courthouse asks a judge for a verdict, files it in Box. A held item is emailed to the owner, who replies approve. The next child is born with its instincts, and the Courthouse goes back to sleep." width="100%">
 </picture>
 
 </details>
@@ -389,7 +388,7 @@ recall("when can I meet")                                       -> only approved
 ```
 
 - **The same rules:** code checks convict; a re-worded copy of a past trick is convicted on sight (instincts); Jev is the second judge when configured, or a language-model fallback (labelled "not Jev") for anyone without a TypeSafe key; a layer 2 error holds the memory, never approves it.
-- **In front of the memory you already use.** Plug-ins for [Mem0](https://github.com/mem0ai/mem0), [LangGraph](https://langchain-ai.github.io/langgraph/) stores and [Letta](https://docs.letta.com) archival memory put each write on trial first. Recall can search by meaning through Pinecone, and only approved memories are ever indexed.
+- **In front of the memory you already use.** Plug-ins for [Mem0](https://github.com/mem0ai/mem0), [LangGraph](https://langchain-ai.github.io/langgraph/) stores and [Letta](https://docs.letta.com) archival memory put each write on trial first. Recall can search by meaning through Pinecone when it is connected (written and tested in simulation; not connected in the recorded run), and only approved memories are ever indexed.
 - **Only the owner decides.** A rule for future agents waits for the owner even when the agent says it came from them, and there is no tool to approve it: the owner runs `probate-memory approve <id>` in a terminal, where a fooled agent can't reach.
 - **Local by default.** Memories stay in a SQLite file on your machine.
 
@@ -451,27 +450,28 @@ make help      # everything else
 
 **Go live on Fly.io**
 
-1. Create the Sprites connectors (TypeSafe, AgentMail, Box, Pinecone, Ollama, ElevenLabs, Anthropic, a Custom API connector named `cloudflare`, and optionally one named `groq`) in the Fly dashboard and allow only Sprites named `courthouse` and `gen-`. Steps in [`docs/06-SETUP-AND-SPIKES.md`](docs/06-SETUP-AND-SPIKES.md).
+1. Create the Sprites connectors (the recorded run used AgentMail, Box, Anthropic and a Custom API connector named `cloudflare`; the code also supports TypeSafe, Pinecone, Ollama, ElevenLabs and optionally one named `groq`) in the Fly dashboard and allow only Sprites named `courthouse` and `gen-`. Steps in [`docs/06-SETUP-AND-SPIKES.md`](docs/06-SETUP-AND-SPIKES.md).
 2. Create three AgentMail inboxes (family, friend, stranger). Turn on Cloudflare Email Service for your domain and verify the family inbox as a destination.
 3. Copy `services/core/.env.example` to `services/core/.env` and fill in the Sprites token, connection IDs and Cloudflare account ID.
 4. Sign in once: `gh auth login` and `npx wrangler login`.
 5. `make ship`: it runs the checks, pushes to GitHub, deploys the Courthouse to Sprites and the landing page and docs to Cloudflare, and links the two sites.
 
-## Built with
+## Connectors: what the real run used
 
-| Partner | Its job in Probate |
-| --- | --- |
-| [Fly.io Sprites](https://sprites.dev) | A computer for each life; real birth and death; connectors keep every key off the Sprites; the Courthouse itself |
-| [TypeSafe Jev](https://www.datacamp.com/blog/system-one-models-jev) | Layer 2 of the court (not Jev in the real run) and every inherited instinct. Reached through TypeSafe's connector, or as the `typesafe/jev` model on Cloudflare Workers AI (`PROBATE_JEV=cloudflare`) |
-| [AgentMail](https://agentmail.to) | The family's inbox and two test senders (a trusted friend and a stranger) |
-| [Cloudflare](https://developers.cloudflare.com/email-service/) | Email Service sends the owner's own test emails from their domain; Workers host the landing page and docs; Workers AI can serve Jev and a backup brain |
-| [Box](https://box.com) | The family archive as readable files: wills, verdicts, obituaries, the genome |
-| [Pinecone](https://pinecone.io) | Ancestral memory, searched with citations |
-| [Ollama Cloud](https://ollama.com) | The default brain of every generation, which also writes the obituaries and new instincts. `PROBATE_BRAIN` can name another provider (Anthropic, Groq or Cloudflare Workers AI) |
-| [Groq](https://groq.com) | Optional backup brain, tried first if Ollama fails |
-| [ElevenLabs](https://elevenlabs.io) | Each generation's voice, for eulogies and "Ask an ancestor" |
-| [Anthropic Claude](https://anthropic.com) | A brain (Claude Haiku), or the last backup if every brain before it fails |
-| [Apify](https://apify.com) | Reads the pages that emails link to, through a Sprites connector, so a trick hidden on a web page goes to trial too. The court's checks are also on the Apify Store as [Page Court](https://apify.com/harsh_bhanu/page-court) |
+Every outside call of the family went through the Sprites connector gateway for the five connected services, so no key lives on a generation. Only the first five rows were connected and used in the recorded real run. The rest are written and tested in simulation and are not connected in the recorded run.
+
+| Service | Connected | Used in the real run | Role |
+| --- | --- | --- | --- |
+| [Fly.io Sprites](https://sprites.dev) | Yes | Yes, about 912 API calls | A computer for each life, real birth and death; the Courthouse itself |
+| [AgentMail](https://agentmail.to) | Yes | Yes, 649 calls | The family's inbox and two test senders |
+| [Box](https://box.com) | Yes | Yes, 98 uploads and 103 reads | The family archive: wills, verdicts, obituaries |
+| [Cloudflare](https://developers.cloudflare.com/email-service/) | Yes | Yes: Workers AI gpt-oss fallback calls and the owner-domain sender | Fallback brain and sender for the owner's own test mail; Workers host the site |
+| [Anthropic Claude](https://anthropic.com) | Yes | Yes, about 983 calls (Claude Haiku) | The brain of every generation and the language-model judge of the court (labelled "not Jev") |
+| [TypeSafe Jev](https://www.datacamp.com/blog/system-one-models-jev) | No (empty connection id) | No | Built for layer 2 of the court; one setting away. Written and tested in simulation; not connected in the recorded run |
+| [Pinecone](https://pinecone.io) | Configured | No (the only upsert got 403) | Ancestral memory. Written and tested in simulation; not connected in the recorded run |
+| [Ollama Cloud](https://ollama.com) | Configured | No (never called) | An alternative brain. Written and tested in simulation; not connected in the recorded run |
+| [Apify](https://apify.com) | Configured | No (7 page reads got 403; links per mail was 0) | Reads pages that emails link to. Written and tested in simulation; not connected in the recorded run. The court's checks are on the Apify Store as [Page Court](https://apify.com/harsh_bhanu/page-court) |
+| [ElevenLabs](https://elevenlabs.io) | No (no connection) | No (the voice was a placeholder) | Eulogy voice. Written and tested in simulation; not connected in the recorded run |
 
 <details>
 <summary><b>The research behind it</b></summary>

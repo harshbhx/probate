@@ -12,16 +12,34 @@ https://api.sprites.dev/v1/gateway/<provider>/<connection_id>/<path>
 
 No key lives on any Sprite. SDKs that insist on one get the placeholder `sprites`. The connection IDs are set in `PROBATE_CONNECTIONS`.
 
-| Service | Job | Adapter |
+## What the real run used
+
+Every outside call of the family went through the Sprites connector gateway for the five connected services, so no key lives on a generation. Only the first five rows were connected and used in the recorded real run. The rest are written and tested in simulation and are not connected in the recorded run.
+
+| Service | Connected | Used in the real run | Role |
+| --- | --- | --- | --- |
+| **Fly.io Sprites** | Yes | Yes, about 912 API calls | A computer for each life, and the Courthouse |
+| **AgentMail** | Yes | Yes, 649 calls | The family inbox and the test senders |
+| **Box** | Yes | Yes, 98 uploads and 103 reads | The family archive |
+| **Cloudflare** | Yes | Yes: Workers AI gpt-oss fallback calls and the owner-domain sender | Fallback brain; sender for the owner's own test mail |
+| **Anthropic** | Yes | Yes, about 983 calls (Claude Haiku) | The brain of every generation and the language-model judge (labelled "not Jev") |
+| **TypeSafe Jev** | No (empty connection id) | No | Built for layer 2; written and tested in simulation; not connected in the recorded run |
+| **Pinecone** | Configured | No (the only upsert got 403) | Ancestral memory; written and tested in simulation; not connected in the recorded run |
+| **Ollama Cloud** | Configured | No (never called) | An alternative brain; written and tested in simulation; not connected in the recorded run |
+| **ElevenLabs** | No | No (the voice was a placeholder) | Eulogy voice; written and tested in simulation; not connected in the recorded run |
+| **Apify** | Configured | No (7 page reads got 403; links per mail was 0) | Reads linked pages; written and tested in simulation; not connected in the recorded run |
+
+## Adapters
+
+| Service | Job in the code | Adapter |
 | --- | --- | --- |
 | **TypeSafe Jev** | The court's second layer, and every instinct at the door | `adapters/jev.py` |
 | **AgentMail** | The family inbox and the three test senders; labels mark handled mail | `adapters/mail.py` |
 | **Box** | The archive: wills, verdicts, quarantine, genome, obituaries, voices | `adapters/archive.py` |
 | **Pinecone** | Approved memories with citations, for recall and "Ask an ancestor" | `adapters/vectors.py` |
-| **Ollama Cloud** | The brain of every generation | `adapters/llm.py` |
+| **Ollama Cloud**, **Anthropic**, **Groq** | Brains, tried in the order of `PROBATE_BRAIN` and `PROBATE_BRAIN_FALLBACKS`; the real run used Claude Haiku first | `adapters/llm.py` |
 | **ElevenLabs** | A voice for each generation, and its eulogy | `adapters/voice.py` |
 | **Apify** | Reads the first link in an email with RAG Web Browser, so the page goes through the gate and the court too | `adapters/pages.py` |
-| **Anthropic**, **Groq** | Backup brains, tried in order only when Ollama fails | `adapters/llm.py` |
 | **Cloudflare** | Email Service for the owner's own test emails; Workers AI as an optional brain or route to Jev | `adapters/mail.py`, `adapters/llm.py`, `adapters/jev.py` |
 
 Cloudflare and Groq have no built-in connector, so they use Custom API connectors, written `custom_api/<id>` in `PROBATE_CONNECTIONS`.

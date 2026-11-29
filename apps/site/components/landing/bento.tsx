@@ -43,7 +43,7 @@ const REASONS: { title: string; body: string; proof: React.ReactNode }[] = [
   },
   {
     title: 'No keys on any Sprite',
-    body: 'Jev, Box, Pinecone, AgentMail, ElevenLabs and the brain are reached through Sprites connectors.',
+    body: 'In the recorded run, AgentMail, Box, Cloudflare and Anthropic (the brain and the judge) were all reached through Sprites connectors, so no key lives on a generation.',
     proof: <Code>{'api.sprites.dev/v1/gateway/\n  typesafe/<connection>/v1/systemone'}</Code>,
   },
   {

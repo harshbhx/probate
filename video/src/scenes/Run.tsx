@@ -54,7 +54,7 @@ export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
       {/* room one: the count */}
       <div style={{ ...box(160, 330), font: `400 400px/1 ${F.serif}`, letterSpacing: "-0.04em", ...fade(frame, count - 0.75, 0.3) }}><Roll to={49} at={count - 0.6} dur={1.8} /></div>
       <div style={{ ...box(700, 400, 1000), font: `400 68px/1.12 ${F.serif}`, letterSpacing: "-0.02em" }}>
-        <Words text="generations lived and died on Fly.io Sprites." at={count + 0.2} mask />
+        <Words text="generations, 48 lived: generation 42 was never born (Fly’s free plan allows 3 Sprites)." at={count + 0.2} mask />
       </div>
       <div style={{ ...box(700, 590), ...fade(frame, count + 1.4) }}><Label>26 to 28 November 2026. Each Sprite really deleted.</Label></div>
       {Array.from({ length: 49 }, (_, i) => {

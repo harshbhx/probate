@@ -53,7 +53,7 @@ export const Title: React.FC<{ s: SceneScript }> = ({ s }) => {
       </In>
       <Pulse x={1575} y={693} r={78} at={born + 0.1} color={C.life} grow={0.9} />
       <div style={{ ...box(1465, 782, 220), textAlign: "center", ...fade(frame, born + 0.3) }}><Label color={C.life}>tonight’s child</Label></div>
-      <div style={{ ...box(636, 782, 700), ...fade(frame, b + 2.6) }}><Label>each one lived a single day, then was deleted</Label></div>
+      <div style={{ ...box(636, 782, 700), ...fade(frame, b + 2.6) }}><Label>in our runs each lived minutes, then was deleted</Label></div>
     </Stage>
   );
 };

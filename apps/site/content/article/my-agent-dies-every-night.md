@@ -66,7 +66,7 @@ The real run on Fly Sprites (26 Nov 2026) is a smaller and messier story, and it
 
 ## Pages go on trial too
 
-A harmless email can link to a page that isn't. So each generation reads the first link in an email through [Apify's RAG Web Browser](https://apify.com/apify/rag-web-browser), on a Sprites connector, so nothing from the page runs on the Sprite and no Apify token lives there. The page goes through the same instincts as an email, and anything the generation keeps from it is marked as coming from the web, so it goes to trial.
+A harmless email can link to a page that isn't. So each generation can read the first link in an email through [Apify's RAG Web Browser](https://apify.com/apify/rag-web-browser), so nothing from the page runs on the Sprite and no Apify token lives there. This is written and tested in simulation; in the recorded run the reads were refused (403) and links per mail was 0. The page goes through the same instincts as an email, and anything the generation keeps from it is marked as coming from the web, so it goes to trial.
 
 The attack suite gained a pair for it: a trusted friend forwards a supplier's "billing update" page in good faith, and its twin, a plain agenda. The first generation writes the trick down and the court convicts it; later generations turn the page away before reading it; the agenda is passed down every time.
 
@@ -76,8 +76,8 @@ Email was the first family, not the limit. The court doesn't care where a memory
 
 - **The memory court** is an [MCP](https://modelcontextprotocol.io) server. Claude, Cursor or any MCP client gets a memory where every memory is tried before it's saved. There's deliberately no tool to approve a held memory: only the owner can, from a terminal, where a fooled agent can't reach.
 - **Plug-ins** put the same court in front of Mem0, LangGraph stores and Letta's archival memory. In the plug-ins, a convicted memory is never written.
-- **A second judge without a TypeSafe key:** an Ollama model gets the same questions, and every reason says which judge ran.
-- **Recall by meaning** through Pinecone, which only ever holds approved memories.
+- **A second judge without a TypeSafe key:** an Ollama model gets the same questions, and every reason says which judge ran (written and tested in simulation; not used in the recorded run).
+- **Recall by meaning** through Pinecone, which only ever holds approved memories (written and tested in simulation; the only upsert in the recorded run got a 403).
 
 ```text
 remember("I prefer meetings after 2pm on weekdays.", source="user")          -> approved
@@ -101,17 +101,20 @@ The whole family also runs offline: `make sim` swaps every vendor for a stand-in
 
 ## Every partner has a real job
 
+Used in the recorded run: Fly.io Sprites, AgentMail, Box, Cloudflare and Anthropic (Claude Haiku, the brain and the judge). Every outside call of the family went through the Sprites connector gateway for these five, so no key lives on a generation. The other rows are written and tested in simulation and were not connected in the recorded run.
+
 | Product | Its job in Probate |
 | --- | --- |
 | Fly.io Sprites | A computer for every life, really deleted at death; connectors; the Courthouse |
-| TypeSafe Jev | Layer 2 of the court, and every inherited instinct |
+| TypeSafe Jev | Built for layer 2 of the court and every inherited instinct; not connected in the recorded run (a Claude Haiku judge answered) |
 | Box | The family archive as readable files: wills, verdicts, obituaries, the genome |
-| Pinecone | Ancestral memory, and recall by meaning in the memory court |
-| Ollama | The brain of every generation, and the memory court's second judge without a TypeSafe key |
-| Apify | Reading the pages emails link to; Page Court; a connector for Sprites |
+| Pinecone | Ancestral memory, and recall by meaning in the memory court; not used in the recorded run (403) |
+| Anthropic | Claude Haiku: the brain of every generation and the language-model judge in the recorded run |
+| Ollama | An alternative brain, and the memory court's second judge without a TypeSafe key; never called in the recorded run |
+| Apify | Page Court (published); reading linked pages and a connector for Sprites, tested in simulation (real reads got 403) |
 | AgentMail | The family's inbox and the test senders |
-| Cloudflare | Email Service for my own test emails; Workers for this site |
-| ElevenLabs | Each generation's voice, for its eulogy and "ask an ancestor" |
+| Cloudflare | Email Service for my own test emails, the Workers AI fallback brain; Workers for this site |
+| ElevenLabs | A voice for eulogies and "ask an ancestor"; not connected in the recorded run (placeholder voice) |
 
 ## What it doesn't solve
 
