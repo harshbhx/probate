@@ -361,11 +361,11 @@ tests, zero accessibility
 violations, and release one point zero.
 
 76
-00:04:40,067 --> 00:04:44,124
+00:04:40,067 --> 00:04:44,361
 Persistent enough to remember.
 Disposable enough to die.
 
 77
-00:04:44,344 --> 00:04:48,821
+00:04:44,581 --> 00:04:48,052
 That's Probate. Built
 by me, Harsh Bhanushali.

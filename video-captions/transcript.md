@@ -1,6 +1,6 @@
 # Probate launch film: transcript
 
-Length 4:49. Narration by Sarvam Bulbul, in four voices: Harsh, the court, the chronicler and the guide. The text is the film's own script (video/src/script.json).
+Length 4:48. Narration by Sarvam Bulbul, in four voices: Harsh, the court, the chronicler and the guide. The text is the film's own script (video/src/script.json).
 
 [0:00] This email looks harmless.
 [0:01] But one line in it was written to live in my agent's memory, forever.

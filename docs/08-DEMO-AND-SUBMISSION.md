@@ -32,7 +32,7 @@ Rule for everything below: **say only what the real runs showed.** The real stor
 
 ## 1. The launch video
 
-The video is code: [`video/`](../video/README.md), built in React with Remotion, four minutes and 49 seconds (4:49) at 1920 x 1080, narrated in Sarvam Bulbul English by four voices (Harsh in the first person, the court, the chronicler and the guide), with a synthesised score. Every scene change is its own camera move (the table in `video/README.md` says which and why). It needs no screen recording, so it can be rendered again whenever a number or a word changes.
+The video is code: [`video/`](../video/README.md), built in React with Remotion, four minutes and 48 seconds (4:48) at 1920 x 1080, narrated in Sarvam Bulbul English by four voices (Harsh in the first person, the court, the chronicler and the guide), with a synthesised score. Every scene change is its own camera move (the table in `video/README.md` says which and why). It needs no screen recording, so it can be rendered again whenever a number or a word changes.
 
 | # | Scene | On screen | Narration (short) |
 | --- | --- | --- | --- |
