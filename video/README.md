@@ -27,9 +27,9 @@ npm run score                                   # the score, the effects and the
 npm run render
 ```
 
-The script asks Sarvam for one narration line at a time and records how long each really is (`src/voice.json`). The camera, captions and pictures are cued to those lengths, and each scene lasts as long as its narration (never less than its pictures need). `--only run,close` redoes some scenes. `SARVAM_MODEL`, `SARVAM_SPEAKER` and `SARVAM_PACE` override `src/script.json` (now `bulbul:v4-flash`, `shubh_en_narration`, pace 1.18).
+The script asks Sarvam for one narration line at a time and records how long each really is (`src/voice.json`). The camera, captions and pictures are cued to those lengths, and each scene lasts as long as its narration (never less than its pictures need). `--only run,close` redoes some scenes. `SARVAM_MODEL`, `SARVAM_SPEAKER` and `SARVAM_PACE` override `src/script.json` (now `bulbul:v4-flash`, `shubh_en_narration`, pace 1.24).
 
-Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A Mem Guard", "Olaama" for Ollama, which the voice otherwise reads as "Olia"); the captions show them as written (`SAY` in `src/ui.tsx`). A scene can set its own `"pace"`; the list of tools is read a little faster (1.24) so the film stays under three minutes.
+Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A Mem Guard", "Olaama" for Ollama, which the voice otherwise reads as "Olia"); the captions show them as written (`SAY` in `src/ui.tsx`). A scene can set its own `"pace"` if one ever needs it.
 
 ## The sound
 
@@ -39,10 +39,10 @@ Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A
 
 | # | Scene | What it shows | File |
 | --- | --- | --- | --- |
-| 1 | Hook | A line is drawn and the frame opens on an inbox; one row becomes the email; the camera finds the line written for the agent and follows it into memory | `scenes/Hook.tsx` |
+| 1 | Hook | A line is drawn and the frame opens on an inbox; a new mail drops in and becomes the email; one line decodes, is named, lifts out and lands in memory, where a day counter runs to 365 | `scenes/Hook.tsx` |
 | 2 | Title | The mark draws on and settles, the name rises letter by letter; eleven sealed faces, the court, tonight's child | `scenes/Title.tsx` |
-| 3 | Why | Private data, mail from strangers, power to act; then what memory adds | `scenes/Why.tsx` |
-| 4 | The research | AgentPoison, MINJA, OWASP ASI06, A-MemGuard on one shelf, a viewfinder moving card to card, each finding played as a small diagram | `scenes/Research.tsx` |
+| 3 | Why | My agent, and the three things I gave it: private data, mail from strangers, power to act; then what memory adds | `scenes/Why.tsx` |
+| 4 | The research | Four sources, each shown as what it found: 1,000 records with one poisoned and the success rate rolling to 80%+; questions that write themselves into memory; a top ten with ASI06 lit; a second memory that blocks the first, which then becomes a family | `scenes/Research.tsx` |
 | 5 | One life | A Sprite is born, works, writes a will and is deleted: it comes apart into its own pixels, and Fly's 404 resolves out of noise as the death certificate | `scenes/Life.tsx` |
 | 6 | The trial | Three will items leave the will, pass under layer one's scanner (one is flagged), are scored by layer two, and meet three fates: inherited, quarantined behind bars, held | `scenes/Trial.tsx` |
 | 7 | Instincts | A conviction becomes one question, every later child is born with it, it stops mail at the door | `scenes/Instinct.tsx` |
@@ -55,13 +55,16 @@ Words are spelled for the ear in `src/script.json` ("Fly dot I O", "Oh-wasp", "A
 
 One motion language, kept everywhere (`src/lib.ts`): things that enter decelerate into rest, things that leave accelerate away, and moves that stay on screen are symmetric. A small overshoot is allowed only on marks that land (stamps, joints, dots), never on text.
 
-| Scene change | Move | Why |
+| Scene change | Move | Where it comes from |
 | --- | --- | --- |
-| Hook to title | A gilt ring opens from the centre | The seal: used once, for the name |
-| Title to why, run to tools | The camera drops | A new chapter |
-| Why to research, instinct to run | Push in | Deeper into the same subject |
-| Research to life, trial to instinct, tools to docs | The camera swings right | The next thing in a sequence |
-| Life to trial | The court's gilt bar crosses the frame | Used once, into the trial |
+| Hook to title | A gilt ring with tick marks opens from the centre | The seal |
+| Title to why | The frame turns like a page | The family register |
+| Why to research | The frame opens in upright slats | Books on a shelf |
+| Research to life, tools to docs | The camera swings right | The next thing in a sequence |
+| Life to trial | The frame comes apart in blocks | The Sprite that was just deleted |
+| Trial to instinct | The next scene lands like a stamp, and the world takes the knock | The verdict stamps |
+| Instinct to run | Two doors close on a gilt edge, then open | The gate |
+| Run to tools | The camera drops | A new chapter |
 | Docs to close | Pull back | Stepping away to the whole |
 
 Inside a scene: headlines rise from behind their own baseline, cards draw their outline before they fill, joints and rings mark where things connect or land, and anything that lands hard (a stamp, the 404) gives the world a small knock. Nothing loops.
@@ -69,6 +72,8 @@ Inside a scene: headlines rise from behind their own baseline, cards draw their 
 Shared pieces are in `src/ui.tsx`: the stage and its camera, the headline that stays on screen while the camera moves, masked word and letter reveals, cards that draw on, the rolling number, beams with a travelling packet, joints, rings, the one pass of light round a card's edge, the dissolve, text that resolves out of noise, the viewfinder, the browser window, the seal that draws itself, faces, captions, the terminal, verdict stamps and the marker. Timing and the camera's keyframes are in `src/lib.ts`; the scene changes are in `src/Launch.tsx`. The page pictures in scene 10 are screenshots of the built site (`public/shots/`); retake them when the site changes.
 
 ## Rules this video keeps
+
+- **It is the builder talking.** The narration is in the first person ("Why did I build this? I gave an agent my inbox."). Keep it that way when a line changes.
 
 - **Only what the data shows.** Every number in scene 8 is from dataset release `beta-3` and is recomputed by `scripts/verify_real_run.py`. Scenes 1, 5, 6 and 7 are marked "illustration" on screen (the instinct question in scene 7 is the real published wording). The judge is named as built for Jev and, in the recorded runs, a stand-in model labelled "not Jev". Scene 9 says the tools are wired in through Sprites connectors, marks only Fly.io Sprites and AgentMail as "used in the recorded runs", and says on screen that Claude Haiku stood in as judge and brain in those runs. The scores in scene 6 (0.92, 0.08, 0.50) are part of the illustration. No generation is called "fooled".
 - **The research is cited as published.** Scene 4 names each source and its authors; change a card only with the paper open.

@@ -29,7 +29,7 @@ export const Run: React.FC<{ s: SceneScript }> = ({ s }) => {
   const t = frame / 30;
   const fork = cue(s, 1), unseen = cue(s, 4), end = cue(s, 5);
   const count = within(s, 0, 0.3);
-  const title = t < fork - 0.3 ? "We ran it for real." : t < unseen - 0.3 ? "Then we forked the family." : t < end - 0.3 ? "Attacks it had never seen." : "Evidence, not proof.";
+  const title = t < fork - 0.3 ? "I ran it for real." : t < unseen - 0.3 ? "Then I forked the family." : t < end - 0.3 ? "Attacks it had never seen." : "Evidence, not proof.";
   const titleAt = t < fork - 0.3 ? 0.3 : t < unseen - 0.3 ? fork : t < end - 0.3 ? unseen : end + 0.9;
   const rowOn = (i: number) => {
     const from = i === 0 ? fork : cue(s, BRANCH[i].line), to = i < 2 ? cue(s, BRANCH[i + 1].line) : unseen;

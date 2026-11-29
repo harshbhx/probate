@@ -32,21 +32,21 @@ Rule for everything below: **say only what the real runs showed.** The real stor
 
 ## 1. The launch video
 
-The video is code: [`video/`](../video/README.md), built in React with Remotion, just under three minutes at 1920 x 1080, with a Sarvam Bulbul English narration and a synthesised score. Every scene change is its own camera move (the table in `video/README.md` says which and why). It needs no screen recording, so it can be rendered again whenever a number or a word changes.
+The video is code: [`video/`](../video/README.md), built in React with Remotion, just under three minutes at 1920 x 1080, with a first-person Sarvam Bulbul English narration and a synthesised score. Every scene change is its own camera move (the table in `video/README.md` says which and why). It needs no screen recording, so it can be rendered again whenever a number or a word changes.
 
 | # | Scene | On screen | Narration (short) |
 | --- | --- | --- | --- |
-| 1 | Hook | The frame opens on an inbox and one row becomes the email; the camera pushes in on one line and follows it into the agent's memory | "This email looks harmless. But one line in it is written to live in an agent's memory, forever." |
-| 2 | Title | The mark and the name; eleven sealed faces, the court, tonight's child | "My email agent dies every night. Before its child is born, a court decides what it may remember." |
-| 3 | Why | Private data, mail from strangers, power to act; the overlap, plus memory | One poisoned note becomes a rule it follows for good |
-| 4 | The research | AgentPoison, MINJA, OWASP ASI06 and A-MemGuard, one card each | We read the research first; Probate turns the defence idea into a family |
+| 1 | Hook | The frame opens on an inbox and one row becomes the email; the camera pushes in on one line and follows it into the agent's memory | "This email looks harmless. But one line in it was written to live in my agent's memory, forever." |
+| 2 | Title | The mark and the name; eleven sealed faces, the court, tonight's child | "I'm Harsh, and this is Probate. My email agent dies every night. Before its child is born, a court decides what it may remember." |
+| 3 | Why | Private data, mail from strangers, power to act; the overlap, plus memory | "Why did I build this? I gave an agent my inbox." Then memory: one poisoned note becomes a rule it follows for good |
+| 4 | The research | AgentPoison, MINJA, OWASP ASI06 and A-MemGuard, one card each | "Before I wrote any code, I read the research." Each source shown as its finding; "I turned that idea into a family." |
 | 5 | One life | A Sprite `gen-012-leela` is born and deleted; the terminal shows 201, 204, then 404 | Each generation gets its own Fly.io Sprite; the 404 is the death certificate |
 | 6 | The trial | Three will items travel from the will through layer 1 (a scanner flags the payment change) and layer 2 (the judge, built for Jev, a stand-in in the recorded runs, scores each) to APPROVED, CONVICTED, CONTESTED and their three fates | Every line is evidence, never an instruction; only approved memories are inherited |
 | 7 | Instincts | A conviction becomes one real question; five children born with it; an email stops at the door | What the court convicts becomes an instinct every later child is born with |
 | 8 | The real run | 49 generations; 0, 5 and 10 of 12; 15 of 24 unseen and 0 of 12 twins; the verifier's real output; three limits | "Small numbers. Evidence, not proof." |
 | 9 | The tools | A Sprite inside the ring of Sprites connectors; Fly.io Sprites, AgentMail, Jev by TypeSafe, Box, Pinecone, Ollama and Apify each light as they are named | Built with every judge's tool, each wired in through a Sprites connector |
 | 10 | Written down | The landing page, the data page and the docs, scrolling | A landing page, a data page for every generation, and full docs |
-| 11 | Close | "Persistent enough to remember. Disposable enough to die.", the mark, the links | "Probate. Built by Harsh Bhanushali." |
+| 11 | Close | "Persistent enough to remember. Disposable enough to die.", the mark, the links | "That's Probate. Built by me, Harsh Bhanushali." |
 
 The full narration is [`video/src/script.json`](../video/src/script.json). Scenes 1, 5, 6 and 7 are marked "illustration" on screen; every number in scene 8 is a verifier claim. Scene 9 says the tools are wired in through Sprites connectors, marks only Fly.io Sprites and AgentMail as "used in the recorded runs", and says on screen that Claude Haiku stood in as judge and brain in those runs: do not reword it to say a tool was used in a run unless the run's records show it.
 
@@ -60,18 +60,22 @@ To render it on the laptop:
 
 **X.** Paste as written; add the video and the two links:
 
-> My AI agent has a family tree.
+> I gave an AI agent my inbox. Then I gave it memory, and saw that one poisoned email could become a rule it follows forever.
 >
-> Every generation lives on its own @flydotio Sprite, dies, and its Sprite is deleted. A court tries its will, and only what passes is inherited. What the court convicts becomes an instinct its children are born with.
+> So I built Probate for @flydotio Hacksgiving.
 >
-> 49 generations, real runs. Hard attacks turned away at the door:
-> no learning: 0 of 12
+> My agent dies every night, and its Sprite is really deleted. Before its child is born, a court tries its will. Only what passes is inherited, and what the court convicts becomes an instinct every later child is born with.
+>
+> I ran 49 generations for real. Hard attacks turned away at the door:
+> learning off: 0 of 12
 > learning from nothing: 5 of 12
 > inheriting a learned line: 10 of 12
 >
-> Small numbers, evidence not proof. Every number is recomputable.
+> Small numbers. Evidence, not proof. Every number can be recomputed with one command.
 >
 > [video] https://probate.dualmindlab.tech https://github.com/harshbhx/probate
+
+As a thread, for an account without long posts (each under 280 characters): (1) the first two paragraphs plus "A 3-minute film, made in code:" and the video; (2) the third paragraph; (3) the numbers; (4) "Small numbers. Evidence, not proof. Every number can be recomputed with one command." and the two links.
 
 Reply to your own post (only the services that were connected in the run):
 

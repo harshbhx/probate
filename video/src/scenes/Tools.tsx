@@ -44,7 +44,7 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
             <Seal size={40} drawn />
             <span style={{ font: `400 32px/1 ${F.serif}`, letterSpacing: "-0.01em" }}>Probate</span>
           </div>
-          <Line text="Built with every judge’s tool." from={0.3} to={first - 0.4} size={84} />
+          <Line text="I built it with every judge’s tool." from={0.3} to={first - 0.4} size={84} />
         </>
       }
     >
