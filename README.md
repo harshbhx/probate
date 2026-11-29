@@ -9,6 +9,7 @@
   <a href="https://fly.io/hacksgiving/"><img alt="Fly.io Hacksgiving 2026" src="https://img.shields.io/badge/Fly.io-Hacksgiving_2026-d9b46a?style=flat-square&labelColor=0e1014&logo=flydotio&logoColor=white"></a>
   <a href="https://probate.dualmindlab.tech/docs/for-judges"><img alt="For judges" src="https://img.shields.io/badge/for_judges-start_here-d9b46a?style=flat-square&labelColor=0e1014&logo=bookstack&logoColor=white"></a>
   <a href="https://probate.dualmindlab.tech"><img alt="Live site" src="https://img.shields.io/badge/live_site-probate.dualmindlab.tech-d9b46a?style=flat-square&labelColor=0e1014&logo=cloudflare&logoColor=white"></a>
+  <a href="https://youtu.be/Fv2qa6PdnJU"><img alt="Watch the launch film on YouTube" src="https://img.shields.io/badge/watch-the_film-ff4b4b?style=flat-square&labelColor=0e1014&logo=youtube&logoColor=white"></a>
   <a href="https://github.com/harshbhx/probate/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/harshbhx/probate/ci.yml?branch=main&label=ci&style=flat-square&labelColor=0e1014"></a>
   <a href="https://github.com/harshbhx/probate/actions"><img alt="More than 800 automated tests" src="https://img.shields.io/badge/tests-800%2B-5be3a9?style=flat-square&labelColor=0e1014&logo=pytest&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-959ca8?style=flat-square&labelColor=0e1014"></a>
