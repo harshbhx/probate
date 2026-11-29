@@ -31,7 +31,7 @@ flowchart LR
   end
 
   GW{{"Sprites connector gateway<br/>vendor keys stay here"}}
-  Vendors["Jev, AgentMail, Box, Pinecone,<br/>ElevenLabs, Ollama Cloud, LLM APIs"]
+  Vendors["Jev, AgentMail, Box, Pinecone,<br/>Apify, Ollama Cloud, LLM APIs"]
 
   Visitor --> Web
   Visitor --> Landing

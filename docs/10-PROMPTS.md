@@ -125,7 +125,7 @@ Reply with the sentence only.
 
 ## P7. Eulogy script
 
-No model call. The eulogy is the first 60 words of the obituary, cut at a sentence boundary, spoken by ElevenLabs in that generation's voice.
+No model call. The eulogy is the first 60 words of the obituary, cut at a sentence boundary, shown as text.
 
 ## P8. Ask an ancestor (`ancestor.md`)
 

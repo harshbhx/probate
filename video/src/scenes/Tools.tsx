@@ -96,7 +96,7 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
       })}
 
       <In at={out + 1.0} x={60} y={1010} w={860}>
-        <div style={{ font: `400 29px/38px ${F.sans}`, color: C.mist }}>Also in the build, tested in simulation: ElevenLabs (not connected). Also used: Hugging Face (the dataset) and Sarvam (this narration).</div>
+        <div style={{ font: `400 29px/38px ${F.sans}`, color: C.mist }}>Also used: Apify (Page Court on the Apify Store), Hugging Face (the dataset) and Sarvam (this narration).</div>
         <div style={{ font: `400 29px/38px ${F.sans}`, color: C.amber }}>Said plainly: in the recorded runs, Claude Haiku stood in as judge and brain.</div>
       </In>
     </Stage>

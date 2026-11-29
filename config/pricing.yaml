@@ -20,4 +20,4 @@ sprites:
 per_call_usd:
   brain: 0.0          # one model call (Ollama Cloud plan, or Anthropic fallback)
   jev: 0.0            # one Jev request (any number of questions)
-  voice_per_1k_chars: 0.0  # ElevenLabs text-to-speech
+  voice_per_1k_chars: 0.0  # no voice service is connected

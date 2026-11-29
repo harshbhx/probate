@@ -10,7 +10,7 @@ from probate.adapters.llm import FakeLLM, RealLLM
 from probate.adapters.mail import CloudflareSender, FakeMailbox, RealMailbox, RoutedMailbox
 from probate.adapters.pages import ApifyPages, FakePages
 from probate.adapters.vectors import FakeVectors, PineconeVectors
-from probate.adapters.voice import ElevenLabsVoice, FakeVoice
+from probate.adapters.voice import FakeVoice
 from probate.common.config import Settings, settings
 
 
@@ -70,11 +70,7 @@ def world(cfg: Settings | None = None, *, fresh: bool = False) -> World:
             ),
             archive=BoxArchive(cfg.gateway("box")),
             vectors=PineconeVectors(cfg.gateway("pinecone")),
-            voice=(
-                ElevenLabsVoice(cfg.gateway("elevenlabs"))
-                if cfg.connections.get("elevenlabs")
-                else FakeVoice()  # no ElevenLabs connector: eulogies are text only
-            ),
+            voice=FakeVoice(),  # eulogies and ancestor answers are text only
             fake=False,
             pages=(
                 ApifyPages(cfg.gateway("apify"), cfg.apify_actor, limit=cfg.links_per_mail)

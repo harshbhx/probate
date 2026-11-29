@@ -5,7 +5,7 @@ For Hacksgiving judges. One idea, told in order: an agent that forgets nothing c
 - **Length:** 90 seconds, 1920×1080, 30 fps. Captions burned in (judges often watch muted).
 - **Look:** the Night Court palette (`packages/tokens`): canvas `#08090c`, text `#edeff3`, gilt `#d9b46a` for the one accent, green `#5be3a9` only for approved or alive, red `#ff6b6b` only for convicted, amber `#f2a93b` only for held. Newsreader for words on screen, Geist Mono for code.
 - **Motion rule:** the same as the site (`docs/04-DESIGN.md`): every movement explains something that just happened, then stops. No looping backgrounds.
-- **Voice:** the owner's own voice, calm and slow. If recorded with ElevenLabs instead, say so in the description.
+- **Voice:** the owner's own voice, calm and slow. If a synthetic voice is used instead, say so in the description.
 - **Honesty:** the learning curve is from the simulated run and the frame says "simulated". Live numbers replace it only if the real run has them.
 - **The animated version:** the Motion artifact "Probate video: motion board" holds these eight scenes as an editable film; it exports MP4. Screen recordings from the real site and terminal replace the drawn stand-ins where marked **[capture]**.
 
