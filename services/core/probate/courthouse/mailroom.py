@@ -251,13 +251,14 @@ class Mailroom:
             except Exception:  # noqa: BLE001 - the mail gateway can fail in many ways
                 mid, ok = "", False
             self.store.x(
-                "INSERT INTO judge_mail(ts,ip_hash,persona,subject,excerpt,text_len,message_id,gen,status)"
-                " VALUES(?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO judge_mail(ts,ip_hash,persona,subject,excerpt,text,text_len,message_id,gen,status)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?)",
                 now.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
                 ip_hash,
                 persona,
                 excerpt(subject),
                 excerpt(text),
+                text,
                 len(text),
                 mid or "",
                 gen,
