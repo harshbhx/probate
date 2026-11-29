@@ -1,5 +1,5 @@
 // Every tool Probate reaches, by name, and the one way it reaches all of them: a generation's Sprite
-// in the middle, the ring of Sprites connectors around it, and seven spokes that light as each is named.
+// in the middle, the ring of Sprites connectors around it, and six spokes that light as each is named.
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { cue, fade, inOut, prog, within } from "../lib";
@@ -8,23 +8,22 @@ import { C, F } from "../theme";
 import { Beam, box, Card, Face, In, Label, Line, Lit, Node, Pulse, Seal, Stage } from "../ui";
 
 const TOOLS = [
-  { name: "Fly.io Sprites", role: "A computer for every life, and the Courthouse.", proof: "used in the recorded runs" },
-  { name: "AgentMail", role: "The family’s real inbox: mail in, replies out.", proof: "used in the recorded runs" },
-  { name: "Box", role: "The family archive: wills, verdicts, obituaries.", proof: "used in the recorded runs" },
-  { name: "Cloudflare", role: "Workers AI fallback, and the sender for the owner’s test mail.", proof: "used in the recorded runs" },
-  { name: "Anthropic", role: "Claude Haiku: the brain and the judge.", proof: "used in the recorded runs" },
-  { name: "Jev, Pinecone", role: "Built for the judge’s seat and ancestral memory.", proof: "tested in simulation; not connected" },
-  { name: "Ollama, Apify", role: "Built as an alternative brain (Claude Haiku was the brain) and a page reader.", proof: "tested in simulation; not connected" },
+  { name: "Fly.io Sprites", role: "A computer for every life, and the Courthouse.", proof: "used in the run" },
+  { name: "AgentMail", role: "The family’s real inbox: mail in, replies out.", proof: "used in the run" },
+  { name: "Box", role: "The family archive: wills, verdicts, obituaries.", proof: "used in the run" },
+  { name: "Cloudflare", role: "Workers AI fallback, and the sender for the owner’s test mail.", proof: "used in the run" },
+  { name: "Anthropic", role: "Claude Haiku: the brain and the judge.", proof: "used in the run" },
+  { name: "Jev, Pinecone, Ollama", role: "The intended judge, inherited memory, a backup brain.", proof: "built, ready to connect" },
 ];
 const HX = 520, HY = 560, RING = 300, REACH = 700, CW = 780, CH = 104;
-const rad = (i: number) => ((-54 + i * 18) * Math.PI) / 180;
+const rad = (i: number) => ((-45 + i * 18) * Math.PI) / 180;
 const at = (i: number, r: number) => ({ x: HX + r * Math.cos(rad(i)), y: HY + r * Math.sin(rad(i)) });
 
 export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
   const frame = useCurrentFrame();
   const first = cue(s, 1);
-  // each card lights as its name is spoken: five in one list (line 1), then the four not connected (line 2)
-  const named = [0.22, 0.41, 0.52, 0.565, 0.7].map((f) => within(s, 1, f)).concat([within(s, 2, 0.0), within(s, 2, 0.15)]);
+  // each card lights as its name is spoken: five in one list (line 1), then the three ready to connect (line 2)
+  const named = [0.24, 0.46, 0.55, 0.62, 0.74].map((f) => within(s, 1, f)).concat([within(s, 2, 0.05)]);
   const out = within(s, 2, 0.6);
   const ring = prog(frame, within(s, 0, 0.5), 1.1, inOut);
   // the camera rides down the fan, a step ahead of the voice
@@ -37,8 +36,8 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
         { t: within(s, 0, 0.42) + 1.5, x: 1070, y: 575, s: 0.72 },
         { t: first - 0.5, x: 1080, y: 575, s: 0.74 },
         ride[0],
-        { ...ride[6], t: named[6] + 0.6 },
-        { t: out, x: 1190, y: ride[6].y, s: 1.12 },
+        { ...ride[5], t: named[5] + 0.6 },
+        { t: out, x: 1190, y: ride[5].y, s: 1.12 },
         { t: out + 1.4, x: 1070, y: 575, s: 0.72 },
       ]}
       hud={
@@ -85,9 +84,9 @@ export const Tools: React.FC<{ s: SceneScript }> = ({ s }) => {
             <Node x={b.x} y={b.y} at={t0 + 0.1} size={14} />
             <In at={within(s, 0, 0.55) + 1.2 + i * 0.07} x={x} y={y} w={CW} h={CH} dim={0.3 + 0.7 * on} from="right">
               <div style={{ height: CH, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 20, padding: "0 24px", border: `2px solid ${on > 0.5 ? C.gilt : C.line2}`, borderRadius: 18, background: C.night2 }}>
-                <span style={{ width: 270, flex: "none", font: `400 34px/1 ${F.serif}`, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{tool.name}</span>
+                <span style={{ width: 270, flex: "none", font: `400 ${tool.name.length > 16 ? 28 : 34}px/1.1 ${F.serif}`, letterSpacing: "-0.02em", whiteSpace: tool.name.length > 16 ? "normal" : "nowrap" }}>{tool.name}</span>
                 <span style={{ flex: 1, font: `400 22px/28px ${F.sans}`, color: C.silver }}>{tool.role}</span>
-                <span style={{ flex: "none", width: 190, textAlign: "right", font: `400 16px/20px ${F.mono}`, color: C.life, opacity: on }}>{tool.proof}</span>
+                <span style={{ flex: "none", width: 190, textAlign: "right", font: `400 16px/20px ${F.mono}`, color: i < 5 ? C.life : C.gilt, opacity: on }}>{tool.proof}</span>
               </div>
             </In>
             <Lit x={x} y={y} w={CW} h={CH} r={18} at={t0 - 0.05} />

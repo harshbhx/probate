@@ -96,7 +96,7 @@ for (const s of script) {
 writeFileSync(join(out, "transcript.md"), lines.join("\n") + "\n");
 
 // YouTube chapters: the first at 0:00, each at least 10 s long, so a short scene joins the one before it
-const name = { hook: "Intro", why: "Why I built it", research: "The research", life: "A life on a Sprite", trial: "The two-layer court", instinct: "Instincts", run: "The real run", redteam: "I tried to break it", tools: "Connectors", built: "Built along the way", docs: "Docs and data" };
+const name = { hook: "Intro", why: "Why I built it", research: "The research", life: "A life on a Sprite", trial: "The two-layer court", instinct: "Instincts", run: "The real run", redteam: "I tried to break it", play: "Try it yourself", tools: "Connectors", built: "Built along the way", open: "Open data and packages", docs: "Docs and data" };
 const ch = [];
 scenes.forEach((s, i) => {
   if (!name[s.id]) return;

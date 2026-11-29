@@ -6,7 +6,7 @@
 import data from "./script.json";
 
 export type SceneId =
-  | "hook" | "title" | "why" | "research" | "life" | "trial" | "instinct" | "run" | "redteam" | "tools" | "built" | "docs" | "close";
+  | "hook" | "title" | "why" | "research" | "life" | "trial" | "instinct" | "run" | "redteam" | "play" | "tools" | "built" | "open" | "docs" | "close";
 
 export interface SceneScript {
   id: SceneId;
