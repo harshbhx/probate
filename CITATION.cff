@@ -1,18 +1,36 @@
 cff-version: 1.2.0
-message: "If you use this project, please cite it as below."
-title: "Probate"
-abstract: "A personal agent family on Fly.io Sprites: each generation dies at midnight and a two-layer court decides what its child inherits."
+message: "If you use this software or its data, please cite it as below."
+title: "Probate: a family of email agents on Fly.io Sprites"
 type: software
 authors:
   - family-names: Bhanushali
     given-names: Harsh
     alias: harshbhx
+abstract: >-
+  Probate is a family of email agents on Fly.io Sprites: each generation lives on its own
+  Sprite and dies, and a two-layer court (plain code checks, then a language-model judge)
+  decides which memories its child may inherit. It ships with the data of one small real run
+  (49 generations) and a script that recomputes every published number from that data.
 repository-code: "https://github.com/harshbhx/probate"
-url: "https://github.com/harshbhx/probate"
-version: "0.1.0"
+url: "https://probate.dualmindlab.tech"
 license: MIT
-date-released: "2026-11-25"
+version: "1.0.0"
+date-released: "2026-11-29"
 keywords:
   - agent memory poisoning
+  - prompt injection
+  - agent safety
   - Fly.io Sprites
   - Hacksgiving 2026
+preferred-citation:
+  type: data
+  title: "Probate real run on Fly Sprites: an open dataset of a memory-court agent family"
+  authors:
+    - family-names: Bhanushali
+      given-names: Harsh
+  year: 2026
+  version: "beta-3"
+  url: "https://huggingface.co/datasets/harshbhx/probate-real-run"
+  license: MIT
+  publisher:
+    name: Hugging Face

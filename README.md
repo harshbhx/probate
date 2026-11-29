@@ -535,6 +535,32 @@ docs/                     specs: overview, tech spec, court spec, attack suite, 
 | **The write-up** | "My agent dies every night", from [one Markdown file](apps/site/content/article/my-agent-dies-every-night.md) |
 | **Webhooks** | Signed JSON events from the Courthouse: [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md) |
 
+## Special features
+
+- **Citable.** [`CITATION.cff`](CITATION.cff) makes GitHub's "Cite this repository" button work, and it names the dataset as the preferred citation.
+- **Every number recomputable.** [`scripts/verify_real_run.py`](scripts/verify_real_run.py) rebuilds each published number from the dataset files alone ([how](#how-to-verify-our-numbers)).
+- **A live demo on the Sprite that ran the family.** [probate-courthouse-bonez.sprites.app](https://probate-courthouse-bonez.sprites.app) (read-only; it wakes in a moment if asleep).
+- **Open data on Hugging Face.** [Real run](https://huggingface.co/datasets/harshbhx/probate-real-run), [attack suite](https://huggingface.co/datasets/harshbhx/probate-attack-suite) and [simulated runs](https://huggingface.co/datasets/harshbhx/probate-simulated-runs), each with a card that lists its limits.
+- **Captions and a transcript for the launch film.** [SRT, VTT, transcript and chapter list](video-captions), made from the film's own script by [`video/scripts/captions.mjs`](video/scripts/captions.mjs).
+- **Readable by agents.** The docs are served as plain text at [`/llms.txt`](https://probate.dualmindlab.tech/llms.txt).
+- **A package of its own.** [`kinfaces`](packages/faces), the family's faces as an SVG API, is [on npm](https://www.npmjs.com/package/kinfaces).
+
+## Cite this
+
+GitHub's "Cite this repository" button reads [`CITATION.cff`](CITATION.cff). The BibTeX it gives:
+
+```bibtex
+@dataset{Bhanushali_Probate_real_run_2026,
+  author  = {Bhanushali, Harsh},
+  title   = {{Probate real run on Fly Sprites: an open dataset of a memory-court agent family}},
+  year    = {2026},
+  version = {beta-3},
+  url     = {https://huggingface.co/datasets/harshbhx/probate-real-run}
+}
+```
+
+To cite the software instead, use `repository-code` in the same file: `https://github.com/harshbhx/probate` (version 1.0.0).
+
 <br>
 
 <div align="center">
