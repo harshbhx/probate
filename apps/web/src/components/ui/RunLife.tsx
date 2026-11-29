@@ -253,8 +253,12 @@ function Stage({
     case "paused":
       return (
         <>
-          <Title>The Courthouse is paused</Title>
-          <Honest>Its keeper has paused new lives. Recorded history is still here to read.</Honest>
+          <Title>{live.requires_key ? "The family is at rest" : "The Courthouse is paused"}</Title>
+          <Honest>
+            {live.requires_key
+              ? "The recorded history is read-only. A judge with the key can still start a short visitor life from the Judges page; it is kept apart from the 49 recorded generations."
+              : "Its keeper has paused new lives. Recorded history is still here to read."}
+          </Honest>
           <Done live={live} compact />
         </>
       );

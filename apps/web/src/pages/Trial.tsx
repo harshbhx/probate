@@ -9,7 +9,7 @@ import { useApi, useTitle } from "../lib/hooks";
 import { CaseFile } from "../components/ui/CaseFile";
 import { FamilyFace } from "kinfaces/react";
 import { Page, SimBanner } from "../components/ui/Shell";
-import { Empty, ErrorState, PageSkeleton } from "../components/ui/States";
+import { Empty, ErrorState, PageSkeleton, VisitorBanner } from "../components/ui/States";
 
 export function TrialIndex({ summary }: { summary: Summary | null }) {
   if (!summary) return <Page><PageSkeleton /></Page>;
@@ -47,6 +47,7 @@ export function Trial({ mode }: { mode?: string }) {
   return (
     <Page>
       <SimBanner mode={mode} />
+      {g.kind === "visitor" && <VisitorBanner gen={g.gen} />}
       <nav className="mb-10 flex items-center justify-between text-[14px] text-mist" aria-label="Trials">
         {t.prev ? (
           <Link to={`/trial/${t.prev}`} className="inline-flex items-center gap-2 hover:text-moon">

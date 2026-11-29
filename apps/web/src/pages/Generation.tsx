@@ -11,7 +11,7 @@ import { FamilyFace } from "kinfaces/react";
 import { inheritedChange } from "kinfaces";
 import { PixelMoment } from "@probate/moments";
 import { Page, SimBanner } from "../components/ui/Shell";
-import { ErrorState, PageSkeleton } from "../components/ui/States";
+import { ErrorState, PageSkeleton, VisitorBanner } from "../components/ui/States";
 
 const KIND_DOT: Record<string, string> = {
   birth: "bg-life",
@@ -35,6 +35,7 @@ export function Generation({ mode }: { mode?: string }) {
   return (
     <Page>
       <SimBanner mode={mode} />
+      {g.kind === "visitor" && <VisitorBanner gen={g.gen} />}
       <nav className="mb-10 flex items-center justify-between text-[14px] text-mist" aria-label="Family">
         {g.parent ? (
           <Link to={`/gen/${g.parent.gen}`} className="inline-flex items-center gap-2 hover:text-moon">
@@ -53,7 +54,7 @@ export function Generation({ mode }: { mode?: string }) {
           <div className={cx("card relative overflow-hidden p-7", g.alive && "border-life/30")}>
             {g.alive && <BorderBeam size={120} />}
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[13px] text-dim">GENERATION {g.gen}</span>
+              <span className="font-mono text-[13px] text-dim">{g.kind === "visitor" ? `VISITOR LIFE ${g.gen}` : `GENERATION ${g.gen}`}</span>
               <Seal size={30} />
             </div>
             <div className="mt-6 flex justify-center">

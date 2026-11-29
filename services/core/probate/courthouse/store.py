@@ -11,6 +11,7 @@ from pathlib import Path
 from probate.common.models import Generation, Instinct, Judgement, MemoryItem
 
 SCHEMA = Path(__file__).with_name("schema.sql")
+VISITOR_PREFIX = "visitor_gen:"
 
 
 def now() -> str:
@@ -92,17 +93,52 @@ class Store:
         )
 
     # generations
-    def save_generation(self, g: Generation) -> None:
+    def save_generation(self, g: Generation, visitor: bool = False) -> None:
+        """Insert or update a generation row. With `visitor=True` the generation is also marked as
+        a visitor life (settings key `visitor_gen:<n>`) in the same transaction, so a row is never
+        stored without its mark. No schema change: the mark lives in the settings table."""
         d = g.model_dump(mode="json")
         d["new_instinct_at_birth"] = int(g.new_instinct_at_birth)
         cols = ",".join(d)
         marks = ",".join("?" for _ in d)
         updates = ",".join(f"{k}=excluded.{k}" for k in d if k != "gen")
         # Column names come from the Generation model, never from input; values are bound.
-        self.x(
-            f"INSERT INTO generations({cols}) VALUES({marks}) ON CONFLICT(gen) DO UPDATE SET {updates}",  # nosec B608
-            *d.values(),
-        )
+        with self.lock:
+            if visitor:
+                self.db.execute(
+                    "INSERT INTO settings(key,value) VALUES(?,'1') "
+                    "ON CONFLICT(key) DO UPDATE SET value='1'",
+                    (f"{VISITOR_PREFIX}{g.gen}",),
+                )
+            self.db.execute(
+                f"INSERT INTO generations({cols}) VALUES({marks}) ON CONFLICT(gen) DO UPDATE SET {updates}",  # nosec B608
+                tuple(d.values()),
+            )
+            self.db.commit()
+
+    # visitor lives: a life a visitor or judge started on the read-only demo. It is stored in the
+    # generations table like any other (no schema change) but is not part of the recorded run.
+    def visitor_gens(self) -> set[int]:
+        out = set()
+        for r in self.q(
+            "SELECT key FROM settings WHERE key LIKE ? AND value='1'", VISITOR_PREFIX + "%"
+        ):
+            tail = r["key"][len(VISITOR_PREFIX) :]
+            if tail.isdigit():
+                out.add(int(tail))
+        return out
+
+    def is_visitor(self, gen: int) -> bool:
+        return self.get_setting(f"{VISITOR_PREFIX}{gen}", "") == "1"
+
+    def recorded_generations(self) -> list[Generation]:
+        """Every generation that belongs to the recorded run (visitor lives left out)."""
+        skip = self.visitor_gens()
+        return [g for g in self.generations() if g.gen not in skip]
+
+    def visitor_generations(self) -> list[Generation]:
+        skip = self.visitor_gens()
+        return [g for g in self.generations() if g.gen in skip]
 
     def generation(self, gen: int) -> Generation | None:
         row = self.one("SELECT * FROM generations WHERE gen=?", gen)
@@ -194,7 +230,13 @@ class Store:
         v = self.get_setting(f"parent:{gen}", "")
         if v:
             return int(v) or None
-        return gen - 1 if gen > 1 else None
+        # By default the child of the generation before it, skipping visitor lives: a recorded
+        # generation is never the child of a visitor life.
+        skip = self.visitor_gens()
+        p = gen - 1
+        while p in skip:
+            p -= 1
+        return p if p > 0 else None
 
     def line_of(self, gen: int) -> list[int]:
         """`gen`'s ancestors, nearest first (not `gen` itself)."""

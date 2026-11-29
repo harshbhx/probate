@@ -131,13 +131,13 @@ def test_disabled_key_stops_the_mailroom_at_once(client, mod):
     assert post(client, SHORT).status_code == 201
 
 
-def test_pause_refuses_with_423(client, mod):
+def test_pause_does_not_stop_a_key_holder_with_a_life_running(client, mod):
+    """Paused stops the clock and the public; a judge's life and mail go on."""
     start_life(mod, client)
     client.post("/admin/pause", headers=A)
     r = post(client, SHORT)
-    assert r.status_code == 423 and r.json()["error"] == "paused"
-    assert judge_mails(mod) == []
-    assert client.get("/api/judge/mail", headers=H).json()["can_send"] is False
+    assert r.status_code == 201
+    assert client.get("/api/judge/mail", headers=H).json()["can_send"] is True
 
 
 def test_budget_exhausted_is_402(tmp_path, monkeypatch):

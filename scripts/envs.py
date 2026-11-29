@@ -147,9 +147,22 @@ SHOWN = [
 ]
 
 
+def lifespan_seconds(merged: dict[str, str]) -> str:
+    """The lifespan a Courthouse with these settings really uses. In on-demand mode the Courthouse
+    ignores PROBATE_LIFESPAN_SECONDS (a leftover in services/core/.env changes nothing) and uses
+    PROBATE_DEMO_LIFESPAN_SECONDS, whose default is 120 (probate/common/config.py)."""
+    if _unquote(merged.get("PROBATE_MODE", "")).strip().lower() == "on_demand":
+        return _unquote(merged.get("PROBATE_DEMO_LIFESPAN_SECONDS") or "120")
+    return _unquote(merged.get("PROBATE_LIFESPAN_SECONDS") or "600")
+
+
 def effective(env_file: dict[str, str], extra: dict[str, str]) -> list[str]:
     merged = {**{k: _unquote(v) for k, v in env_file.items()}, **extra}
-    return [f"  {label}: {merged.get(key) or default}" for label, key, default in SHOWN]
+    return [
+        f"  {label}: "
+        + (lifespan_seconds(merged) if key == "PROBATE_LIFESPAN_SECONDS" else merged.get(key) or default)
+        for label, key, default in SHOWN
+    ]
 
 
 def announce(env: Environment | None) -> None:
@@ -235,7 +248,10 @@ def differing_knobs(running: dict | None, merged: dict[str, str]) -> list[str]:
         if field_ not in running:
             continue
         have = _norm(running[field_], "flag" if how == "flag" else how)
-        want = _norm(merged.get(key) or defaults[key], how)
+        want = _norm(
+            lifespan_seconds(merged) if key == "PROBATE_LIFESPAN_SECONDS" else merged.get(key) or defaults[key],
+            how,
+        )
         if have != want:
             out.append(f"{key}: running {running[field_]!r}, this deploy writes {want!r}")
     return out

@@ -90,3 +90,34 @@ def test_restore_refuses_a_file_that_is_not_a_database(tmp_path):
     bad.write_text("not a database")
     with pytest.raises(SystemExit):
         deploy.restore_database(_FakeApi(), "c", bad)
+
+
+# --- a judge life lasts 120 s in judges-demo whatever services/core/.env says -------------------
+def test_environment_settings_win_over_the_env_file():
+    deploy = _load()
+    env = {"PROBATE_DEMO_LIFESPAN_SECONDS": "300", "PROBATE_LIFESPAN_SECONDS": "300", "X": "1"}
+    extra = {"PROBATE_DEMO_LIFESPAN_SECONDS": "120", "PROBATE_MODE": "on_demand"}
+    out = _parse(deploy.render_env(env, extra).decode())
+    assert out["PROBATE_DEMO_LIFESPAN_SECONDS"] == "120" and out["X"] == "1"
+
+
+def test_on_demand_lifespan_ignores_a_stray_lifespan_in_the_env_file(monkeypatch, tmp_path):
+    from probate.common.config import Settings
+
+    monkeypatch.setenv("PROBATE_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("PROBATE_MODE", "on_demand")
+    monkeypatch.setenv("PROBATE_LIFESPAN_SECONDS", "300")  # the Sprite's .env
+    monkeypatch.setenv("PROBATE_DEMO_LIFESPAN_SECONDS", "120")  # config/environments.yaml
+    assert Settings(fake=True).lifespan_seconds == 120
+    monkeypatch.delenv("PROBATE_DEMO_LIFESPAN_SECONDS")
+    assert Settings(fake=True).lifespan_seconds == 120  # the code default is the demo's too
+
+
+def test_deploy_reports_the_real_lifespan_not_the_ignored_one():
+    envs = _load().envs
+    extra = {"PROBATE_MODE": "on_demand", "PROBATE_DEMO_LIFESPAN_SECONDS": "120"}
+    env = {"PROBATE_LIFESPAN_SECONDS": "300"}
+    assert "  lifespan s: 120" in envs.effective(env, extra)
+    assert envs.differing_knobs({"lifespan_seconds": 120}, {**env, **extra}) == []
+    # a continuous Courthouse still reports its own setting
+    assert "  lifespan s: 300" in envs.effective(env, {})

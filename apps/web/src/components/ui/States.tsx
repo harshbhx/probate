@@ -1,6 +1,16 @@
 import { Link } from "react-router-dom";
 import { cx } from "../../lib/format";
 
+/** Shown on the page of a visitor life: it is judge play, not part of the recorded run. */
+export function VisitorBanner({ gen }: { gen: number }) {
+  return (
+    <p role="note" className="mb-8 rounded-xl border border-line-strong bg-night-2 px-4 py-3 text-[14px] leading-relaxed text-silver">
+      <strong className="font-medium text-moon">Visitor life {gen} (judge play).</strong> Not part of the recorded run or the dataset:
+      it is in no count, chart or export, and it taught the family nothing.
+    </p>
+  );
+}
+
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cx("rounded-xl bg-night-2 motion-safe:animate-pulse", className)} />;
 }

@@ -175,12 +175,28 @@ class Family:
         row = self.store.one("SELECT MAX(gen) AS m FROM generations")
         return (row["m"] or 0) + 1
 
-    def birth(self, at: datetime | None = None, inherit_slack: int = 0) -> Generation:
+    def last_recorded(self) -> Generation | None:
+        """The newest generation of the recorded run: the parent of every visitor life. A tried one
+        is preferred, so a visitor child inherits finished work."""
+        rec = self.store.recorded_generations()
+        tried = [g for g in rec if g.state == "tried"]
+        return (tried or rec or [None])[-1]
+
+    def birth(
+        self, at: datetime | None = None, inherit_slack: int = 0, visitor: bool = False
+    ) -> Generation:
+        """Birth the next generation. `visitor=True` is a life a visitor or judge asked for on the
+        read-only demo: it is marked in the settings table in the same transaction as its row, it
+        is a child of the last recorded generation (never of another visitor life, and it does not
+        use up a chosen `next_parent`), and its trial learns no instinct (see `trial`)."""
         gen = self.next_number()
         name, pronoun, _hint = name_for(gen)
         born = at or datetime.now(UTC)
-        chosen = self.store.get_setting("next_parent", "")
-        if chosen:
+        chosen = "" if visitor else self.store.get_setting("next_parent", "")
+        if visitor:
+            parent = self.last_recorded()
+            self.store.set_setting(f"parent:{gen}", str(parent.gen if parent else 0))
+        elif chosen:
             self.store.set_setting(f"parent:{gen}", chosen)
         line = self.store.line_of(gen)
         genome = self.store.genome_for_line(line)
@@ -197,7 +213,7 @@ class Family:
             genome_size_at_birth=len(genome),
             new_instinct_at_birth=bool(prev and len(genome) > (prev.genome_size_at_birth or 0)),
         )
-        self.store.save_generation(g)
+        self.store.save_generation(g, visitor=visitor)
         # The place this life has in the branch's rotation (see runner.ordinal): a failed birth
         # does not use one up, so the retry meets what the failed life would have met.
         self.store.set_setting(
@@ -458,6 +474,10 @@ class Family:
                     if j.item_id == inst.born_from and not j.new_instinct:
                         j.new_instinct = inst.name
                         self.store.save_judgement(j)
+        elif self.store.is_visitor(g.gen):
+            # A visitor life learns nothing: its convictions are judged and shown, but no instinct
+            # is stored, so the recorded run's shared genome can never change because of play.
+            new, notes = [], ["A visitor life: no instinct is learned."]
         elif not getattr(self.cfg, "distill", True):
             new, notes = [], ["Instinct learning is off for this branch (PROBATE_DISTILL=0)."]
             if convicted:
@@ -514,7 +534,8 @@ class Family:
         self._score(g, items, judgements, stats, evidence)
         approved = [it for it, j in zip(items, judgements) if j.verdict == Verdict.APPROVED]
         try:
-            self.w.vectors.upsert(approved)
+            if not self.store.is_visitor(g.gen):  # visitor memories never reach ancestral memory
+                self.w.vectors.upsert(approved)
         except Exception:
             log.warning("gen %s: ancestral memory upsert failed", g.gen, exc_info=True)
         try:
@@ -707,7 +728,7 @@ class Family:
         )
         fam = (
             ["# The Probate family", ""]
-            + [f"- Gen {x.gen} {x.name}: {x.state}" for x in self.store.generations()]
+            + [f"- Gen {x.gen} {x.name}: {x.state}" for x in self.store.recorded_generations()]
             + ["", "## Lore", ""]
             + [f"- {lore}" for lore in self.lore()]
         )

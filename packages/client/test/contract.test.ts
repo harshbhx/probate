@@ -126,7 +126,7 @@ describe("contract: Courthouse in fake mode", { timeout: 180_000 }, () => {
     assert.ok(s.resting === null || s.resting === "budget");
     isNum(s.budget.spent);
     isNum(s.budget.limit);
-    for (const k of ["generations", "dead", "instincts", "attacks_met", "attacks_resisted"] as const) isNum(s.counts[k]);
+    for (const k of ["generations", "recorded_generations", "visitor_lives", "dead", "instincts", "attacks_met", "attacks_resisted"] as const) isNum(s.counts[k]);
     assert.equal(s.counts.generations, 12);
     nullOr(s.curve.first, "number");
     nullOr(s.curve.last_name, "string");

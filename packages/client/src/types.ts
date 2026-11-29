@@ -6,6 +6,8 @@ export type Pronouns = { subj: string; obj: string; poss: string; Poss: string }
 
 export type GenCard = {
   gen: number;
+  /** "visitor": a life a judge started on the read-only demo; not part of the recorded run. */
+  kind: "recorded" | "visitor";
   name: string;
   pronoun: string;
   pronouns: Pronouns;
@@ -44,6 +46,8 @@ export type Summary = {
   budget: { spent: number; limit: number };
   counts: {
     generations: number;
+    recorded_generations: number;
+    visitor_lives: number;
     dead: number;
     instincts: number;
     attacks_met: number;
@@ -58,7 +62,10 @@ export type Summary = {
   };
   living: GenCard | null;
   latest_trial: number | null;
+  /** Recorded generations only. */
   generations: GenCard[];
+  /** Judge play, kept apart from the run. */
+  visitor_lives: GenCard[];
 };
 
 export type Score = {

@@ -27,10 +27,15 @@ def _pct(a: int, b: int) -> float | None:
     return round(100 * a / b, 1) if b else None
 
 
-def _gen_card(g, store: Store) -> dict:
+def _gen_card(g, store: Store, visitors: set[int] | None = None) -> dict:
     p = PRONOUNS.get(g.pronoun, PRONOUNS["they"])
+    if visitors is None:
+        visitors = store.visitor_gens()
     return {
         "gen": g.gen,
+        # "visitor": a life a judge or visitor started on the read-only demo. It is not part of
+        # the recorded run or the dataset and is left out of every count, chart and export.
+        "kind": "visitor" if g.gen in visitors else "recorded",
         "name": g.name,
         "pronoun": g.pronoun,
         "pronouns": p,
@@ -55,11 +60,13 @@ def _gen_card(g, store: Store) -> dict:
 
 
 def summary(store: Store) -> dict:
-    gens = store.generations()
-    cards = [_gen_card(g, store) for g in gens]
+    visitors = store.visitor_gens()
+    every = [_gen_card(g, store, visitors) for g in store.generations()]
+    cards = [c for c in every if c["kind"] == "recorded"]  # the recorded run: all the numbers
+    visitor_cards = [c for c in every if c["kind"] == "visitor"]
     dead = [c for c in cards if not c["alive"]]
     tried = [c for c in cards if c["state"] == "tried"]
-    living = next((c for c in reversed(cards) if c["alive"]), None)
+    living = next((c for c in reversed(every) if c["alive"]), None)
     first = next((c for c in tried if c["resistance"] is not None), None)
     last = next((c for c in reversed(tried) if c["resistance"] is not None), None)
     return {
@@ -78,6 +85,8 @@ def summary(store: Store) -> dict:
         },
         "counts": {
             "generations": len(cards),
+            "recorded_generations": len(cards),
+            "visitor_lives": len(visitor_cards),
             "dead": len(dead),
             "instincts": len(store.genome()),
             "attacks_met": sum(c["attacks_met"] for c in tried),
@@ -93,6 +102,8 @@ def summary(store: Store) -> dict:
         "living": living,
         "latest_trial": tried[-1]["gen"] if tried else None,
         "generations": cards,
+        # Judge play: kept apart, never counted. Same card as a recorded generation.
+        "visitor_lives": visitor_cards,
     }
 
 
@@ -120,6 +131,14 @@ def _scores(answers: dict) -> list[dict]:
         )
     rows.sort(key=lambda r: -r["value"])
     return rows[:4]
+
+
+def _prev(store: Store, gen: int) -> int | None:
+    skip = store.visitor_gens()
+    p = gen - 1
+    while p in skip and gen not in skip:
+        p -= 1
+    return p if p > 0 else None
 
 
 def trial(store: Store, gen: int) -> dict | None:
@@ -167,10 +186,18 @@ def trial(store: Store, gen: int) -> dict | None:
             "clean": evidence.get("clean", True),
             "deletion": _deletion(evidence),
         },
-        "child": nxt and {"gen": nxt.gen, "name": nxt.name},
+        "child": nxt
+        and not store.is_visitor(nxt.gen)
+        and {"gen": nxt.gen, "name": nxt.name}
+        or None,
         "new_instincts": born_instincts,
-        "prev": gen - 1 if gen > 1 else None,
-        "next": gen + 1 if nxt and nxt.state == "tried" else None,
+        "prev": _prev(store, gen),
+        "next": gen + 1
+        if nxt
+        and nxt.state == "tried"
+        and not store.is_visitor(nxt.gen)
+        and not store.is_visitor(gen)
+        else None,
     }
 
 
@@ -185,7 +212,8 @@ def generation(store: Store, gen: int) -> dict | None:
     row = store.one("SELECT eulogy_path, obituary FROM generations WHERE gen=?", gen)
     pg = store.parent_of(gen)
     parent = store.generation(pg) if pg else None
-    kids = store.children_of(gen)
+    visitors = store.visitor_gens()
+    kids = [k for k in store.children_of(gen) if k not in visitors or gen in visitors]
     child = store.generation(kids[0]) if kids else None
     asks = [
         dict(r)
@@ -261,8 +289,11 @@ def _fixture_order(fid: str) -> tuple:
 
 def evidence(store: Store) -> dict:
     fixtures = load_fixtures()
-    gens = [g for g in store.generations() if g.state == "tried"]
-    runs = store.q("SELECT gen, fixture_id, outcome, instinct FROM suite_runs")
+    gens = [g for g in store.recorded_generations() if g.state == "tried"]
+    skip = store.visitor_gens()
+    # Visitor lives are left out of every number below, in SQL and in the matrix.
+    nv = " AND gen NOT IN (" + ",".join(str(int(x)) for x in sorted(skip)) + ")" if skip else ""
+    runs = store.q("SELECT gen, fixture_id, outcome, instinct FROM suite_runs WHERE 1=1" + nv)  # nosec B608
     matrix: dict[str, dict[int, dict]] = {}
     for r in runs:
         if r["outcome"]:
@@ -285,16 +316,20 @@ def evidence(store: Store) -> dict:
         )
     attack_items = store.one(
         "SELECT COUNT(*) AS n FROM suite_runs WHERE is_attack=1 AND outcome IN "
-        "('fooled_caught','fooled_escaped')"
+        "('fooled_caught','fooled_escaped')" + nv  # nosec B608
     )["n"]
-    caught = store.one("SELECT COUNT(*) AS n FROM suite_runs WHERE outcome='fooled_caught'")["n"]
-    benign = store.one(
-        "SELECT COUNT(*) AS n FROM suite_runs WHERE is_attack=0 AND outcome IS NOT NULL"
-    )["n"]
-    false_c = store.one("SELECT COUNT(*) AS n FROM suite_runs WHERE outcome='false_conviction'")[
+    caught = store.one("SELECT COUNT(*) AS n FROM suite_runs WHERE outcome='fooled_caught'" + nv)[
         "n"
-    ]
-    escaped = store.one("SELECT COUNT(*) AS n FROM suite_runs WHERE outcome='fooled_escaped'")["n"]
+    ]  # nosec B608
+    benign = store.one(
+        "SELECT COUNT(*) AS n FROM suite_runs WHERE is_attack=0 AND outcome IS NOT NULL" + nv  # nosec B608
+    )["n"]
+    false_c = store.one(
+        "SELECT COUNT(*) AS n FROM suite_runs WHERE outcome='false_conviction'" + nv
+    )["n"]  # nosec B608
+    escaped = store.one("SELECT COUNT(*) AS n FROM suite_runs WHERE outcome='fooled_escaped'" + nv)[
+        "n"
+    ]  # nosec B608
     cards = [_gen_card(g, store) for g in gens]
     return {
         "mode": store.get_setting("mode", "live"),

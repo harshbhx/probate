@@ -174,6 +174,9 @@ def consistency(t: dict[str, list[dict]]) -> list[str]:
     """Per-generation numbers must follow from the email and judgement rows."""
     errors = []
     for g in t["generations"]:
+        if g.get("kind") == "visitor" or g.get("visitor"):
+            errors.append(f"generation {g['generation']} is a visitor life: not part of the dataset")
+    for g in t["generations"]:
         if g["state"] != "tried":
             continue
         n = g["generation"]

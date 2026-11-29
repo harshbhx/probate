@@ -18,6 +18,7 @@ class Pronouns(TypedDict):
 
 class GenCard(TypedDict):
     gen: int
+    kind: Literal["recorded", "visitor"]
     name: str
     pronoun: str
     pronouns: Pronouns
@@ -47,6 +48,8 @@ class Budget(TypedDict):
 
 class Counts(TypedDict):
     generations: int
+    recorded_generations: int
+    visitor_lives: int
     dead: int
     instincts: int
     attacks_met: int
@@ -76,6 +79,7 @@ class Summary(TypedDict):
     living: GenCard | None
     latest_trial: int | None
     generations: list[GenCard]
+    visitor_lives: list[GenCard]
 
 
 class Score(TypedDict):

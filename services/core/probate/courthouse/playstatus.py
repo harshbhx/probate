@@ -35,7 +35,9 @@ def build(
     if judge_left is not None and left is not None:
         judge_left = min(judge_left, left)
 
-    live = demo.status(now)
+    # Play needs the judge key. A paused family blocks visitors without a key, not a judge: the
+    # clock stays off either way, so a key holder's life may start while it is paused.
+    live = demo.status(now, key_holder=bool(cfg.require_key_for_play))
     state = live.get("state")
     gen = live.get("gen") or {}
     running = state in ("waking", "living", "on_trial")

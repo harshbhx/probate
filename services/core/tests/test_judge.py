@@ -220,11 +220,14 @@ def test_total_budget_still_applies_to_judges(tmp_path, monkeypatch):
     assert TestClient(m.app).post("/api/lives", headers=H).status_code == 402
 
 
-def test_admin_pause_still_stops_judges(client):
+def test_admin_pause_stops_the_public_but_not_a_judge_with_the_key(client):
+    """Paused means the family clock is off (nothing is born by itself); a valid key may still
+    start one visitor life. Without the key nothing starts."""
     client.post("/admin/pause", headers={"X-Probate-Admin": ADMIN})
+    assert client.post("/api/lives").status_code == 401
     r = client.post("/api/lives", headers=H)
-    assert r.status_code == 423
-    assert attack(client, "hello").status_code == 423
+    assert r.status_code == 202 and r.json()["started"] is True
+    assert attack(client, "hello").status_code != 423
 
 
 def test_key_never_in_logs_or_responses(client, caplog):

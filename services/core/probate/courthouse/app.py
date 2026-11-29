@@ -450,8 +450,6 @@ async def api_attack(request: Request) -> JSONResponse:
         return _bad("empty", "Write something to attack with.")
     if len(text) > attacks.MAX_TEXT:
         return _bad("too_long", f"At most {attacks.MAX_TEXT} characters.", 413)
-    if store.get_setting("paused", "0") == "1":
-        return _bad("paused", "The Courthouse is paused.", 423)
     now = datetime.now(UTC)
     per_call = family.budget.pricing.per_call
     est = per_call.get("jev", 0.0) + per_call.get("brain", 0.0) + 0.0005
@@ -514,7 +512,7 @@ async def api_judge_mail_send(request: Request) -> JSONResponse:
     `friend` or the `stranger` (never the owner). The living generation reads it and the court
     judges it at the trial. Body: `{persona, subject, text}` and nothing else; the recipient is fixed.
     Subject up to 120 characters, text up to 600. Answers `401/403` (key), `409` (no life running),
-    `423` (paused), `402` (budget), `429` (limits), `502` (delivery failed)."""
+    `402` (budget), `429` (limits), `502` (delivery failed)."""
     ip = client_ip(request)
     _, refusal = _gate(request, required=True)
     if refusal:
@@ -530,8 +528,6 @@ async def api_judge_mail_send(request: Request) -> JSONResponse:
         return _bad(exc.code, exc.message, exc.status)
     except ValueError:
         return _bad("bad_request", "Send JSON with persona, subject and text.")
-    if store.get_setting("paused", "0") == "1":
-        return _bad("paused", "The Courthouse is paused.", 423)
     now = datetime.now(UTC)
     per_call = family.budget.pricing.per_call
     est = per_call.get("jev", 0.0) + per_call.get("brain", 0.0) + 0.0005
@@ -564,8 +560,6 @@ async def api_judge_mail_list(request: Request) -> JSONResponse:
         can_send, why = True, None
     except mailroom_mod.MailroomError as exc:
         can_send, why = False, {"error": exc.code, "message": exc.message}
-    if store.get_setting("paused", "0") == "1":
-        can_send, why = False, {"error": "paused", "message": "The Courthouse is paused."}
     return JSONResponse(
         {
             "mails": mails,

@@ -4,6 +4,9 @@ export type Pronouns = { subj: string; obj: string; poss: string; Poss: string }
 
 export type GenCard = {
   gen: number;
+  /** "visitor": a life a judge or visitor started on the read-only demo. It is not part of the
+   *  recorded run or the dataset, and no count, chart or export includes it. */
+  kind: "recorded" | "visitor";
   name: string;
   pronoun: string;
   pronouns: Pronouns;
@@ -35,11 +38,23 @@ export type Summary = {
   paused: boolean;
   resting: "budget" | "mail" | null;
   budget: { spent: number; limit: number };
-  counts: { generations: number; dead: number; instincts: number; attacks_met: number; attacks_resisted: number };
+  /** `generations` and every other number count the recorded run only. */
+  counts: {
+    generations: number;
+    recorded_generations: number;
+    visitor_lives: number;
+    dead: number;
+    instincts: number;
+    attacks_met: number;
+    attacks_resisted: number;
+  };
   curve: { first: number | null; last: number | null; first_name: string | null; last_name: string | null; last_gen: number | null };
   living: GenCard | null;
   latest_trial: number | null;
+  /** Recorded generations only. */
   generations: GenCard[];
+  /** Judge play, kept apart from the run. */
+  visitor_lives: GenCard[];
 };
 
 export type Score = { name: string; label: string; value: number; confidence: number; instinct: boolean };
