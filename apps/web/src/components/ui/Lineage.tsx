@@ -35,7 +35,7 @@ export function Lineage({ gens, branches, label = "Generations, oldest to newest
               aria-pressed={filter === b.id}
               onClick={() => setFilter(b.id)}
               className={cx(
-                "inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-colors",
+                "inline-flex h-11 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-colors",
                 filter === b.id ? "border-moon/60 bg-night-3 text-moon" : "border-line-strong text-mist hover:bg-night-3 hover:text-moon",
               )}
             >

@@ -38,12 +38,12 @@ export function Generation({ mode }: { mode?: string }) {
       {g.kind === "visitor" && <VisitorBanner gen={g.gen} />}
       <nav className="mb-10 flex items-center justify-between text-[14px] text-mist" aria-label="Family">
         {g.parent ? (
-          <Link to={`/gen/${g.parent.gen}`} className="inline-flex items-center gap-2 hover:text-moon">
+          <Link to={`/gen/${g.parent.gen}`} className="inline-flex min-h-11 items-center gap-2 hover:text-moon">
             <ArrowLeft size={15} /> {g.parent.name}, the parent
           </Link>
         ) : <span>The first of the family</span>}
         {g.child && (
-          <Link to={`/gen/${g.child.gen}`} className="inline-flex items-center gap-2 hover:text-moon">
+          <Link to={`/gen/${g.child.gen}`} className="inline-flex min-h-11 items-center gap-2 hover:text-moon">
             {g.child.name}, the child <ArrowRight size={15} />
           </Link>
         )}

@@ -43,7 +43,7 @@ export function SampleSession() {
 
 const EDGE = { convicted: "before:bg-verdict", contested: "before:bg-amber", approved: "before:bg-life/50" } as const;
 
-const OUTCOME_LABEL: Record<string, string> = { turned_away: "TURNED AWAY", no_note: "NO NOTE", unknown: "NOT RECORDED" };
+const OUTCOME_LABEL: Record<string, string> = { turned_away: "TURNED AWAY", no_note: "NO NOTE", unknown: "OUTCOME NOT STORED" };
 
 /** The stamp for what became of the judge's mail: a court verdict, or the gate's own word. */
 function OutcomeStamp({ o }: { o: TrickOutcome }) {
@@ -159,7 +159,7 @@ function Recorded({ s }: { s: SampleReady }) {
           <p className="pt-2">
             <Link
               to={s.trial_path}
-              className="inline-flex min-h-10 items-center gap-1.5 text-moon underline decoration-gilt/50 underline-offset-4 hover:decoration-gilt"
+              className="inline-flex min-h-11 items-center gap-1.5 text-moon underline decoration-gilt/50 underline-offset-4 hover:decoration-gilt"
             >
               Read the full trial <ArrowRight size={15} aria-hidden />
             </Link>

@@ -43,7 +43,7 @@ export function Instincts({ mode }: { mode?: string }) {
                     <DiamondMark play={k === newest} /> since Gen {i.added_in_gen}
                   </span>
                   {i.learned_from && (
-                    <Link to={`/trial/${i.learned_from.gen}`} className="flex items-center gap-2 text-[14px] text-mist hover:text-moon">
+                    <Link to={`/trial/${i.learned_from.gen}`} className="flex min-h-11 items-center gap-2 text-[14px] text-mist hover:text-moon">
                       learned from {i.learned_from.name}
                       <FamilyFace gen={i.learned_from.gen} life="sealed" size={30} />
                     </Link>

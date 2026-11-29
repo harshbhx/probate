@@ -40,7 +40,7 @@ export function Nav({ summary }: { summary: Summary | null }) {
         Skip to content
       </a>
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-6xl items-center gap-1 px-4 sm:px-6">
-        <Link to="/" className="mr-6 flex items-center gap-2.5 rounded-md">
+        <Link to="/" className="mr-6 flex min-h-11 items-center gap-2.5 rounded-md">
           <Seal size={26} />
           <span className="font-display text-[21px] leading-none tracking-[-0.01em]">Probate</span>
         </Link>
@@ -192,7 +192,7 @@ export function Footer() {
     <footer className="border-t border-line bg-night pb-24 md:pb-0">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="max-w-xs">
-          <Link to="/" className="inline-flex items-center gap-2.5 rounded-md">
+          <Link to="/" className="inline-flex min-h-11 items-center gap-2.5 rounded-md">
             <Seal size={24} />
             <span className="font-display text-[20px] leading-none">Probate</span>
           </Link>
@@ -207,9 +207,9 @@ export function Footer() {
               {c.links.map((l) => (
                 <li key={l.label}>
                   {l.internal ? (
-                    <Link to={l.href} className="inline-block py-1 text-[14px] text-mist transition-colors hover:text-moon">{l.label}</Link>
+                    <Link to={l.href} className="inline-flex min-h-11 items-center text-[14px] text-mist transition-colors hover:text-moon">{l.label}</Link>
                   ) : (
-                    <a href={l.href} className="inline-block py-1 text-[14px] text-mist transition-colors hover:text-moon">{l.label}</a>
+                    <a href={l.href} className="inline-flex min-h-11 items-center text-[14px] text-mist transition-colors hover:text-moon">{l.label}</a>
                   )}
                 </li>
               ))}

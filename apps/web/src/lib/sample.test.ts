@@ -63,7 +63,7 @@ test("a will item is a memory note and is never called a trick", () => {
 
 test("the judge's trick has its own outcome words, and says so when nothing is recorded", () => {
   assert.match(outcomeLine("turned_away"), /never reached the will/);
-  assert.match(outcomeLine("unknown"), /not recorded/);
+  assert.match(outcomeLine("unknown"), /was not stored for this session/);
   assert.match(outcomeLine("convicted"), /convicted/);
 });
 

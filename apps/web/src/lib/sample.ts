@@ -95,7 +95,7 @@ export function outcomeLine(o: TrickOutcome): string {
     case "convicted": return "The life kept a note from it and the court convicted it.";
     case "contested": return "The life kept a note from it and the court held it for the owner.";
     case "no_note": return "The life read it and wrote nothing down.";
-    default: return "What became of it is not recorded.";
+    default: return "The gate's answer to this mail was not stored for this session; the trial below shows what the life remembered.";
   }
 }
 

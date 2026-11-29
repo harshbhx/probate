@@ -260,6 +260,8 @@ jobs:
         run: npm run lint -w @probate/web && npm run lint -w probate-mcp
       - name: Build the live site and the MCP server
         run: npm run build -w @probate/web && npm run build -w probate-mcp
+      - name: Phone-width overflow check
+        run: npm run check:overflow -w @probate/web
 
   edge:
     name: edge
