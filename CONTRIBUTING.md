@@ -62,7 +62,7 @@ Extra rules from `AGENTS.md`:
    (Added, Changed, Fixed, Removed, Security, Documentation, Data): one plain sentence ending with
    the pull request link. CI fails a pull request to `main` that changes more than docs and tests
    without touching `CHANGELOG.md`; a maintainer can add the `no-changelog` label for the rare
-   change that needs no line. The project is in beta, so checkpoints are `beta-N`, never `1.0`
+   change that needs no line. The earlier checkpoints were `beta-N` and the final submission is `v1.0.0`
    (see [docs/PUBLISHING.md](docs/PUBLISHING.md#beta-naming)).
 5. Open a pull request against `main` and fill in the template. Link the issue it closes.
 6. Keep the PR focused. Many PRs touch `README.md`, CI and the Makefile, so small, additive diffs merge fastest.
