@@ -10,6 +10,7 @@ import { GithubMark } from '@/components/icons';
 import { Seal } from '@/components/seal';
 import { githubUrl, liveUrl } from '@/lib/shared';
 import { NAV } from './nav-links';
+import { ThemeToggle } from './theme-toggle';
 
 export function SiteHeader() {
   const { setOpenSearch } = useSearchContext();
@@ -77,6 +78,7 @@ export function SiteHeader() {
           >
             <Search size={17} />
           </button>
+          <ThemeToggle />
           {githubUrl && (
             <a
               href={githubUrl}

@@ -1,0 +1,225 @@
+/* ---------------------------------------------------------------- light theme
+   The default follows the visitor's system setting; the header toggle (components/chrome/theme-toggle.tsx) overrides
+   it and next-themes remembers the choice in localStorage. Dark stays the no-JavaScript default. Same token names, new
+   values. The print sheet below reuses the same values. Contrast is measured, not assumed: scripts/a11y_check.mjs runs
+   axe on both themes. */
+html.light {
+  color-scheme: light;
+  --color-night: #f7f5f0;
+  --color-night-2: #ffffff;
+  --color-night-3: #efece5;
+  --color-night-4: #e6e2d9;
+  --color-moon: #14161b;
+  --color-silver: #2f343d;
+  --color-mist: #474d58;
+  --color-dim: #565c68;
+  --color-line: #dcd8cf;
+  --color-line-strong: #c4bfb3;
+  --color-gilt: #735410;
+  --color-life: #0a6e4b;
+  --color-verdict: #b3261e;
+  --color-amber: #8a5300;
+  --color-unlit: #686f7c;
+  --line-v1: #565c68;
+  --line-inherit: #0a6e4b;
+  --line-control: #b3261e;
+  --line-fresh: #735410;
+  --line-main: #1f5fbf;
+  --color-fd-background: #f7f5f0;
+  --color-fd-foreground: #14161b;
+  --color-fd-muted: #efece5;
+  --color-fd-muted-foreground: #474d58;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #14161b;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #14161b;
+  --color-fd-border: #dcd8cf;
+  --color-fd-primary: #735410;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #efece5;
+  --color-fd-secondary-foreground: #14161b;
+  --color-fd-accent: #efece5;
+  --color-fd-accent-foreground: #14161b;
+  --color-fd-ring: #735410;
+  --color-fd-overlay: rgb(20 22 27 / 0.45);
+  --color-fd-info: #735410;
+  --color-fd-idea: #735410;
+  --color-fd-warning: #8a5300;
+  --color-fd-error: #b3261e;
+  --color-fd-success: #0a6e4b;
+}
+html.light .gloss-card {
+  box-shadow: 0 12px 32px rgb(20 22 27 / 0.18);
+}
+html.light ::selection {
+  background: rgb(115 84 16 / 0.22);
+}
+/* The landing page's code samples are highlighted with a dark syntax theme (github-dark) only, so on the light theme
+   they keep their own dark surface instead of putting pale colours on white. */
+html.light .landing-code {
+  background: #0e1014;
+  color: #edeff3;
+  border-radius: 0.5rem;
+}
+
+/* ---------------------------------------------------------------- forced colors (Windows High Contrast and friends) */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  .lit-word {
+    color: CanvasText;
+  }
+  .gloss-word {
+    text-decoration: underline;
+    text-decoration-color: LinkText;
+  }
+  .gloss-card,
+  #nd-page .prose :where(img):not(:where(.not-prose *)),
+  #nd-page figure.shiki {
+    border: 1px solid CanvasText;
+  }
+  button,
+  [role='button'] {
+    border: 1px solid ButtonText;
+  }
+  .reveal,
+  .term .term-line,
+  .alist .alist-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- touch targets on phones
+   Controls in the chrome (menus, footer, sidebar, table of contents) are at least 44 px tall on a coarse pointer.
+   Links inside running text keep their line height (the WCAG 2.5.8 inline exception). */
+@media (pointer: coarse) {
+  nav a,
+  footer a,
+  header a[aria-label],
+  #nd-sidebar a,
+  #nd-toc a,
+  #nd-subnav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #nd-sidebar a,
+  #nd-toc a,
+  footer nav a {
+    display: flex;
+  }
+  header a[aria-label] {
+    min-width: 44px;
+    justify-content: center;
+  }
+  #hacksgiving-2026 button,
+  #nd-subnav button,
+  #nd-nav button,
+  #nd-sidebar button,
+  .touch-44 {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* Chips and buttons the pages size with 32 or 36 px utility classes. */
+  :is(a, button, summary):is(.min-h-8, .min-h-9, .h-8, .h-9),
+  main a.inline-flex,
+  #nd-page a.inline-flex {
+    min-height: 44px;
+  }
+}
+/* Code comments on the landing samples: the highlighter's grey is under 4.5:1 on the dark surface. */
+.landing-code [style*='#6a737d' i] {
+  color: #9aa3b5 !important;
+}
+html.light .hover\:bg-white:hover {
+  background-color: var(--color-silver);
+}
+
+/* ---------------------------------------------------------------- print
+   Pages print as plain documents: light colours, no navigation or search, links spelled out. */
+@media print {
+  html,
+  html.dark,
+  html.light {
+    color-scheme: light;
+    --color-night: #ffffff;
+    --color-night-2: #ffffff;
+    --color-night-3: #f3f1ec;
+    --color-night-4: #e6e2d9;
+    --color-moon: #14161b;
+    --color-silver: #2f343d;
+    --color-mist: #474d58;
+    --color-dim: #565c68;
+    --color-line: #c4bfb3;
+    --color-line-strong: #8f8a7e;
+    --color-gilt: #735410;
+    --color-fd-background: #ffffff;
+    --color-fd-foreground: #14161b;
+    --color-fd-muted: #f3f1ec;
+    --color-fd-muted-foreground: #474d58;
+    --color-fd-card: #ffffff;
+    --color-fd-border: #c4bfb3;
+  }
+  header,
+  footer,
+  nav,
+  button,
+  #nd-sidebar,
+  #nd-toc,
+  #nd-nav,
+  #nd-subnav,
+  #hacksgiving-2026,
+  [aria-label='Hacksgiving 2026'],
+  .no-print {
+    display: none !important;
+  }
+  body,
+  html {
+    background: #fff !important;
+    color: #14161b !important;
+  }
+  * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .reveal,
+  .lit-word {
+    opacity: 1 !important;
+    transform: none !important;
+    --p: 1;
+  }
+  main,
+  #nd-page,
+  article {
+    max-width: none !important;
+    width: 100% !important;
+  }
+  .prose a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+    word-break: break-all;
+  }
+  h1,
+  h2,
+  h3,
+  figure,
+  table,
+  pre,
+  img {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}

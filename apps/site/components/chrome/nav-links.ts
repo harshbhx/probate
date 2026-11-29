@@ -31,7 +31,7 @@ export const FOOTER: { title: string; links: FootLink[] }[] = [
       { label: 'The court', href: '/docs/concepts/court' },
       { label: 'Architecture', href: '/docs/architecture/overview' },
       { label: 'API reference', href: '/docs/reference/api' },
-      { label: 'Accessibility', href: '/docs/accessibility' },
+      { label: 'Accessibility', href: '/accessibility' },
       { label: 'FAQ', href: '/docs/faq' },
     ],
   },

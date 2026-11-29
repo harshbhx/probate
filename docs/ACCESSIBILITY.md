@@ -55,15 +55,16 @@ With axe's extra best-practice rules turned on, 28 notes remain, all from one ru
 | Browsers | Chromium (Chrome, Edge), desktop and Android emulation | Current Firefox and Safari |
 | Screens | 390 px phone and 1280 to 1440 px desktop | 320 px and up; zoom to 200% |
 | Input | Mouse, keyboard (glossary, menus, forms), touch (emulated) | Switch and voice control, through standard buttons and links |
-| Settings | Reduced motion; JavaScript off | Forced colours (not yet tested) |
-| Theme | Dark (both sites have one theme) | |
+| Settings | Reduced motion; JavaScript off; forced colours (emulated in Chrome only) | Real Windows High Contrast |
+| Theme | Landing page and docs: dark and light, in the six-page axe and Lighthouse runs on the [accessibility page](https://probate.dualmindlab.tech/accessibility); live family site: dark only | |
 
 ## Known barriers
 
 | Barrier | Where | Status |
 | --- | --- | --- |
 | Not yet tested with a screen reader (VoiceOver, NVDA, TalkBack) | Both sites | Planned |
-| Forced-colours (high contrast) mode not checked | Both sites | Planned |
+| Forced-colours (high contrast) mode only emulated in Chrome, not on Windows High Contrast | Landing page and docs | Planned |
+| No light theme, no `forced-colors` rules | Live family site (`apps/web`) | Not done: it has its own hard-coded surfaces, so a light theme is not a small, safe change |
 | Small text inside the product screenshots can't be read on phones | Landing page | Each has alt text describing it |
 | Text over the hero glow and words dim on purpose until you scroll to them aren't judged by axe | Landing page | Checked by eye only |
 | The attack panel's results and the running-life panel need a real Courthouse to test | Live family | Checked after the real run |
@@ -109,7 +110,7 @@ npx lighthouse http://localhost:3060/ --chrome-flags="--headless=new"           
 npx lighthouse http://localhost:3060/ --chrome-flags="--headless=new" --preset=desktop
 ```
 
-**axe, landing page, docs and live site.** Not part of CI. Needs Node 22+, a system Chrome, and axe-core installed anywhere outside the repo.
+**axe, landing page, docs and live site.** The full pass over every page and the live site is not part of CI (a six-page, WCAG-only pass of the landing page and docs is). Needs Node 22+, a system Chrome, and axe-core installed anywhere outside the repo.
 
 ```sh
 # 1. site
@@ -126,6 +127,16 @@ node scripts/a11y_check.mjs --axe /path/to/node_modules/axe-core/axe.min.js --ve
 ```
 
 `a11y_check.mjs` drives Chrome over the DevTools protocol at 390x844 (mobile emulation, scale 2) and 1440x900, scrolls each page to the bottom so scroll-driven text is in its final state, and runs axe with the WCAG 2.0/2.1/2.2 A and AA tags plus best-practice rules. It exits non-zero if anything is found, and fails loudly if a page rendered a not-found view.
+
+**Six key pages, both themes (also a CI step).** Only the static export of `apps/site` is needed, no live site:
+
+```sh
+node scripts/a11y_serve.mjs --site apps/site/out &
+node scripts/a11y_check.mjs --only site --set key6 --wcag --axe /path/to/node_modules/axe-core/axe.min.js
+# add --targets to list controls under 44 px on the phone viewport (information only)
+```
+
+`--themes dark,light` (the default) emulates `prefers-color-scheme`, and the run stops if the page does not show the theme it asked for. `--wcag` leaves out axe's best-practice rules, which is what CI runs. Lighthouse was run with `npx lighthouse <url> --only-categories=accessibility` in a Chrome whose `localStorage.theme` was set to `dark` or `light` and `--disable-storage-reset`; the results are on the [accessibility page](https://probate.dualmindlab.tech/accessibility).
 
 **Reduced motion.** Emulate `prefers-reduced-motion: reduce` (DevTools > Rendering), scroll the whole page, then check `document.getAnimations()` is empty and no visible text has an effective opacity below 0.95.
 

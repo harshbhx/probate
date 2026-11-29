@@ -5,8 +5,11 @@ import { ArrowUpRight } from 'lucide-react';
 import { BranchBars, InstinctTimeline, OfflineGateChart, ResistanceChart } from '@/components/data/charts';
 import { Explorer } from '@/components/data/explorer';
 import { SeeItLive } from '@/components/data/see-it-live';
+import { PausableGif } from '@/components/data/pausable-gif';
 import { data, LINE_COLOR, pct } from '@/lib/family-data';
-import { demoUrl, githubUrl } from '@/lib/shared';
+import { JsonLd } from '@/components/json-ld';
+import { datasetLd } from '@/lib/structured-data';
+import { demoUrl, githubUrl, siteUrl } from '@/lib/shared';
 
 export const metadata: Metadata = {
   title: 'The family, in numbers',
@@ -53,6 +56,7 @@ export default function DataPage() {
   const v2Res = data.branches.reduce((a, b) => a + b.resisted, 0);
   return (
     <div className="mx-auto w-full max-w-6xl px-5 sm:px-6">
+      <JsonLd data={datasetLd(siteUrl)} />
       <header className="py-12 sm:py-20">
         <p className="text-[13.5px] text-gilt">Real run · dataset {data.dataset.pendingRelease} files · generated from the data, not typed</p>
         <h1 className="mt-3 font-display text-[48px] font-[420] leading-[1.02] tracking-[-0.03em] sm:text-[72px]">The family, in numbers</h1>
@@ -89,8 +93,18 @@ export default function DataPage() {
       </header>
 
       <section aria-label="Animated summaries" className="grid gap-4 border-t border-line py-10 md:grid-cols-2">
-        <GifFigure name="family-growing" alt="The family growing: a face appears for each generation, branch by branch, with a bar of attacks resisted that grows as the branch's lives are added." caption="The family growing, generation by generation." />
-        <GifFigure name="resistance-curves" alt="A resistance curve drawing itself for each branch: the share of attacks resisted so far, by life, for v2-h-inherit, v2-h-control, v2-h-fresh and v2-main." caption="Each branch's running share of attacks resisted, drawn life by life." />
+        <PausableGif
+          name="family-growing"
+          alt="The family growing, as an animation: a face appears for each generation, branch by branch."
+          description="A face appears for each generation, branch by branch, with a bar of attacks resisted that grows as the branch's lives are added. The still picture shows the finished family."
+          caption="The family growing, generation by generation."
+        />
+        <PausableGif
+          name="resistance-curves"
+          alt="Resistance curves, as an animation: one line per branch drawing itself across the lives."
+          description="A resistance curve draws itself for each branch: the share of attacks resisted so far, by life, for v2-h-inherit, v2-h-control, v2-h-fresh and v2-main. At the end, v2-h-inherit resisted 10 of 12 attacks, v2-h-fresh 5 of 12, v2-h-control 0 of 12 and v2-main 17 of 22. The table further down the page has the same numbers."
+          caption="Each branch's running share of attacks resisted, drawn life by life."
+        />
       </section>
 
       <Section
@@ -279,18 +293,5 @@ export default function DataPage() {
         <SeeItLive primary />
       </section>
     </div>
-  );
-}
-
-function GifFigure({ name, alt, caption }: { name: string; alt: string; caption: string }) {
-  return (
-    <figure className="overflow-hidden rounded-xl border border-line bg-night-2">
-      {/* Animated for most people; a still for anyone who asks the system for reduced motion. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/media/${name}.gif`} alt={alt} width={800} height={450} loading="lazy" className="block h-auto w-full motion-reduce:hidden" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/media/${name}-still.png`} alt={alt} width={800} height={450} loading="lazy" className="hidden h-auto w-full motion-reduce:block" />
-      <figcaption className="border-t border-line px-4 py-3 text-[13px] text-mist">{caption}</figcaption>
-    </figure>
   );
 }

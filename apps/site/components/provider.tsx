@@ -19,7 +19,7 @@ export function Provider({ children }: { children: ReactNode }) {
       // the sidebar alone would otherwise fetch and parse about twenty pages during load.
       components={{ Link: DocsIntentLink }}
       search={{ SearchDialog }}
-      theme={{ forcedTheme: 'dark', defaultTheme: 'dark', enableSystem: false }}
+      theme={{ defaultTheme: 'system', enableSystem: true, attribute: 'class', themes: ['light', 'dark'] }}
     >
       {children}
     </RootProvider>

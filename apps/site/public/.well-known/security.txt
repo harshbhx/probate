@@ -1,0 +1,6 @@
+# Security contact for Probate (RFC 9116). Policy: SECURITY.md in the repository.
+Contact: https://github.com/harshbhx/probate/security/advisories/new
+Expires: 2027-11-29T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://probate.dualmindlab.tech/.well-known/security.txt
+Policy: https://github.com/harshbhx/probate/blob/main/SECURITY.md
