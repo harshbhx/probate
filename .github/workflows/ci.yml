@@ -244,6 +244,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-web
+      # setup-web ran a clean `npm ci` on Linux: build straight from that, as a fresh clone or Codespace would,
+      # so a lockfile without this platform's TypeScript package or a broken build script cannot slip in.
+      - name: Fresh install builds kinfaces and the live site
+        run: |
+          set -euo pipefail
+          test -x node_modules/.bin/tsc
+          npm run build -w kinfaces
+          npm run build -w @probate/web
       - name: Family faces
         run: npm test -w kinfaces
       - name: Live site tests
