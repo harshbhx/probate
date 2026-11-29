@@ -4,7 +4,7 @@ import { useCurrentFrame } from "remotion";
 import { cue, fade, prog, within } from "../lib";
 import type { SceneScript } from "../script";
 import { C, F } from "../theme";
-import { Beam, Card, Face, Head, In, Label, Pulse, Stage, Terminal } from "../ui";
+import { Beam, Card, Dissolve, Face, Head, In, Label, Pulse, Stage, Terminal } from "../ui";
 
 const NAME = "gen-012-leela";
 
@@ -31,7 +31,7 @@ export const Life: React.FC<{ s: SceneScript }> = ({ s }) => {
       hits={[nf]}
       hud={<Head title={t < d ? "Every generation gets its own computer." : "Then it dies, for real."} at={t < d ? 0.3 : d} note="illustration; the API replies are as documented" out={nf + 0.1} />}
     >
-      <Card at={0.35} x={140} y={300} w={720} h={560} style={{ opacity: 1 - 0.55 * dead }}>
+      <Card at={0.35} x={140} y={300} w={720} h={560} style={{ opacity: 1 - 0.72 * dead }}>
         <div style={{ padding: "36px 44px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
             <Face k={dead > 0.5 ? "12-sealed-idle" : t > steps[0] ? "12-alive-happy" : "12-alive-idle"} size={120} />
@@ -53,6 +53,7 @@ export const Life: React.FC<{ s: SceneScript }> = ({ s }) => {
         </div>
       </Card>
 
+      <Dissolve x={140} y={300} w={720} h={560} at={del + 0.45} />
       <Beam d="M 940 386 H 860" at={2.0} dur={0.5} color={C.life} />
       <Beam d="M 940 508 H 860" at={del + 0.1} dur={0.5} color={C.verdict} />
       <Pulse x={250} y={396} r={62} at={del + 0.55} color={C.verdict} grow={1.4} />
@@ -66,7 +67,7 @@ export const Life: React.FC<{ s: SceneScript }> = ({ s }) => {
           { at: del + 0.4, out: "204 No Content", color: C.mist },
           { at: del + 0.5, out: " " },
           { at: nf - 1.0, cmd: `GET /v1/sprites/${NAME}` },
-          { at: nf, out: "404 Not Found", color: C.gilt },
+          { at: nf, out: "404 Not Found", color: C.gilt, scramble: true },
         ]}
       />
       <In at={nf + 0.9} x={1235} y={676} w={420}>
